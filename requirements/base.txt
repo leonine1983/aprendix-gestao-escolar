@@ -1,0 +1,7 @@
+Django==6.1.3
+psycopg[binary]==3.3.9
+gunicorn==27.0.1
+whitenoise==6.12.0
+# Dependências transitivas fixadas
+asgiref==3.13.0
+sqlparse==0.6.1
