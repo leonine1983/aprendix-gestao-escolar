@@ -30,7 +30,8 @@ PRs abertos, aguardando revisão: #1 (Fase 3), #2 (Fase 4, 1ª fatia, base no #1
 - Redirecionamento pós-login só para endereços internos.
 
 **Verificado:** 95 testes em PostgreSQL 16 (94 + 1 pulado em SQLite); teste de mutação manual com 5 sabotagens (bloqueio desligado, IP vindo de `X-Forwarded-For`, e-mail sem normalizar caixa, sucesso sem zerar a contagem, limite 5→50), todas detectadas (8, 1, 1, 1 e 6 falhas); teste em navegador real (Chromium, 390 px): após 5 falhas a senha **correta** recebe 429, sem rolagem horizontal, ordem de foco correta.
-**Não verificado:** contraste e leitor de tela; CI desta fatia (ver o PR).
+**CI no GitHub (PR #3, PostgreSQL 17):** testes e varredura de segredos verdes.
+**Não verificado:** contraste e leitor de tela; concorrência no limite de login.
 
 ### Ainda NÃO existe (restante da Fase 4)
 - Recuperação segura de senha por e-mail (depende de escolher o provedor e configurar `MAILERS`); MFA para perfis administrativos.
