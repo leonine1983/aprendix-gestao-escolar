@@ -18,7 +18,7 @@ Atualizado em 23/11/2026.
 - 69 testes passando em PostgreSQL (em SQLite: 68 passam e 1, o do gatilho, é pulado), `ruff`, `manage.py check`, `makemigrations --check`, `check --deploy`.
 - Migration do gatilho aplica, reverte e reaplica.
 - **Teste de mutação manual**: sabotei a política de escopo (13 falhas), a vigência do vínculo (2) e o 403 por papel (1); a suíte detectou as três. Isso foi feito à mão e **não está no CI**.
-- CI no GitHub desta fatia: ver o PR.
+- CI no GitHub (PR #2, PostgreSQL 17): jobs de testes e de segredos verdes, incluindo `pip-audit`.
 
 ### Ainda NÃO existe (restante da Fase 4)
 - Tela de login e logout; **limite de tentativas** de login; recuperação segura de senha; MFA para perfis administrativos; e-mail (API `MAILERS`).
