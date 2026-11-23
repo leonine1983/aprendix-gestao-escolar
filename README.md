@@ -1,0 +1,34 @@
+# Aprendix — Gestão Escolar
+
+Plataforma de gestão escolar (monólito modular Django + PostgreSQL). Este repositório é **independente** do projeto antigo `aprendix`, parte de uma base de dados limpa e contém exclusivamente gestão escolar. RH e Merenda Escolar são sistemas separados e se integram por API.
+
+**Estado:** Fase 3 (estrutura do repositório). Ainda não há módulos de domínio. Veja `docs/STATUS_GERAL.md`.
+
+## Desenvolvimento local
+
+```bash
+cp .env.example .env          # preencha DB_PASSWORD; SECRET_KEY é gerada em dev se vazia
+docker compose up --build     # PostgreSQL + servidor em http://127.0.0.1:8000/saude/
+```
+
+Sem Docker (precisa de PostgreSQL e das variáveis `DB_*` no ambiente):
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements/dev.txt
+python manage.py check
+pytest
+```
+
+Os testes usam SQLite em memória por padrão e PostgreSQL quando `DB_HOST` está definido (como no CI). Testes de concorrência e de índices parciais só valem em PostgreSQL.
+
+## Regras do projeto
+
+- **Segredos só por variável de ambiente.** Nunca no código, em fixtures ou em logs. Em produção, a aplicação não inicia sem `SECRET_KEY` e `ALLOWED_HOSTS`.
+- **Nenhum dado real** de alunos em testes, fixtures ou demonstrações.
+- **Migrations sempre versionadas.**
+- **Trabalho em branches e Pull Requests**; a `main` recebe só alterações revisadas e com CI verde.
+
+## Documentação
+
+`docs/` contém status, roadmap, arquitetura, decisões, segurança, integrações e a auditoria do projeto antigo.
