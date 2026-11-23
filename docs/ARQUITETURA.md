@@ -14,15 +14,15 @@ requirements/      dependências fixadas (base, dev)
 
 ## Implementado até agora
 
-`identidade` → `auditoria` → `instituicoes` (ordem de importação; `instituicoes` usa `auditoria`, nunca o contrário). Cada módulo com `models`, `services`, `policies` (em `instituicoes`), `views` finas e `migrations` versionadas.
+`auditoria` → `identidade` → `instituicoes` (ordem de importação: `identidade` e `instituicoes` usam `auditoria`, nunca o contrário). Cada módulo com `models`, `services`, `policies` (em `instituicoes`), `views` finas e `migrations` versionadas.
 
 ## Módulos planejados (ordem de dependência)
 
 Cada módulo só importa os anteriores, o que evita ciclos.
 
-1. `identidade`
-2. `instituicoes`
-3. `auditoria`
+1. `auditoria`
+2. `identidade`
+3. `instituicoes`
 4. `estudantes`, `profissionais_escolares`
 5. `estrutura_academica`, `calendario`
 6. `matriculas`

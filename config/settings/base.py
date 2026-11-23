@@ -18,12 +18,22 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Domínio, na ordem de dependência (cada módulo só importa os anteriores).
-    "apps.identidade",
     "apps.auditoria",
+    "apps.identidade",
     "apps.instituicoes",
 ]
 
 AUTH_USER_MODEL = "identidade.Usuario"
+
+# Login
+LOGIN_URL = "identidade:entrar"
+LOGIN_REDIRECT_URL = "/escolas/"  # provisório até haver um painel (Fase 6)
+LOGOUT_REDIRECT_URL = "identidade:entrar"
+
+# Limite de tentativas de login. Janela deslizante; vale para e-mails inexistentes também.
+LOGIN_JANELA_SEGUNDOS = env_int("LOGIN_JANELA_SEGUNDOS", 900)
+LOGIN_MAX_FALHAS_EMAIL = env_int("LOGIN_MAX_FALHAS_EMAIL", 5)
+LOGIN_MAX_FALHAS_IP = env_int("LOGIN_MAX_FALHAS_IP", 20)
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -10,8 +10,10 @@
 - Isolamento: IDOR/BOLA entre escolas e redes, superusuário sem acesso, vínculo desativado/encerrado/futuro, usuário inativo, escalada de papel, CSRF, JSON malformado, nome inválido, restrições de banco dos vínculos.
 - Auditoria: sanitização, IP, imutabilidade no ORM e por SQL direto (PostgreSQL).
 
+- Login: fluxo normal, bloqueio por e-mail e por IP, janela, reset por sucesso, enumeração de contas, `X-Forwarded-For` forjado, entradas hostis, redirect aberto, CSRF, logout, comando de limpeza.
+
 ## A criar
-- **Fase 4 (restante):** login, limite de tentativas, sessão, MFA, recuperação de senha; **concorrência em `renomear_escola`** (duas alterações simultâneas); `bulk_create` de vínculo entre redes; limite de requisições; incluir o teste de mutação no CI ou em rotina periódica.
+- **Fase 4 (restante):** MFA, recuperação de senha; **concorrência no limite de login** (contagem não atômica) e **em `renomear_escola`** (duas alterações simultâneas); `bulk_create` de vínculo entre redes; limite de requisições; incluir o teste de mutação no CI ou em rotina periódica.
 - **Fase 5:** regras de matrícula (inclusive concorrência: duas matrículas ativas simultâneas para o mesmo estudante e ano), frequência única por dia, notas dentro da faixa, rastreabilidade de alterações.
 - **Fase 7:** testes de contrato das APIs e dos mocks de RH e Merenda; indisponibilidade de serviço externo.
 - **Fase 9:** XSS, injeção, upload, rate limiting, desempenho e carga, restauração de backup.

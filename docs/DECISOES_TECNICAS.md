@@ -20,4 +20,9 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 | Gatilho de auditoria sem bloquear TRUNCATE | O Django usa TRUNCATE para limpar o banco nos testes |
 | Migrations fora do lint | Código gerado |
 | Sem `%` no SQL de migrations | O driver o trata como parâmetro, mesmo em comentário |
+| Limite de login em tabela própria, não no cache | O cache padrão é por processo; com vários workers o limite não seria compartilhado |
+| Bloqueio igual para e-mails inexistentes | O limite não pode revelar quais contas existem |
+| Bloqueado = 429 sem verificar senha | Acertar a senha durante o bloqueio não ajuda o atacante |
+| Sem dependência externa para o limite (django-axes etc.) | Regra pequena e testada; menos superfície; reavaliar se as regras crescerem |
+| `auditoria` antes de `identidade` na ordem de módulos | `identidade` passou a registrar login na auditoria |
 | `ADMIN_URL` configurável | Reduz ruído de varredura automática; não é controle de segurança por si só |
