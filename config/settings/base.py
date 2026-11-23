@@ -17,8 +17,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Os módulos de domínio (apps/...) entram a partir da Fase 4.
+    # Domínio, na ordem de dependência (cada módulo só importa os anteriores).
+    "apps.identidade",
+    "apps.auditoria",
+    "apps.instituicoes",
 ]
+
+AUTH_USER_MODEL = "identidade.Usuario"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

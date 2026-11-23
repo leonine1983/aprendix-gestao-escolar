@@ -11,4 +11,13 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 | Testes em SQLite por padrão, PostgreSQL com `DB_HOST` | Rapidez local; CI sempre usa PostgreSQL |
 | Sem configuração de e-mail nesta fase | `EMAIL_*` está obsoleto no Django 6.1 (`MAILERS`); configurar junto da identidade, na Fase 4 |
 | `SameSite=Lax` nos cookies | `Strict` quebra fluxos legítimos de login vindos de links externos |
+| `AUTH_USER_MODEL` próprio desde a primeira migration | Trocar depois é muito custoso; login por e-mail |
+| E-mail em minúsculas + `unique=True` + restrição `Lower()` | Django exige `unique=True` no campo de login; a restrição cobre escrita que não passa por `save()` |
+| `is_superuser` não concede acesso a dados escolares | Superusuário serve ao admin do Django; acesso escolar só por vínculo, para não ser contornável por uma conta única |
+| 404 fora do escopo, 403 só com vínculo e papel insuficiente | Não revelar a existência de escolas de outros |
+| `Vinculo.rede` redundante com `escola.rede` | Admin de rede não tem escola; invariante verificada em `save()` (não no banco) |
+| Auditoria sem ForeignKey para usuário | O registro precisa sobreviver à conta; guarda id e e-mail |
+| Gatilho de auditoria sem bloquear TRUNCATE | O Django usa TRUNCATE para limpar o banco nos testes |
+| Migrations fora do lint | Código gerado |
+| Sem `%` no SQL de migrations | O driver o trata como parâmetro, mesmo em comentário |
 | `ADMIN_URL` configurável | Reduz ruído de varredura automática; não é controle de segurança por si só |
