@@ -4,15 +4,16 @@ Atualizado em 23/11/2026.
 
 ## Fase atual: 4 — Núcleo e segurança (parcial)
 
-PRs abertos, aguardando revisão: #1 (Fase 3), #2 (Fase 4, 1ª fatia, base no #1) e o desta fatia (login, base no #2). Nenhum foi integrado à `main`.
+**Integrados na `main` em 23/11/2026** (de baixo para cima, commits de merge, CI verde em cada um e na própria `main`): #1 (Fase 3), #2 (Fase 4, 1ª fatia) e #3 (Fase 4, 2ª fatia, login). Siga o mesmo fluxo daqui em diante: branch, PR, CI verde, merge.
 
-**Fase 3** (estrutura, CI, Docker): PR #1, aguardando aprovação.
-**Fase 4, primeira fatia** (esta branch, empilhada sobre a da Fase 3): identidade, instituições, vínculos, política de acesso por escola e auditoria append-only.
+**Em andamento:** acesso auditado de superusuário (branch `fase-4/superusuario-auditado`), que **substitui** a regra da 1ª fatia descrita abaixo.
+
+**Recomendação pendente:** ligar proteção de branch na `main` (CI obrigatório e revisão). Hoje ela não tem proteção.
 
 ### Entregue na primeira fatia da Fase 4
 - `identidade`: usuário customizado com login por e-mail (gravado em minúsculas, único sem diferenciar caixa, restrição também no banco), senha sempre com hash, conta sem senha utilizável por padrão.
 - `instituicoes`: `Rede`, `Escola`, `Vinculo` (papel + escopo + vigência), com restrições no banco (papel coerente com o escopo, fim >= início, um vínculo ativo por usuário/papel/escopo, INEP único na rede).
-- Camada única de políticas (`policies.py`): sem vínculo vigente não há acesso; `is_superuser` não concede acesso a dados escolares; fora do escopo = 404 (indistinguível de id inexistente); com vínculo e papel insuficiente = 403.
+- Camada única de políticas (`policies.py`): sem vínculo vigente não há acesso (exceto superusuário, ver abaixo); fora do escopo = 404 (indistinguível de id inexistente); com vínculo e papel insuficiente = 403.
 - `auditoria`: registro append-only, bloqueado no ORM e por gatilho no PostgreSQL; sanitiza chaves sensíveis; IP só de `REMOTE_ADDR`.
 - Endpoints provisórios (`/escolas/`, `/escolas/<id>/`, `/escolas/<id>/renomear/`) que exercitam políticas, auditoria e `select_for_update`. A API versionada e as telas vêm nas Fases 6 e 7.
 
@@ -33,8 +34,18 @@ PRs abertos, aguardando revisão: #1 (Fase 3), #2 (Fase 4, 1ª fatia, base no #1
 **CI no GitHub (PR #3, PostgreSQL 17):** testes e varredura de segredos verdes.
 **Não verificado:** contraste e leitor de tela; concorrência no limite de login.
 
+### Acesso de superusuário, auditado (decisão do responsável, 23/11/2026)
+Decisão: o superusuário precisa poder resolver problemas em qualquer escola. Isso **substitui** a regra anterior (superusuário sem acesso).
+- Superusuário **ativo** vê e altera qualquer escola de qualquer rede; tem todos os papéis.
+- Todo acesso que só existe por ser superusuário é **privilegiado** e vai para a auditoria com `acesso_privilegiado: true` (consulta de uma escola e alteração, esta com antes/depois). Se ele também tem vínculo comum na escola, o acesso nessa escola não é privilegiado.
+- `is_staff` sozinho não dá acesso a dados escolares; superusuário inativo ou com o status revogado perde o acesso na hora.
+- A listagem de escolas (nomes) não é auditada por ser de baixa sensibilidade; quando existirem dados de estudantes (Fase 5), toda leitura privilegiada será auditada.
+- **Risco aceito e a tratar:** uma conta de superusuário comprometida enxerga tudo. **Exigir MFA e limitar o número de superusuários antes de ir à produção.**
+
+**Verificado:** 112 testes em PostgreSQL 16 em UTF-8; teste de mutação manual com 5 sabotagens (auditoria privilegiada desligada, `is_staff` concedendo acesso, superusuário inativo valendo, vínculo comum tratado como privilegiado, alteração sem marca), todas detectadas (4, 2, 1, 1 e 1 falhas). Novo teste garante que o banco PostgreSQL usa UTF-8.
+
 ### Ainda NÃO existe (restante da Fase 4)
-- Recuperação segura de senha por e-mail (depende de escolher o provedor e configurar `MAILERS`); MFA para perfis administrativos.
+- Recuperação segura de senha por e-mail (depende de escolher o provedor e configurar `MAILERS`); **MFA, obrigatório para superusuários e administradores**.
 - Content Security Policy; limite de requisições nos demais endpoints.
 - Vínculos de aluno e responsável (Fase 5, por estudante).
 
@@ -49,4 +60,4 @@ PRs abertos, aguardando revisão: #1 (Fase 3), #2 (Fase 4, 1ª fatia, base no #1
 - `Dockerfile` e `docker-compose.yml` continuam não executados (sem daemon Docker na sessão).
 
 ## Pendências herdadas do projeto antigo (Fase 1)
-Continuam abertas e afetam quem usa o sistema antigo: trocar `SECRET_KEY` e par VAPID, tornar o repositório antigo privado (ainda público em 23/11/2026), e corrigir três rotas sem login.
+Continuam abertas e afetam quem usa o sistema antigo: trocar `SECRET_KEY` e par VAPID, corrigir três rotas sem login. O repositório antigo **já está privado** (verificado em 23/11/2026), mas isso não desfaz exposições anteriores: a `SECRET_KEY` e o par VAPID continuam a ser tratados como comprometidos até a troca, que não consigo verificar daqui.

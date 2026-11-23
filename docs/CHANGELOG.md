@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Alterado
+- Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
+
+### Adicionado
+- Teste que exige banco PostgreSQL em UTF-8 e 17 testes do superusuário.
+
 ### Adicionado (Fase 4, segunda fatia)
 - Login e logout, limite de tentativas por e-mail e IP, auditoria de login, comando `limpar_tentativas_login` e 26 testes.
 

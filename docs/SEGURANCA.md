@@ -20,7 +20,7 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 | Controle | Onde | Verificação |
 |---|---|---|
-| Autorização por vínculo (papel, escopo, vigência); `is_superuser` não acessa dados escolares | `apps/instituicoes/policies.py` | 42 testes de isolamento e integridade (IDOR/BOLA, escalada, vínculo vencido/futuro/inativo, restrições de banco); teste de mutação manual |
+| Autorização por vínculo (papel, escopo, vigência); superusuário ativo é exceção auditada | `apps/instituicoes/policies.py` | 42 testes de isolamento e integridade (IDOR/BOLA, escalada, vínculo vencido/futuro/inativo, restrições de banco); teste de mutação manual |
 | 404 uniforme fora do escopo (não revela existência) | `policies.obter_escola` | Teste compara corpo de "alheia" e "inexistente" |
 | 403 para papel insuficiente; nada muda e nada é auditado | `services.renomear_escola` | Testes |
 | CSRF exigido em alteração | Middleware Django | Teste com `enforce_csrf_checks` |
@@ -42,13 +42,22 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 | Redirect pós-login só interno; logout só por POST; CSRF no login; sessão renovada ao entrar | Django `LoginView`/`LogoutView` | Testes |
 | Entradas hostis (e-mail de 5000 caracteres, campos ausentes, SQL no e-mail) | form e `normalizar_email` | Testes |
 
+## Acesso de superusuário (decisão de 23/11/2026)
+
+| Controle | Onde | Verificação |
+|---|---|---|
+| Superusuário ativo acessa qualquer escola; `is_staff` sozinho não; inativo ou revogado perde o acesso | `apps/instituicoes/policies.py` | 17 testes; mutação manual (5 sabotagens detectadas) |
+| Acesso que só existe por ser superusuário é auditado como privilegiado (consulta e alteração) | `views.detalhe`, `services.renomear_escola` | Testes |
+
+**Risco:** conta de superusuário comprometida = acesso a tudo. MFA obrigatório e poucos superusuários são requisitos antes da produção.
+
 ## Decisões que dependem do domínio
 
 `SECURE_HSTS_INCLUDE_SUBDOMAINS` (variável `SECURE_HSTS_INCLUDE_SUBDOMAINS`, padrão `false`) e preload ficam desligados até o domínio de implantação ser definido. Os avisos `security.W005` e `security.W021` do `check --deploy` estão silenciados de propósito por esse motivo. Ligar HSTS em subdomínios sem certeza pode tirar do ar outros serviços do mesmo domínio.
 
 ## Ainda não existe (planejado, Fase 4 em diante)
 
-- MFA para perfis administrativos e recuperação segura de senha por e-mail (restante da Fase 4).
+- **MFA obrigatório para superusuários e administradores** e recuperação segura de senha por e-mail (restante da Fase 4).
 - Configuração de proxy confiável: sem ela, o limite por IP é inseguro em produção (ver STATUS_GERAL).
 - Papel de banco sem UPDATE/DELETE na auditoria e invariantes entre tabelas no banco (Fase 10 / próxima fatia).
 - Limite de requisições nos endpoints.

@@ -12,6 +12,8 @@
 
 - Login: fluxo normal, bloqueio por e-mail e por IP, janela, reset por sucesso, enumeração de contas, `X-Forwarded-For` forjado, entradas hostis, redirect aberto, CSRF, logout, comando de limpeza.
 
+- Superusuário: acesso total, auditoria de consulta e alteração privilegiadas, acesso comum não marcado, `is_staff` sem acesso, inativo e revogado sem acesso.
+
 ## A criar
 - **Fase 4 (restante):** MFA, recuperação de senha; **concorrência no limite de login** (contagem não atômica) e **em `renomear_escola`** (duas alterações simultâneas); `bulk_create` de vínculo entre redes; limite de requisições; incluir o teste de mutação no CI ou em rotina periódica.
 - **Fase 5:** regras de matrícula (inclusive concorrência: duas matrículas ativas simultâneas para o mesmo estudante e ano), frequência única por dia, notas dentro da faixa, rastreabilidade de alterações.

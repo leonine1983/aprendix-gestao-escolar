@@ -52,7 +52,7 @@ def test_anonimo_recebe_401_em_todos_os_endpoints(client, cenario):
         ("admin_a", {"a1", "a2"}),
         ("gestor_b1", {"b1"}),
         ("sem_vinculo", set()),
-        ("superuser", set()),  # is_superuser não concede acesso a dados escolares
+        ("superuser", {"a1", "a2", "b1"}),  # break-glass: ver tests/test_superusuario.py
     ],
 )
 def test_lista_respeita_o_escopo(client, cenario, usuario, esperado):
@@ -73,7 +73,6 @@ def test_lista_respeita_o_escopo(client, cenario, usuario, esperado):
         ("prof_a1", "a2"),
         ("gestor_b1", "a1"),
         ("sem_vinculo", "a1"),
-        ("superuser", "a1"),
     ],
 )
 def test_detalhe_fora_do_escopo_da_404(client, cenario, usuario, alvo):
