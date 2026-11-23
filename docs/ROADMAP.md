@@ -1,0 +1,25 @@
+# Roadmap
+
+| Fase | Foco | Estado |
+|---|---|---|
+| 1 | Descoberta e diagnóstico do projeto antigo | Concluída (análise estática; falta executar o sistema antigo para UX e desempenho) |
+| 2 | Arquitetura, modelo de dados, ADRs, contratos | Proposta pronta; aguardando revisão |
+| 3 | Criação do novo repositório | Em revisão (PR da estrutura base) |
+| 4 | Núcleo e segurança: identidade, instituições, auditoria | Próxima |
+| 5 | Núcleo acadêmico: estudantes, matrículas, turmas, frequência, avaliação, histórico | — |
+| 6 | Ambientes: gestão, professor, aluno, responsável | — |
+| 7 | APIs v1 e integrações RH/Merenda | — |
+| 8 | Diferenciais e IA | — |
+| 9 | Testes, segurança, desempenho, concorrência | — |
+| 10 | Produção: CI/CD, monitoramento, backup comprovado | — |
+
+Uma fase só avança sem falhas críticas abertas na anterior.
+
+## Fase 4 — escopo previsto
+
+1. `identidade`: usuário e papéis, política de senha, limite de tentativas, MFA para perfis administrativos, recuperação segura de senha, e-mail (API `MAILERS` do Django 6.1).
+2. `instituicoes`: rede, município, escola.
+3. `auditoria`: trilha append-only.
+4. Camada de políticas de acesso por escola/turma/papel.
+5. Testes de segurança antes das telas: IDOR/BOLA, escalada de privilégio, sessão, CSRF.
+6. Política de Content Security Policy (verificar suporte nativo do Django na versão fixada).

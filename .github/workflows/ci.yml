@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: aprendix_ci
+          POSTGRES_USER: aprendix_ci
+          POSTGRES_PASSWORD: senha-somente-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aprendix_ci -d aprendix_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DB_NAME: aprendix_ci
+      DB_USER: aprendix_ci
+      DB_PASSWORD: senha-somente-ci
+      DB_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Formatação
+        run: ruff format --check .
+      - name: Verificação do projeto
+        run: python manage.py check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - name: Migrations em dia
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - name: Testes (PostgreSQL)
+        run: pytest
+      - name: Verificação de implantação (produção)
+        run: python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          SECRET_KEY: chave-somente-para-o-ci-com-mais-de-cinquenta-caracteres-aleatorios-xyz
+          ALLOWED_HOSTS: exemplo.invalid
+      - name: Vulnerabilidades em dependências
+        run: pip-audit -r requirements/base.txt
+
+  segredos:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
