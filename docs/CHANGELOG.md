@@ -2,7 +2,13 @@
 
 ## [Não lançado]
 
-### Adicionado
+### Adicionado (Fase 4, primeira fatia)
+- `identidade`: usuário customizado com login por e-mail.
+- `instituicoes`: rede, escola, vínculos com papel/escopo/vigência e camada de políticas de acesso.
+- `auditoria`: trilha append-only com gatilho no PostgreSQL.
+- Endpoints provisórios de escolas e 69 testes (IDOR/BOLA, escalada, CSRF, auditoria).
+
+### Adicionado (Fase 3)
 - Estrutura inicial do projeto Django, settings por ambiente e endpoints de saúde.
 - Leitura de configuração por variáveis de ambiente, com falha ao iniciar quando faltam segredos em produção.
 - Docker Compose com PostgreSQL e Dockerfile sem root.

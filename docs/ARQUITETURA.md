@@ -12,6 +12,10 @@ docs/              documentação e ADRs
 requirements/      dependências fixadas (base, dev)
 ```
 
+## Implementado até agora
+
+`identidade` → `auditoria` → `instituicoes` (ordem de importação; `instituicoes` usa `auditoria`, nunca o contrário). Cada módulo com `models`, `services`, `policies` (em `instituicoes`), `views` finas e `migrations` versionadas.
+
 ## Módulos planejados (ordem de dependência)
 
 Cada módulo só importa os anteriores, o que evita ciclos.

@@ -4,8 +4,8 @@
 |---|---|---|
 | 1 | Descoberta e diagnóstico do projeto antigo | Concluída (análise estática; falta executar o sistema antigo para UX e desempenho) |
 | 2 | Arquitetura, modelo de dados, ADRs, contratos | Proposta pronta; aguardando revisão |
-| 3 | Criação do novo repositório | Em revisão (PR da estrutura base) |
-| 4 | Núcleo e segurança: identidade, instituições, auditoria | Próxima |
+| 3 | Criação do novo repositório | Em revisão (PR #1) |
+| 4 | Núcleo e segurança: identidade, instituições, auditoria | **Em andamento**: 1ª fatia pronta (usuário, vínculos, políticas, auditoria); faltam login, limite de tentativas, MFA, recuperação de senha, CSP |
 | 5 | Núcleo acadêmico: estudantes, matrículas, turmas, frequência, avaliação, histórico | — |
 | 6 | Ambientes: gestão, professor, aluno, responsável | — |
 | 7 | APIs v1 e integrações RH/Merenda | — |
