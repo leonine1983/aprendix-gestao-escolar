@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 4, segunda fatia)
+- Login e logout, limite de tentativas por e-mail e IP, auditoria de login, comando `limpar_tentativas_login` e 26 testes.
+
 ### Adicionado (Fase 4, primeira fatia)
 - `identidade`: usuário customizado com login por e-mail.
 - `instituicoes`: rede, escola, vínculos com papel/escopo/vigência e camada de políticas de acesso.

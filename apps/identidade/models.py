@@ -74,3 +74,29 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+
+class TentativaLogin(models.Model):
+    """Tentativa de login, para limitar força bruta.
+
+    Guarda o e-mail digitado (existente ou não) e o IP de REMOTE_ADDR. Nunca guarda
+    senha. É dado operacional descartável: `limpar_tentativas_login` apaga as antigas.
+    """
+
+    email = models.CharField(max_length=254)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    sucesso = models.BooleanField()
+    criado_em = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = "tentativa de login"
+        verbose_name_plural = "tentativas de login"
+        indexes = [
+            models.Index(fields=["email", "criado_em"]),
+            models.Index(fields=["ip", "criado_em"]),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.criado_em:%Y-%m-%d %H:%M:%S} {self.email} {'ok' if self.sucesso else 'falha'}"
+        )

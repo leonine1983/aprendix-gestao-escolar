@@ -30,13 +30,26 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 | Auditoria append-only (ORM + gatilho PostgreSQL), sanitização, IP só de `REMOTE_ADDR` | `apps/auditoria` | Testes; gatilho exige PostgreSQL |
 | Alteração de escola com `select_for_update` e auditoria antes/depois | `services.renomear_escola` | Auditoria testada; **concorrência não testada** |
 
+## Implementado e verificado (Fase 4, segunda fatia: login)
+
+| Controle | Onde | Verificação |
+|---|---|---|
+| Limite de tentativas por e-mail e por IP, janela deslizante, igual para contas inexistentes | `apps/identidade/tentativas.py` | 20+ testes de abuso; mutação manual (5 sabotagens detectadas); navegador real |
+| Bloqueado = 429 sem verificar a senha nem registrar nova tentativa | `EntrarView` | Testes e navegador |
+| Mensagem de erro genérica (não distingue conta inexistente de senha errada) | template | Teste compara as páginas |
+| Senha digitada nunca é gravada (auditoria nem tentativas) | `EntrarView` | Teste procura a senha nas tabelas |
+| IP só de `REMOTE_ADDR` (`X-Forwarded-For` ignorado) | `tentativas.ip_da_requisicao` | Teste e mutação |
+| Redirect pós-login só interno; logout só por POST; CSRF no login; sessão renovada ao entrar | Django `LoginView`/`LogoutView` | Testes |
+| Entradas hostis (e-mail de 5000 caracteres, campos ausentes, SQL no e-mail) | form e `normalizar_email` | Testes |
+
 ## Decisões que dependem do domínio
 
 `SECURE_HSTS_INCLUDE_SUBDOMAINS` (variável `SECURE_HSTS_INCLUDE_SUBDOMAINS`, padrão `false`) e preload ficam desligados até o domínio de implantação ser definido. Os avisos `security.W005` e `security.W021` do `check --deploy` estão silenciados de propósito por esse motivo. Ligar HSTS em subdomínios sem certeza pode tirar do ar outros serviços do mesmo domínio.
 
 ## Ainda não existe (planejado, Fase 4 em diante)
 
-- Tela de login, **limite de tentativas**, MFA para perfis administrativos, recuperação segura de senha (restante da Fase 4). Hoje não há como autenticar pela web; os testes usam `force_login`.
+- MFA para perfis administrativos e recuperação segura de senha por e-mail (restante da Fase 4).
+- Configuração de proxy confiável: sem ela, o limite por IP é inseguro em produção (ver STATUS_GERAL).
 - Papel de banco sem UPDATE/DELETE na auditoria e invariantes entre tabelas no banco (Fase 10 / próxima fatia).
 - Limite de requisições nos endpoints.
 - Content Security Policy.
