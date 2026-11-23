@@ -13,7 +13,7 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 | Cookies `HttpOnly`, `SameSite=Lax` | `base.py` | Leitura de configuração |
 | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` | `base.py` | Leitura de configuração |
 | Senha com no mínimo 12 caracteres | `base.py` | Leitura de configuração |
-| Dependências auditadas e segredos varridos no CI | `.github/workflows/ci.yml` | **Ainda não executado no GitHub** |
+| Dependências auditadas (`pip-audit`) e segredos varridos (gitleaks) no CI | `.github/workflows/ci.yml` | Executado no PR #1, verde |
 | Contêiner sem root | `Dockerfile` | **Não executado** |
 
 ## Decisões que dependem do domínio

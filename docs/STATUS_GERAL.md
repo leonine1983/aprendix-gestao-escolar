@@ -14,10 +14,10 @@ Atualizado em 22/11/2026.
 
 **Verificado nesta sessão** (PostgreSQL 16 local, Python 3.13, Django 6.1.3): `ruff check`, `ruff format --check`, `manage.py check`, `makemigrations --check`, 9 testes passando, `check --deploy` sem pendências.
 
+**Verificado no GitHub Actions** (PR #1): job de testes com PostgreSQL 17 (lint, formatação, `check`, migrations em dia, 9 testes, `check --deploy`, `pip-audit`) e job de varredura de segredos, ambos verdes. Na primeira execução o gitleaks falhou por falta da permissão `pull-requests: read`; corrigido no mesmo PR.
+
 **Não verificado**
-- O `Dockerfile` e o `docker-compose.yml` não foram executados (sem daemon Docker nesta sessão).
-- O workflow de CI não rodou ainda no GitHub; só seus comandos foram executados localmente.
-- Não foi testado contra PostgreSQL 17, versão usada no CI e no Compose.
+- O `Dockerfile` e o `docker-compose.yml` não foram executados (sem daemon Docker nesta sessão). O CI não os exercita.
 
 ## Próxima fase
 
