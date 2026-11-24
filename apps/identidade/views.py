@@ -2,12 +2,20 @@ from django.contrib.auth.views import LoginView, LogoutView
 
 from apps.auditoria.services import registrar
 
-from . import tentativas
+from . import mfa, tentativas
+from .views_mfa import _com_next
 
 
 class EntrarView(LoginView):
     template_name = "identidade/entrar.html"
     redirect_authenticated_user = True
+
+    def get_success_url(self):
+        destino = super().get_success_url()
+        usuario = self.request.user
+        if not mfa.verificado(usuario) and (mfa.exige_mfa(usuario) or mfa.tem_dispositivo(usuario)):
+            return _com_next("identidade:mfa", destino)
+        return destino
 
     def post(self, request, *args, **kwargs):
         email = request.POST.get("username", "")

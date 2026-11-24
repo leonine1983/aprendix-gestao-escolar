@@ -13,6 +13,7 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 | `SameSite=Lax` nos cookies | `Strict` quebra fluxos legítimos de login vindos de links externos |
 | `AUTH_USER_MODEL` próprio desde a primeira migration | Trocar depois é muito custoso; login por e-mail |
 | E-mail em minúsculas + `unique=True` + restrição `Lower()` | Django exige `unique=True` no campo de login; a restrição cobre escrita que não passa por `save()` |
+| MFA TOTP com django-otp (mantida, com TOTP/códigos estáticos prontos) e QR com segno, em vez de implementação própria | Throttling, anti-replay e comparação em tempo constante já existem e são testados; criptografia própria é fonte clássica de erro. Regras de "quem exige MFA" ficam registradas (`identidade` não importa `instituicoes`) e a política falha fechada |
 | Superusuário ativo acessa qualquer escola, com acesso privilegiado auditado (decisão do responsável, 23/11/2026; **substitui** a decisão anterior de negar acesso) | Alguém precisa resolver problemas em qualquer escola. Contrapartida: toda consulta e alteração privilegiada é gravada, e MFA vira requisito. `is_staff` sozinho não concede acesso |
 | PRs empilhados integrados de baixo para cima, com commits de merge | Preserva o histórico e a ordem; squash quebraria a base dos PRs seguintes |
 | Teste exige PostgreSQL em UTF-8 | Nomes brasileiros têm acento; banco em outra codificação quebra com dados reais |

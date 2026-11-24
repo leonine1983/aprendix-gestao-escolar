@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Códigos de recuperação — Aprendix</title>
+  <link rel="stylesheet" href="{% static 'identidade/entrar.css' %}">
+</head>
+<body>
+  <main>
+    <h1>Códigos de recuperação</h1>
+    <p>Guarde estes códigos em local seguro. <strong>Eles não serão mostrados novamente.</strong>
+       Cada um vale uma única vez e substitui o aplicativo se você perder o celular.</p>
+    <ul class="codigos">
+      {% for codigo in codigos %}<li><code>{{ codigo }}</code></li>{% endfor %}
+    </ul>
+    <p><a href="{{ next }}">Já guardei os códigos, continuar</a></p>
+  </main>
+</body>
+</html>

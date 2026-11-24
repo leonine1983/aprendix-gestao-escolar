@@ -8,7 +8,7 @@ select = ["E", "F", "I", "B", "UP", "S", "DJ"]
 
 [tool.ruff.lint.per-file-ignores]
 # Senhas e tokens nos testes são valores fictícios, gerados só para teste.
-"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+"tests/**" = ["E501", "S101", "S105", "S106", "S603", "S607"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"

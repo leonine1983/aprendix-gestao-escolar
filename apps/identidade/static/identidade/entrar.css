@@ -6,3 +6,7 @@ input { display: block; width: 100%; box-sizing: border-box; padding: .65rem; ma
 button { margin-top: 1.5rem; width: 100%; padding: .75rem; font-size: 1rem; cursor: pointer; }
 .erro { padding: .75rem; border: 2px solid currentColor; border-radius: .25rem; }
 :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+.qr { display: grid; place-items: center; background: #fff; padding: .5rem; margin: 1rem 0; }
+.qr svg { max-width: 100%; height: auto; }
+code { word-break: break-all; }
+.codigos { list-style: none; padding: 0; columns: 2; }

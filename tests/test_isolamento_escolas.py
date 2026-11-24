@@ -16,6 +16,7 @@ from django.utils import timezone
 
 from apps.auditoria.models import RegistroAuditoria
 from apps.instituicoes.models import Escola, Papel, Vinculo
+from tests.helpers import logar
 
 pytestmark = pytest.mark.django_db
 
@@ -56,7 +57,7 @@ def test_anonimo_recebe_401_em_todos_os_endpoints(client, cenario):
     ],
 )
 def test_lista_respeita_o_escopo(client, cenario, usuario, esperado):
-    client.force_login(getattr(cenario.u, usuario))
+    logar(client, getattr(cenario.u, usuario))
     resposta = client.get(reverse("instituicoes:lista"))
     assert resposta.status_code == 200
     assert _ids(resposta) == {getattr(cenario, nome).pk for nome in esperado}
@@ -76,14 +77,14 @@ def test_lista_respeita_o_escopo(client, cenario, usuario, esperado):
     ],
 )
 def test_detalhe_fora_do_escopo_da_404(client, cenario, usuario, alvo):
-    client.force_login(getattr(cenario.u, usuario))
+    logar(client, getattr(cenario.u, usuario))
     resposta = client.get(reverse("instituicoes:detalhe", args=[getattr(cenario, alvo).pk]))
     assert resposta.status_code == 404
 
 
 def test_404_nao_revela_se_a_escola_existe(client, cenario):
     """Escola de outra rede e id inexistente devem ser indistinguíveis."""
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     existente_alheia = client.get(reverse("instituicoes:detalhe", args=[cenario.b1.pk]))
     inexistente = client.get(reverse("instituicoes:detalhe", args=[999_999]))
     assert existente_alheia.status_code == inexistente.status_code == 404
@@ -91,7 +92,7 @@ def test_404_nao_revela_se_a_escola_existe(client, cenario):
 
 
 def test_detalhe_dentro_do_escopo_funciona(client, cenario):
-    client.force_login(cenario.u.admin_a)
+    logar(client, cenario.u.admin_a)
     resposta = client.get(reverse("instituicoes:detalhe", args=[cenario.a2.pk]))
     assert resposta.status_code == 200
     assert resposta.json()["nome"] == "Escola A2"
@@ -112,13 +113,13 @@ def test_detalhe_dentro_do_escopo_funciona(client, cenario):
 def test_vinculo_sem_vigencia_nao_da_acesso(client, cenario, campos):
     # As datas são calculadas dentro do teste, não na importação do módulo.
     Vinculo.objects.filter(usuario=cenario.u.gestor_a1).update(**campos(timezone.localdate()))
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     assert _ids(client.get(reverse("instituicoes:lista"))) == set()
     assert client.get(reverse("instituicoes:detalhe", args=[cenario.a1.pk])).status_code == 404
 
 
 def test_usuario_inativo_perde_acesso_mesmo_com_vinculo(client, cenario):
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     assert client.get(reverse("instituicoes:detalhe", args=[cenario.a1.pk])).status_code == 200
     cenario.u.gestor_a1.is_active = False
     cenario.u.gestor_a1.save()
@@ -130,7 +131,7 @@ def test_usuario_inativo_perde_acesso_mesmo_com_vinculo(client, cenario):
 
 
 def test_professor_nao_pode_renomear_e_nada_muda(client, cenario):
-    client.force_login(cenario.u.prof_a1)
+    logar(client, cenario.u.prof_a1)
     resposta = _renomear(client, cenario.a1)
     assert resposta.status_code == 403
     cenario.a1.refresh_from_db()
@@ -142,7 +143,7 @@ def test_professor_nao_pode_renomear_e_nada_muda(client, cenario):
     ("usuario", "alvo"), [("gestor_a1", "a2"), ("gestor_a1", "b1"), ("gestor_b1", "a1")]
 )
 def test_renomear_escola_alheia_da_404_e_nada_muda(client, cenario, usuario, alvo):
-    client.force_login(getattr(cenario.u, usuario))
+    logar(client, getattr(cenario.u, usuario))
     escola = getattr(cenario, alvo)
     nome_original = escola.nome
     assert _renomear(client, escola).status_code == 404
@@ -153,7 +154,7 @@ def test_renomear_escola_alheia_da_404_e_nada_muda(client, cenario, usuario, alv
 
 @pytest.mark.parametrize(("usuario", "alvo"), [("gestor_a1", "a1"), ("admin_a", "a2")])
 def test_gestor_e_admin_renomeiam_com_auditoria(client, cenario, usuario, alvo):
-    client.force_login(getattr(cenario.u, usuario))
+    logar(client, getattr(cenario.u, usuario))
     escola = getattr(cenario, alvo)
     nome_antigo = escola.nome
     resposta = _renomear(client, escola, "  Nome Atualizado  ")
@@ -176,7 +177,7 @@ def test_gestor_e_admin_renomeiam_com_auditoria(client, cenario, usuario, alvo):
     ids=["vazio", "so-espacos", "lista-em-vez-de-objeto", "sem-campo", "nulo"],
 )
 def test_nome_invalido_da_400(client, cenario, corpo):
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     resposta = client.post(
         reverse("instituicoes:renomear", args=[cenario.a1.pk]),
         data=corpo,
@@ -186,7 +187,7 @@ def test_nome_invalido_da_400(client, cenario, corpo):
 
 
 def test_json_malformado_da_400(client, cenario):
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     resposta = client.post(
         reverse("instituicoes:renomear", args=[cenario.a1.pk]),
         data="{isto não é json",
@@ -196,26 +197,26 @@ def test_json_malformado_da_400(client, cenario):
 
 
 def test_nome_longo_demais_da_400(client, cenario):
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     assert _renomear(client, cenario.a1, "x" * 201).status_code == 400
 
 
 def test_renomear_exige_post(client, cenario):
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     resposta = client.get(reverse("instituicoes:renomear", args=[cenario.a1.pk]))
     assert resposta.status_code == 405
 
 
 def test_csrf_e_exigido_ao_alterar(cenario):
     cliente = Client(enforce_csrf_checks=True)
-    cliente.force_login(cenario.u.gestor_a1)
+    logar(cliente, cenario.u.gestor_a1)
     assert _renomear(cliente, cenario.a1).status_code == 403
     cenario.a1.refresh_from_db()
     assert cenario.a1.nome == "Escola A1"
 
 
 def test_xss_no_nome_e_devolvido_como_json_nao_como_html(client, cenario):
-    client.force_login(cenario.u.gestor_a1)
+    logar(client, cenario.u.gestor_a1)
     carga = "<script>alert(1)</script>"
     resposta = _renomear(client, cenario.a1, carga)
     assert resposta.status_code == 200

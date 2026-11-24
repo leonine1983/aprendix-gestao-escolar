@@ -5,3 +5,17 @@ class InstituicoesConfig(AppConfig):
     name = "apps.instituicoes"
     label = "instituicoes"
     verbose_name = "Instituições"
+
+    def ready(self):
+        from apps.identidade import mfa
+
+        from .models import Papel, Vinculo
+
+        administrativos = (Papel.ADMIN_REDE, Papel.GESTOR, Papel.SECRETARIA)
+
+        def papel_administrativo(usuario):
+            # Consulta direta (sem policies, que depende do MFA) para evitar recursão.
+            vinculos = Vinculo.objects.vigentes().filter(usuario=usuario)
+            return vinculos.filter(papel__in=administrativos).exists()
+
+        mfa.registrar_regra(papel_administrativo)
