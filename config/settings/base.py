@@ -11,12 +11,15 @@ from config.env import env, env_int
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "apps.identidade.admin_config.AdminComMfaConfig",  # admin do Django que exige MFA verificado
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     # Domínio, na ordem de dependência (cada módulo só importa os anteriores).
     "apps.auditoria",
     "apps.identidade",
@@ -24,6 +27,10 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = "identidade.Usuario"
+
+# MFA (TOTP). Obrigatório para superusuário, is_staff e papéis administrativos.
+OTP_TOTP_ISSUER = "Aprendix"
+MFA_CODIGOS_DE_RECUPERACAO = 10
 
 # Login
 LOGIN_URL = "identidade:entrar"
@@ -42,6 +49,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

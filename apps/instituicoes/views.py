@@ -11,6 +11,7 @@ from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.auditoria.services import registrar
+from apps.identidade import mfa
 
 from . import policies, services
 
@@ -20,6 +21,8 @@ def _json_login(view):
     def interna(request, *args, **kwargs):
         if not request.user.is_authenticated:
             return JsonResponse({"erro": "autenticação necessária"}, status=401)
+        if mfa.pendente(request.user):
+            return JsonResponse({"erro": "mfa_necessario"}, status=403)
         return view(request, *args, **kwargs)
 
     return interna

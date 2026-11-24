@@ -14,13 +14,24 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404
 
+from apps.identidade import mfa
+
 from .models import Escola, Papel, Vinculo
 
 PAPEIS_GESTAO = frozenset({Papel.ADMIN_REDE, Papel.GESTOR})
 
 
 def _autenticado(usuario):
-    return usuario is not None and usuario.is_authenticated and usuario.is_active
+    """Autenticado, ativo e, quando exigido, com o segundo fator verificado na sessão.
+
+    Falha fechada: quem precisa de MFA e não o verificou não tem acesso a nada.
+    """
+    return (
+        usuario is not None
+        and usuario.is_authenticated
+        and usuario.is_active
+        and not mfa.pendente(usuario)
+    )
 
 
 def _superusuario(usuario):

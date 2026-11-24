@@ -15,7 +15,8 @@
 - Superusuário: acesso total, auditoria de consulta e alteração privilegiadas, acesso comum não marcado, `is_staff` sem acesso, inativo e revogado sem acesso.
 
 ## A criar
-- **Fase 4 (restante):** MFA, recuperação de senha; **concorrência no limite de login** (contagem não atômica) e **em `renomear_escola`** (duas alterações simultâneas); `bulk_create` de vínculo entre redes; limite de requisições; incluir o teste de mutação no CI ou em rotina periódica.
+- **MFA:** testar com aplicativo autenticador real e em navegador (fluxo, QR, acessibilidade); concorrência na confirmação do dispositivo.
+- **Fase 4 (restante):** recuperação de senha; **concorrência no limite de login** (contagem não atômica) e **em `renomear_escola`** (duas alterações simultâneas); `bulk_create` de vínculo entre redes; limite de requisições; incluir o teste de mutação no CI ou em rotina periódica.
 - **Fase 5:** regras de matrícula (inclusive concorrência: duas matrículas ativas simultâneas para o mesmo estudante e ano), frequência única por dia, notas dentro da faixa, rastreabilidade de alterações.
 - **Fase 7:** testes de contrato das APIs e dos mocks de RH e Merenda; indisponibilidade de serviço externo.
 - **Fase 9:** XSS, injeção, upload, rate limiting, desempenho e carga, restauração de backup.

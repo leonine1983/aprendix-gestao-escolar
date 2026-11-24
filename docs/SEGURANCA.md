@@ -49,7 +49,22 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 | Superusuário ativo acessa qualquer escola; `is_staff` sozinho não; inativo ou revogado perde o acesso | `apps/instituicoes/policies.py` | 17 testes; mutação manual (5 sabotagens detectadas) |
 | Acesso que só existe por ser superusuário é auditado como privilegiado (consulta e alteração) | `views.detalhe`, `services.renomear_escola` | Testes |
 
-**Risco:** conta de superusuário comprometida = acesso a tudo. MFA obrigatório e poucos superusuários são requisitos antes da produção.
+**Risco residual:** conta de superusuário comprometida = acesso a tudo. Poucos superusuários e MFA (abaixo) são requisitos antes da produção; MFA agora existe.
+
+## MFA (TOTP) — Fase 4, terceira fatia
+
+| Controle | Onde | Verificação |
+|---|---|---|
+| MFA obrigatório para superusuário, `is_staff` e vínculo vigente ADMIN_REDE/GESTOR/SECRETARIA (professor: opcional) | `identidade/mfa.py`, regra registrada por `instituicoes` | Testes por perfil, incl. vínculo vencido |
+| Falha fechada: sem sessão verificada, políticas negam tudo e a API responde 403 `mfa_necessario` | `policies._autenticado`, `views._json_login` | Testes de view e de política direta; mutação |
+| Configuração com QR (SVG inline) e chave manual; códigos de recuperação (10) mostrados uma única vez | `views_mfa.ConfigurarView` | Testes |
+| Quem já tem autenticador não cadastra outro sem verificar (senha roubada não basta) | `ConfigurarView._bloqueado` | Teste; mutação |
+| Limite de tentativas e anti-replay do código (django-otp); código de recuperação de uso único | django-otp | Testes (5 falhas bloqueiam até o código certo; replay; reuso) |
+| Admin do Django só abre com MFA verificado e usa o login único (sem formulário próprio) | `admin_site.AdminSiteMfa` | Testes; mutação |
+| `next` só interno; páginas sem cache; CSRF; segredos e códigos fora da auditoria | `views_mfa` | Testes; mutação |
+| Dispositivo de outro usuário na sessão não verifica | django-otp middleware | Teste |
+
+**Limites conhecidos (não verificados / pendentes):** nunca testado com aplicativo autenticador real nem em navegador; sem fluxo de reset de MFA por administrador (perda de celular **e** dos códigos exige intervenção no banco/shell, hoje manual); códigos de recuperação guardados em texto no banco (padrão do django-otp); sem opção de gerar novos códigos nem de listar/remover dispositivos; TOTP é phishable (WebAuthn seria superior; avaliar depois); sessão verificada dura como a sessão (1 h).
 
 ## Decisões que dependem do domínio
 
@@ -57,7 +72,7 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 ## Ainda não existe (planejado, Fase 4 em diante)
 
-- **MFA obrigatório para superusuários e administradores** e recuperação segura de senha por e-mail (restante da Fase 4).
+- Recuperação segura de senha por e-mail (restante da Fase 4; depende de decisão sobre o provedor de e-mail) e fluxo de reset de MFA.
 - Configuração de proxy confiável: sem ela, o limite por IP é inseguro em produção (ver STATUS_GERAL).
 - Papel de banco sem UPDATE/DELETE na auditoria e invariantes entre tabelas no banco (Fase 10 / próxima fatia).
 - Limite de requisições nos endpoints.
