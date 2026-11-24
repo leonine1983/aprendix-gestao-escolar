@@ -19,6 +19,7 @@ def renomear_escola(usuario, escola_id, novo_nome, *, request=None):
 
     # Trava a linha para que duas alterações simultâneas não se sobreponham em silêncio.
     escola = Escola.objects.select_for_update().get(pk=escola.pk)
+    privilegiado = policies.acesso_privilegiado(usuario, escola)
     antes = {"nome": escola.nome}
     escola.nome = novo_nome
     escola.save(update_fields=["nome"])
@@ -30,6 +31,7 @@ def renomear_escola(usuario, escola_id, novo_nome, *, request=None):
         escola_id=escola.pk,
         antes=antes,
         depois={"nome": escola.nome},
+        contexto={"acesso_privilegiado": True} if privilegiado else None,
         request=request,
     )
     return escola

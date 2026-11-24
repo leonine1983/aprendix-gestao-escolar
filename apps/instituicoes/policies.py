@@ -1,8 +1,11 @@
 """Camada única de autorização sobre escolas.
 
 Regras:
-- Sem vínculo vigente não há acesso. `is_superuser`/`is_staff` NÃO concedem acesso a
-  dados escolares (servem só ao admin do Django).
+- Sem vínculo vigente não há acesso, EXCETO superusuário ativo (decisão do responsável
+  pelo projeto, 23/11/2026): ele precisa poder resolver problemas em qualquer escola.
+  É acesso "break-glass": todo acesso que só existe por ser superusuário é marcado como
+  privilegiado e gravado na auditoria (ver `acesso_privilegiado`). `is_staff` sozinho
+  NÃO concede acesso a dados escolares (serve só ao admin do Django).
 - O id vindo do cliente nunca prova permissão: o objeto é buscado DENTRO do escopo do
   usuário. Fora dele, 404 (não revela que existe). Com vínculo mas papel insuficiente, 403.
 """
@@ -20,6 +23,10 @@ def _autenticado(usuario):
     return usuario is not None and usuario.is_authenticated and usuario.is_active
 
 
+def _superusuario(usuario):
+    return _autenticado(usuario) and usuario.is_superuser
+
+
 def vinculos_vigentes(usuario):
     if not _autenticado(usuario):
         return Vinculo.objects.none()
@@ -27,7 +34,9 @@ def vinculos_vigentes(usuario):
 
 
 def escolas_acessiveis(usuario):
-    """Escolas que o usuário pode ver: as do vínculo e, para admin de rede, as da rede."""
+    """Escolas que o usuário pode ver: as do vínculo, as da rede (admin) ou todas (superusuário)."""
+    if _superusuario(usuario):
+        return Escola.objects.all()
     vinculos = vinculos_vigentes(usuario)
     redes_admin = vinculos.filter(papel=Papel.ADMIN_REDE).values("rede_id")
     escolas_vinculo = vinculos.filter(escola__isnull=False).values("escola_id")
@@ -35,12 +44,31 @@ def escolas_acessiveis(usuario):
 
 
 def papeis_na_escola(usuario, escola):
-    """Papéis vigentes do usuário nesta escola (inclui ADMIN_REDE da rede da escola)."""
+    """Papéis vigentes do usuário nesta escola (inclui ADMIN_REDE da rede da escola).
+
+    Superusuário tem todos os papéis em qualquer escola.
+    """
+    if _superusuario(usuario):
+        return set(Papel.values)
     return set(
         vinculos_vigentes(usuario)
         .filter(Q(escola=escola) | Q(papel=Papel.ADMIN_REDE, rede_id=escola.rede_id))
         .values_list("papel", flat=True)
     )
+
+
+def acesso_privilegiado(usuario, escola):
+    """True se o acesso à escola só existe por o usuário ser superusuário.
+
+    Falso se ele também teria acesso por um vínculo comum. Quem chama deve gravar
+    auditoria quando for verdadeiro.
+    """
+    if not _superusuario(usuario):
+        return False
+    por_vinculo = vinculos_vigentes(usuario).filter(
+        Q(escola=escola) | Q(papel=Papel.ADMIN_REDE, rede_id=escola.rede_id)
+    )
+    return not por_vinculo.exists()
 
 
 def obter_escola(usuario, pk):

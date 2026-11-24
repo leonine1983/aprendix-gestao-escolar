@@ -13,7 +13,9 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 | `SameSite=Lax` nos cookies | `Strict` quebra fluxos legítimos de login vindos de links externos |
 | `AUTH_USER_MODEL` próprio desde a primeira migration | Trocar depois é muito custoso; login por e-mail |
 | E-mail em minúsculas + `unique=True` + restrição `Lower()` | Django exige `unique=True` no campo de login; a restrição cobre escrita que não passa por `save()` |
-| `is_superuser` não concede acesso a dados escolares | Superusuário serve ao admin do Django; acesso escolar só por vínculo, para não ser contornável por uma conta única |
+| Superusuário ativo acessa qualquer escola, com acesso privilegiado auditado (decisão do responsável, 23/11/2026; **substitui** a decisão anterior de negar acesso) | Alguém precisa resolver problemas em qualquer escola. Contrapartida: toda consulta e alteração privilegiada é gravada, e MFA vira requisito. `is_staff` sozinho não concede acesso |
+| PRs empilhados integrados de baixo para cima, com commits de merge | Preserva o histórico e a ordem; squash quebraria a base dos PRs seguintes |
+| Teste exige PostgreSQL em UTF-8 | Nomes brasileiros têm acento; banco em outra codificação quebra com dados reais |
 | 404 fora do escopo, 403 só com vínculo e papel insuficiente | Não revelar a existência de escolas de outros |
 | `Vinculo.rede` redundante com `escola.rede` | Admin de rede não tem escola; invariante verificada em `save()` (não no banco) |
 | Auditoria sem ForeignKey para usuário | O registro precisa sobreviver à conta; guarda id e e-mail |

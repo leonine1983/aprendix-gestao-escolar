@@ -10,6 +10,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.auditoria.services import registrar
+
 from . import policies, services
 
 
@@ -41,6 +43,15 @@ def detalhe(request, pk):
         escola = policies.obter_escola(request.user, pk)
     except Http404:
         return JsonResponse({"erro": "não encontrado"}, status=404)
+    if policies.acesso_privilegiado(request.user, escola):
+        registrar(
+            "escola.consultada",
+            "Escola",
+            escola.pk,
+            escola_id=escola.pk,
+            contexto={"acesso_privilegiado": True},
+            request=request,
+        )
     return JsonResponse(_dados(escola))
 
 
