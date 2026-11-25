@@ -5,6 +5,9 @@
 ### Alterado
 - Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
 
+### Adicionado (Fase 5, segunda fatia)
+- Disciplinas e grade (`TurmaDisciplina` com professor atribuído) e `frequencia` (aula, registro por matrícula, serviço `registrar_frequencia`); 50 testes novos (268 no total).
+
 ### Adicionado (Fase 5, primeira fatia)
 - `estrutura_academica` (ano letivo, etapa, turma), `estudantes` (dados mínimos) e `matriculas` (situação única, vagas, serviços `matricular` e `encerrar_matricula`), com auditoria, restrições no banco e 45 testes (218 no total), incluindo concorrência em PostgreSQL.
 

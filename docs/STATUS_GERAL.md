@@ -67,3 +67,9 @@ Continuam abertas e afetam quem usa o sistema antigo: trocar `SECRET_KEY` e par 
 Implementado e testado: `estrutura_academica` (AnoLetivo, Etapa, Turma), `estudantes` (dados mínimos), `matriculas` (situação única; `matricular` e `encerrar_matricula` como serviços com autorização, auditoria e proteção contra concorrência). 218 testes em PostgreSQL.
 
 Ainda **não** existe: disciplinas e grade curricular, calendário, frequência, avaliação e notas (exige extrair antes as regras de cálculo do sistema antigo), histórico, transferência entre escolas, responsáveis, endpoints/telas. Auditoria de leitura de dados de estudantes fica para quando houver telas.
+
+## Fase 5 — segunda fatia (24/11/2026)
+
+Implementado e testado: `Disciplina`, `TurmaDisciplina` (grade com professor), `frequencia` (Aula, Frequencia) e o serviço `registrar_frequencia`. 268 testes em PostgreSQL.
+
+Pendente: serviço para atribuir professor à grade (com validação de vínculo), calendário letivo (dias letivos, feriados), política de prazo para corrigir frequência, limite de faltas e relatórios, avaliação/notas (aguarda as regras de cálculo), histórico.
