@@ -85,3 +85,9 @@ Pendente: avaliação/notas (aguarda regras de cálculo), histórico, transferê
 Implementado e testado: `PeriodoLetivo`, `Nota`, `NotaRecuperacao`, `DecisaoConselho`, regras puras (`avaliacao/regras.py`) e serviços `lancar_nota`, `lancar_recuperacao`, `decidir_conselho`, `calcular_resultado`, `resultado_da_matricula`. 362 testes em PostgreSQL.
 
 Pendente (decisões do responsável): períodos oficiais da rede, pesos/composição da nota do período, estados finais do ano e fechamento, parecer descritivo (educação infantil), falta justificada e unidade da carga horária. Técnico: fechamento de período e prazo de correção, persistência do resultado final, boletim/histórico, endpoints/telas.
+
+## Fase 5 — quinta fatia (25/11/2026)
+
+Implementado e testado: `Responsavel`, `VinculoResponsavel`, serviços `vincular_responsavel`, `encerrar_vinculo`, `associar_conta` e política `estudantes_do_responsavel`. 388 testes em PostgreSQL.
+
+Pendente: portal/endpoint do responsável (usar sempre a política e auditar leitura), convite e ativação de conta, reaproveitar responsável entre irmãos, restrição judicial de acesso, transferência entre escolas, histórico/boletim, parecer descritivo, decisões de avaliação pendentes com o responsável do projeto.
