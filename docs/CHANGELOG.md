@@ -5,6 +5,9 @@
 ### Alterado
 - Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
 
+### Adicionado (Fase 5, primeira fatia)
+- `estrutura_academica` (ano letivo, etapa, turma), `estudantes` (dados mínimos) e `matriculas` (situação única, vagas, serviços `matricular` e `encerrar_matricula`), com auditoria, restrições no banco e 45 testes (218 no total), incluindo concorrência em PostgreSQL.
+
 ### Adicionado (Fase 4, quarta fatia)
 - Content Security Policy restritiva (sem script/estilo inline) e comando `resetar_mfa --email ... --motivo ...` (remove dispositivos, encerra sessões, audita); 7 testes novos (173 no total).
 

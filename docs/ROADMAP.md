@@ -6,7 +6,7 @@
 | 2 | Arquitetura, modelo de dados, ADRs, contratos | Proposta pronta; aguardando revisão |
 | 3 | Criação do novo repositório | Em revisão (PR #1) |
 | 4 | Núcleo e segurança: identidade, instituições, auditoria | **Em andamento**: 1ª fatia (usuário, vínculos, políticas, auditoria) e 2ª (login com limite de tentativas) prontas, em PR; 3ª (MFA TOTP), 4ª (CSP e reset de MFA) prontas; faltam recuperação de senha e limite de requisições |
-| 5 | Núcleo acadêmico: estudantes, matrículas, turmas, frequência, avaliação, histórico | — |
+| 5 | Núcleo acadêmico: estudantes, matrículas, turmas, frequência, avaliação, histórico | **Em andamento**: 1ª fatia (estrutura, estudantes, matrículas) pronta; faltam disciplinas/grade, calendário, frequência, avaliação/notas, histórico, transferência entre escolas |
 | 6 | Ambientes: gestão, professor, aluno, responsável | — |
 | 7 | APIs v1 e integrações RH/Merenda | — |
 | 8 | Diferenciais e IA | — |

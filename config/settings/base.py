@@ -26,6 +26,9 @@ INSTALLED_APPS = [
     "apps.auditoria",
     "apps.identidade",
     "apps.instituicoes",
+    "apps.estrutura_academica",
+    "apps.estudantes",
+    "apps.matriculas",
 ]
 
 AUTH_USER_MODEL = "identidade.Usuario"

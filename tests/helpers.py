@@ -16,3 +16,10 @@ def logar(client, usuario, mfa=True):
         sessao["otp_device_id"] = dispositivo_de(usuario).persistent_id
         sessao.save()
     return client
+
+
+def verificar(*usuarios):
+    """Para testes de serviço (sem requisição): simula sessão com MFA verificado."""
+    for usuario in usuarios:
+        usuario.is_verified = lambda: True
+    return usuarios[0] if len(usuarios) == 1 else usuarios

@@ -66,6 +66,18 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 **Reset de MFA:** `python manage.py resetar_mfa --email X --motivo "..."` (motivo ≥ 10 caracteres) remove os dispositivos, encerra as sessões do usuário e grava `mfa.resetado` na auditoria. Exige acesso ao servidor. Testado.
 
+## Núcleo acadêmico — Fase 5, primeira fatia
+
+| Controle | Onde | Verificação |
+|---|---|---|
+| Matricular/encerrar exige secretaria, gestor ou admin da rede na escola da turma; fora do escopo = 404; professor = 403 | `matriculas/services.py` | Testes; mutação (papel e escopo detectados) |
+| Estudante visível só por escola de cadastro ou de matrícula; outra rede nunca | `estudantes/policies.py` | Testes; mutação |
+| Uma matrícula ativa por estudante/ano e vagas respeitadas sob concorrência | `select_for_update` + constraint parcial | 3 testes com threads em PostgreSQL; mutação (lock e constraint detectados) |
+| Estados incoerentes recusados no banco; PROTECT impede apagar estudante/turma com matrícula | constraints, `on_delete=PROTECT` | Testes |
+| Auditoria de cadastro, matrícula e encerramento, sem nome do estudante; acesso privilegiado marcado | serviços | Testes |
+
+**Limites:** a checagem "estudante já tem matrícula ativa" no serviço é redundante com a restrição do banco (mutante equivalente: o resultado é o mesmo, só muda a mensagem de erro); a regra "mesma rede" fica no `save()` (bulk_create contorna); serviços ainda sem endpoints HTTP/API (Fases 6–7); sem leitura de estudante auditada (consulta de dados de menores deveria ser auditada quando houver telas); transferência entre escolas ainda não modelada.
+
 ## Content Security Policy
 
 `default-src 'none'`; script/estilo/imagem(+data:)/fonte/conexão só de `'self'`; `frame-ancestors 'none'`; `form-action 'self'`; `base-uri`/`object-src` nenhum. Middleware nativo do Django 6.1. Testes verificam o cabeçalho (incl. na API JSON) e que as páginas de MFA não têm script ou estilo inline. **Não verificado:** páginas do admin do Django e o QR (SVG inline, sem estilo inline) em navegador real; se o admin quebrar por CSP, tratar com política própria só para ele, sem afrouxar o resto.
