@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
@@ -80,3 +81,50 @@ class Turma(models.Model):
             rede = self.escola.rede_id
             if self.ano_letivo.rede_id != rede or self.etapa.rede_id != rede:
                 raise ValidationError("Escola, ano letivo e etapa devem ser da mesma rede.")
+
+
+class Disciplina(models.Model):
+    rede = models.ForeignKey(
+        "instituicoes.Rede", on_delete=models.PROTECT, related_name="disciplinas"
+    )
+    nome = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ("nome",)
+        constraints = [
+            models.UniqueConstraint(fields=["rede", "nome"], name="disciplina_nome_unico_na_rede"),
+        ]
+
+    def __str__(self):
+        return self.nome
+
+
+class TurmaDisciplina(models.Model):
+    """Grade: uma disciplina numa turma, com o professor responsável (se já atribuído)."""
+
+    turma = models.ForeignKey(Turma, on_delete=models.PROTECT, related_name="grade")
+    disciplina = models.ForeignKey(Disciplina, on_delete=models.PROTECT, related_name="grades")
+    professor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="aulas_atribuidas",
+    )
+    carga_horaria_anual = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("disciplina__nome",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["turma", "disciplina"], name="disciplina_unica_na_turma"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.disciplina} — {self.turma}"
+
+    def save(self, *args, **kwargs):
+        if self.disciplina.rede_id != self.turma.escola.rede_id:
+            raise ValidationError("Disciplina e turma devem ser da mesma rede.")
+        super().save(*args, **kwargs)
