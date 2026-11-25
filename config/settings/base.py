@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "apps.instituicoes",
     "apps.estrutura_academica",
     "apps.estudantes",
+    "apps.responsaveis",
     "apps.matriculas",
     "apps.frequencia",
     "apps.avaliacao",
