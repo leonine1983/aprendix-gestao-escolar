@@ -40,13 +40,13 @@ Decisão: o superusuário precisa poder resolver problemas em qualquer escola. I
 - Todo acesso que só existe por ser superusuário é **privilegiado** e vai para a auditoria com `acesso_privilegiado: true` (consulta de uma escola e alteração, esta com antes/depois). Se ele também tem vínculo comum na escola, o acesso nessa escola não é privilegiado.
 - `is_staff` sozinho não dá acesso a dados escolares; superusuário inativo ou com o status revogado perde o acesso na hora.
 - A listagem de escolas (nomes) não é auditada por ser de baixa sensibilidade; quando existirem dados de estudantes (Fase 5), toda leitura privilegiada será auditada.
-- **Risco aceito e a tratar:** uma conta de superusuário comprometida enxerga tudo. **MFA agora é exigido (3ª fatia); falta limitar o número de superusuários e criar o fluxo de reset de MFA antes da produção.**
+- **Risco aceito e a tratar:** uma conta de superusuário comprometida enxerga tudo. **MFA agora é exigido (3ª fatia); falta limitar o número de superusuários antes da produção; o reset de MFA existe como comando de servidor.**
 
 **Verificado:** 112 testes em PostgreSQL 16 em UTF-8; teste de mutação manual com 5 sabotagens (auditoria privilegiada desligada, `is_staff` concedendo acesso, superusuário inativo valendo, vínculo comum tratado como privilegiado, alteração sem marca), todas detectadas (4, 2, 1, 1 e 1 falhas). Novo teste garante que o banco PostgreSQL usa UTF-8.
 
 ### Ainda NÃO existe (restante da Fase 4)
-- Recuperação segura de senha por e-mail (depende de escolher o provedor e configurar `MAILERS`); fluxo de reset de MFA (hoje manual) e geração de novos códigos de recuperação.
-- Content Security Policy; limite de requisições nos demais endpoints.
+- Recuperação segura de senha por e-mail (depende de escolher o provedor e configurar `MAILERS`); geração de novos códigos de recuperação.
+- Limite de requisições nos demais endpoints (CSP já existe; falta verificar o admin em navegador).
 - Vínculos de aluno e responsável (Fase 5, por estudante).
 
 ### Limitações conhecidas
