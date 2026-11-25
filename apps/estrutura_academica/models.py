@@ -179,3 +179,30 @@ class EventoCalendario(models.Model):
         if self.escola_id and self.escola.rede_id != self.rede_id:
             raise ValidationError("A escola do evento deve ser da mesma rede.")
         super().save(*args, **kwargs)
+
+
+class PeriodoLetivo(models.Model):
+    """Divisão do ano letivo em que as notas são lançadas (bimestre, trimestre, etc.).
+
+    A quantidade e os nomes são configuráveis por ano letivo (decisão pendente do
+    responsável: o sistema antigo usava trimestres).
+    """
+
+    ano_letivo = models.ForeignKey(AnoLetivo, on_delete=models.PROTECT, related_name="periodos")
+    ordem = models.PositiveSmallIntegerField()
+    nome = models.CharField(max_length=40)
+    inicio = models.DateField()
+    fim = models.DateField()
+
+    class Meta:
+        ordering = ("ano_letivo", "ordem")
+        constraints = [
+            models.UniqueConstraint(fields=["ano_letivo", "ordem"], name="periodo_ordem_unica"),
+            models.CheckConstraint(
+                condition=Q(fim__gt=F("inicio")), name="periodo_fim_apos_inicio"
+            ),
+            models.CheckConstraint(condition=Q(ordem__gte=1), name="periodo_ordem_positiva"),
+        ]
+
+    def __str__(self):
+        return f"{self.nome} {self.ano_letivo}"

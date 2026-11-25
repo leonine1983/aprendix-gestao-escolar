@@ -1,6 +1,6 @@
 # Regras de avaliação extraídas do sistema antigo (para confirmação)
 
-**Status: NÃO confirmado pelo responsável.** Extraído por leitura estática de `gestao_escolar/models.py` (`GestaoTurmas`), `modulo_professor/models.py` (`ComposicaoNotas`) e das views de recuperação e conselho. Nada foi executado no sistema antigo. Nenhuma destas regras será implementada sem confirmação.
+**Status (atualizado 24/11/2026): 4 decisões confirmadas pelo responsável** (média simples com período sem nota ignorado e mínimo 5,0; recuperação substitui a média se maior; conselho muda só o resultado, com papel e justificativa; faltas >= 25% por disciplina). **Seguem pendentes:** períodos (quantidade/nomes), pesos da nota do período (50/20/15/15), estados finais do ano, parecer descritivo na educação infantil, falta justificada e unidade da carga horária (hipóteses no código). Texto original: Extraído por leitura estática de `gestao_escolar/models.py` (`GestaoTurmas`), `modulo_professor/models.py` (`ComposicaoNotas`) e das views de recuperação e conselho. Nada foi executado no sistema antigo. Nenhuma destas regras será implementada sem confirmação.
 
 ## 1. O que o sistema antigo faz (Confirmado por leitura do código)
 

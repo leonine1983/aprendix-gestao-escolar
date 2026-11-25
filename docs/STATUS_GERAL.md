@@ -79,3 +79,9 @@ Pendente: serviço para atribuir professor à grade (com validação de vínculo
 Implementado e testado: calendário letivo (`EventoCalendario`, `e_dia_letivo`), serviços `atribuir_professor` e `criar_evento`, frequência recusando dias não letivos. 286 testes em PostgreSQL. Eventos só da escola (sem eventos de rede criados por serviço: a rede inteira hoje só por banco).
 
 Pendente: avaliação/notas (aguarda regras de cálculo), histórico, transferência entre escolas, responsáveis, prazo para corrigir frequência, limite de faltas, endpoints/telas.
+
+## Fase 5 — quarta fatia (25/11/2026)
+
+Implementado e testado: `PeriodoLetivo`, `Nota`, `NotaRecuperacao`, `DecisaoConselho`, regras puras (`avaliacao/regras.py`) e serviços `lancar_nota`, `lancar_recuperacao`, `decidir_conselho`, `calcular_resultado`, `resultado_da_matricula`. 362 testes em PostgreSQL.
+
+Pendente (decisões do responsável): períodos oficiais da rede, pesos/composição da nota do período, estados finais do ano e fechamento, parecer descritivo (educação infantil), falta justificada e unidade da carga horária. Técnico: fechamento de período e prazo de correção, persistência do resultado final, boletim/histórico, endpoints/telas.
