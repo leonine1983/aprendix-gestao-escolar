@@ -78,6 +78,8 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 | Frequência: professor só na disciplina atribuída (com vínculo vigente); outra escola = 404; tudo-ou-nada; matrículas da turma e vigentes; auditoria antes/depois por id | `frequencia/services.py` | 50 testes; 10 mutações detectadas |
 
+| Atribuição de professor e criação de evento só por gestor/admin; professor exige vínculo vigente na escola | `estrutura_academica/services.py` | 18 testes; 11 mutações detectadas |
+
 **Limites da frequência:** o `select_for_update` por registro não é provado pelos testes (removê-lo não quebra nenhum teste; a consistência hoje vem da restrição única e da transação); não há prazo para corrigir frequência passada (a correção é auditada, mas deveria exigir justificativa ou papel superior após N dias, regra de negócio a definir com a rede); a atribuição de professor à grade ainda não tem serviço próprio (só pelo banco/testes), e sem calendário letivo (feriados, recessos) lança-se em qualquer data do ano letivo; sem endpoint/tela.
 
 **Limites:** a checagem "estudante já tem matrícula ativa" no serviço é redundante com a restrição do banco (mutante equivalente: o resultado é o mesmo, só muda a mensagem de erro); a regra "mesma rede" fica no `save()` (bulk_create contorna); serviços ainda sem endpoints HTTP/API (Fases 6–7); sem leitura de estudante auditada (consulta de dados de menores deveria ser auditada quando houver telas); transferência entre escolas ainda não modelada.

@@ -128,3 +128,54 @@ class TurmaDisciplina(models.Model):
         if self.disciplina.rede_id != self.turma.escola.rede_id:
             raise ValidationError("Disciplina e turma devem ser da mesma rede.")
         super().save(*args, **kwargs)
+
+
+class TipoEvento(models.TextChoices):
+    FERIADO = "feriado", "Feriado"
+    RECESSO = "recesso", "Recesso / dia sem aula"
+    SABADO_LETIVO = "sabado_letivo", "Dia letivo extra (ex.: sábado)"
+
+
+class EventoCalendario(models.Model):
+    """Exceção ao calendário padrão (segunda a sexta letivas).
+
+    Sem escola = vale para toda a rede; com escola = só para ela. Um dia letivo extra
+    reabre um fim de semana (ou um feriado) para aulas.
+    """
+
+    rede = models.ForeignKey(
+        "instituicoes.Rede", on_delete=models.PROTECT, related_name="eventos_calendario"
+    )
+    escola = models.ForeignKey(
+        "instituicoes.Escola",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="eventos_calendario",
+    )
+    data = models.DateField()
+    tipo = models.CharField(max_length=15, choices=TipoEvento.choices)
+    descricao = models.CharField(max_length=150, blank=True, default="")
+
+    class Meta:
+        ordering = ("data",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["rede", "escola", "data", "tipo"],
+                condition=Q(escola__isnull=False),
+                name="evento_unico_por_escola",
+            ),
+            models.UniqueConstraint(
+                fields=["rede", "data", "tipo"],
+                condition=Q(escola__isnull=True),
+                name="evento_unico_na_rede",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.data} {self.get_tipo_display()}"
+
+    def save(self, *args, **kwargs):
+        if self.escola_id and self.escola.rede_id != self.rede_id:
+            raise ValidationError("A escola do evento deve ser da mesma rede.")
+        super().save(*args, **kwargs)

@@ -150,6 +150,8 @@ def test_data_de_hoje_e_aceita_e_amanha_nao(fq):
     from django.utils import timezone
 
     hoje = timezone.localdate()
+    if hoje.weekday() >= 5:
+        pytest.skip("hoje é fim de semana: não é dia letivo")
     ano = fq.ano
     if ano.inicio <= hoje <= ano.fim:
         lancar(fq.u.prof_a1, fq.g_mat, {fq.m_joao.pk: "presente"}, data=hoje)

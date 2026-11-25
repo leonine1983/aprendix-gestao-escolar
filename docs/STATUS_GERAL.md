@@ -73,3 +73,9 @@ Ainda **não** existe: disciplinas e grade curricular, calendário, frequência,
 Implementado e testado: `Disciplina`, `TurmaDisciplina` (grade com professor), `frequencia` (Aula, Frequencia) e o serviço `registrar_frequencia`. 268 testes em PostgreSQL.
 
 Pendente: serviço para atribuir professor à grade (com validação de vínculo), calendário letivo (dias letivos, feriados), política de prazo para corrigir frequência, limite de faltas e relatórios, avaliação/notas (aguarda as regras de cálculo), histórico.
+
+## Fase 5 — terceira fatia (24/11/2026)
+
+Implementado e testado: calendário letivo (`EventoCalendario`, `e_dia_letivo`), serviços `atribuir_professor` e `criar_evento`, frequência recusando dias não letivos. 286 testes em PostgreSQL. Eventos só da escola (sem eventos de rede criados por serviço: a rede inteira hoje só por banco).
+
+Pendente: avaliação/notas (aguarda regras de cálculo), histórico, transferência entre escolas, responsáveis, prazo para corrigir frequência, limite de faltas, endpoints/telas.

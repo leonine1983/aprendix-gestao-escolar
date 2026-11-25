@@ -5,6 +5,9 @@
 ### Alterado
 - Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
 
+### Adicionado (Fase 5, terceira fatia)
+- Calendário letivo (`EventoCalendario`: feriado, recesso, dia letivo extra; por rede ou escola), `e_dia_letivo`, serviços `atribuir_professor` e `criar_evento`; frequência recusa dias não letivos; 18 testes novos (286 no total).
+
 ### Adicionado (Fase 5, segunda fatia)
 - Disciplinas e grade (`TurmaDisciplina` com professor atribuído) e `frequencia` (aula, registro por matrícula, serviço `registrar_frequencia`); 50 testes novos (268 no total).
 

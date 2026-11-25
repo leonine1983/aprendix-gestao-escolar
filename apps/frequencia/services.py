@@ -12,6 +12,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from apps.auditoria.services import registrar
+from apps.estrutura_academica.calendario import e_dia_letivo
 from apps.estrutura_academica.models import TurmaDisciplina
 from apps.instituicoes import policies
 from apps.instituicoes.models import Papel
@@ -59,6 +60,8 @@ def registrar_frequencia(usuario, turma_disciplina_id, data, marcacoes, *, numer
     ano = grade.turma.ano_letivo
     if data is None or not (ano.inicio <= data <= ano.fim):
         raise ValidationError("Data fora do ano letivo.")
+    if not e_dia_letivo(grade.turma.escola, data):
+        raise ValidationError("A data não é dia letivo.")
     if data > timezone.localdate():
         raise ValidationError("Não é possível lançar frequência de data futura.")
     if not isinstance(numero, int) or isinstance(numero, bool) or not 1 <= numero <= 20:
