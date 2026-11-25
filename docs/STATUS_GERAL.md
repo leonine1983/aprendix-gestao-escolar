@@ -61,3 +61,9 @@ Decisão: o superusuário precisa poder resolver problemas em qualquer escola. I
 
 ## Pendências herdadas do projeto antigo (Fase 1)
 Continuam abertas e afetam quem usa o sistema antigo: trocar `SECRET_KEY` e par VAPID, corrigir três rotas sem login. O repositório antigo **já está privado** (verificado em 23/11/2026), mas isso não desfaz exposições anteriores: a `SECRET_KEY` e o par VAPID continuam a ser tratados como comprometidos até a troca, que não consigo verificar daqui.
+
+## Fase 5 — primeira fatia (24/11/2026)
+
+Implementado e testado: `estrutura_academica` (AnoLetivo, Etapa, Turma), `estudantes` (dados mínimos), `matriculas` (situação única; `matricular` e `encerrar_matricula` como serviços com autorização, auditoria e proteção contra concorrência). 218 testes em PostgreSQL.
+
+Ainda **não** existe: disciplinas e grade curricular, calendário, frequência, avaliação e notas (exige extrair antes as regras de cálculo do sistema antigo), histórico, transferência entre escolas, responsáveis, endpoints/telas. Auditoria de leitura de dados de estudantes fica para quando houver telas.

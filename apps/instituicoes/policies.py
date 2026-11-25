@@ -19,6 +19,7 @@ from apps.identidade import mfa
 from .models import Escola, Papel, Vinculo
 
 PAPEIS_GESTAO = frozenset({Papel.ADMIN_REDE, Papel.GESTOR})
+PAPEIS_SECRETARIA = frozenset({Papel.ADMIN_REDE, Papel.GESTOR, Papel.SECRETARIA})
 
 
 def _autenticado(usuario):
