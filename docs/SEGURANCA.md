@@ -64,7 +64,13 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 | `next` só interno; páginas sem cache; CSRF; segredos e códigos fora da auditoria | `views_mfa` | Testes; mutação |
 | Dispositivo de outro usuário na sessão não verifica | django-otp middleware | Teste |
 
-**Limites conhecidos (não verificados / pendentes):** nunca testado com aplicativo autenticador real nem em navegador; sem fluxo de reset de MFA por administrador (perda de celular **e** dos códigos exige intervenção no banco/shell, hoje manual); códigos de recuperação guardados em texto no banco (padrão do django-otp); sem opção de gerar novos códigos nem de listar/remover dispositivos; TOTP é phishable (WebAuthn seria superior; avaliar depois); sessão verificada dura como a sessão (1 h).
+**Reset de MFA:** `python manage.py resetar_mfa --email X --motivo "..."` (motivo ≥ 10 caracteres) remove os dispositivos, encerra as sessões do usuário e grava `mfa.resetado` na auditoria. Exige acesso ao servidor. Testado.
+
+## Content Security Policy
+
+`default-src 'none'`; script/estilo/imagem(+data:)/fonte/conexão só de `'self'`; `frame-ancestors 'none'`; `form-action 'self'`; `base-uri`/`object-src` nenhum. Middleware nativo do Django 6.1. Testes verificam o cabeçalho (incl. na API JSON) e que as páginas de MFA não têm script ou estilo inline. **Não verificado:** páginas do admin do Django e o QR (SVG inline, sem estilo inline) em navegador real; se o admin quebrar por CSP, tratar com política própria só para ele, sem afrouxar o resto.
+
+**Limites conhecidos (não verificados / pendentes):** nunca testado com aplicativo autenticador real nem em navegador; reset de MFA só por comando no servidor (sem tela); códigos de recuperação guardados em texto no banco (padrão do django-otp); sem opção de gerar novos códigos nem de listar/remover dispositivos; TOTP é phishable (WebAuthn seria superior; avaliar depois); sessão verificada dura como a sessão (1 h).
 
 ## Decisões que dependem do domínio
 
@@ -76,7 +82,6 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 - Configuração de proxy confiável: sem ela, o limite por IP é inseguro em produção (ver STATUS_GERAL).
 - Papel de banco sem UPDATE/DELETE na auditoria e invariantes entre tabelas no banco (Fase 10 / próxima fatia).
 - Limite de requisições nos endpoints.
-- Content Security Policy.
 - Política de upload de arquivos.
 - Proteção de dados conforme a LGPD (retenção, exportação, anonimização).
 - Backup com restauração comprovada.

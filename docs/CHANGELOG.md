@@ -5,6 +5,9 @@
 ### Alterado
 - Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
 
+### Adicionado (Fase 4, quarta fatia)
+- Content Security Policy restritiva (sem script/estilo inline) e comando `resetar_mfa --email ... --motivo ...` (remove dispositivos, encerra sessões, audita); 7 testes novos (173 no total).
+
 ### Adicionado (Fase 4, terceira fatia)
 - MFA TOTP (django-otp, segno): obrigatório para superusuário, staff e papéis administrativos; códigos de recuperação; admin do Django exige MFA; políticas e API falham fechadas; 54 testes novos (166 no total).
 

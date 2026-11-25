@@ -6,6 +6,8 @@ Não define SECRET_KEY, DEBUG, ALLOWED_HOSTS nem banco de dados: cada ambiente
 
 from pathlib import Path
 
+from django.utils.csp import CSP
+
 from config.env import env, env_int
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -44,6 +46,7 @@ LOGIN_MAX_FALHAS_IP = env_int("LOGIN_MAX_FALHAS_IP", 20)
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -101,6 +104,20 @@ SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = env_int("SESSION_COOKIE_AGE", 3600)
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 CSRF_COOKIE_SAMESITE = "Lax"
+
+# Content Security Policy: tudo só do próprio site; sem script/estilo inline.
+SECURE_CSP = {
+    "default-src": [CSP.NONE],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF, "data:"],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+    "base-uri": [CSP.NONE],
+    "object-src": [CSP.NONE],
+}
 
 # Cabeçalhos de segurança
 X_FRAME_OPTIONS = "DENY"

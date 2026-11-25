@@ -419,3 +419,46 @@ def test_politica_nega_tudo_enquanto_mfa_pendente(cenario, usuario):
     assert policies.papeis_na_escola(u, cenario.a1) == set()
     u.is_verified = lambda: True
     assert policies.escolas_acessiveis(u).exists()
+
+
+# --- Reset de MFA (comando manual) -----------------------------------------------------------
+
+
+def test_reset_remove_dispositivos_derruba_sessao_e_audita(client, cenario):
+    from django.core.management import call_command
+
+    usuario = cenario.u.gestor_a1
+    TOTPDevice.objects.create(user=usuario, name="d", confirmed=True)
+    StaticDevice.objects.create(user=usuario, name="r", confirmed=True)
+    logar(client, usuario)
+    call_command(
+        "resetar_mfa", email=usuario.email.upper(), motivo="chamado 1, identidade confirmada"
+    )
+    assert not TOTPDevice.objects.filter(user=usuario).exists()
+    assert not StaticDevice.objects.filter(user=usuario).exists()
+    assert client.get(reverse("instituicoes:lista")).status_code == 401
+    registro = RegistroAuditoria.objects.get(acao="mfa.resetado")
+    assert registro.contexto["dispositivos_removidos"] == 2
+
+
+def test_reset_exige_motivo_e_usuario_existente(cenario):
+    from django.core.management import CommandError, call_command
+
+    with pytest.raises(CommandError):
+        call_command("resetar_mfa", email=cenario.u.gestor_a1.email, motivo="curto")
+    with pytest.raises(CommandError):
+        call_command(
+            "resetar_mfa", email="nao@existe.invalid", motivo="motivo suficientemente longo"
+        )
+    assert not RegistroAuditoria.objects.filter(acao="mfa.resetado").exists()
+
+
+def test_reset_nao_afeta_outros_usuarios(cenario):
+    from django.core.management import call_command
+
+    TOTPDevice.objects.create(user=cenario.u.gestor_a1, name="a", confirmed=True)
+    outro = TOTPDevice.objects.create(user=cenario.u.gestor_b1, name="b", confirmed=True)
+    call_command(
+        "resetar_mfa", email=cenario.u.gestor_a1.email, motivo="motivo suficientemente longo"
+    )
+    assert TOTPDevice.objects.filter(pk=outro.pk).exists()
