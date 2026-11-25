@@ -5,6 +5,9 @@
 ### Alterado
 - Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
 
+### Adicionado (Fase 5, quarta fatia)
+- `avaliacao`: períodos letivos configuráveis, notas (0 a 10), recuperação final, decisão de conselho, regras puras de resultado (média, recuperação, faltas, conselho) e serviços auditados; 94 testes novos (362 no total).
+
 ### Adicionado (Fase 5, terceira fatia)
 - Calendário letivo (`EventoCalendario`: feriado, recesso, dia letivo extra; por rede ou escola), `e_dia_letivo`, serviços `atribuir_professor` e `criar_evento`; frequência recusa dias não letivos; 18 testes novos (286 no total).
 
