@@ -429,3 +429,100 @@ class RegraResultado(models.Model):
         if self.modelo.estado != EstadoModelo.RASCUNHO:
             raise ValidationError("A regra de modelo publicado não pode ser excluída.")
         return super().delete(*args, **kwargs)
+
+
+class EstadoFechamento(models.TextChoices):
+    ABERTO = "aberto", "Aberto"
+    FECHADO = "fechado", "Fechado"
+
+
+class FechamentoPeriodo(models.Model):
+    """Estado do período numa turma. Sem registro = aberto. Fechado = sem lançamentos."""
+
+    turma = models.ForeignKey(
+        "estrutura_academica.Turma", on_delete=models.PROTECT, related_name="fechamentos"
+    )
+    periodo = models.ForeignKey(
+        "estrutura_academica.PeriodoLetivo", on_delete=models.PROTECT, related_name="fechamentos"
+    )
+    estado = models.CharField(
+        max_length=10, choices=EstadoFechamento.choices, default=EstadoFechamento.FECHADO
+    )
+    atualizado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["turma", "periodo"], name="fechamento_unico"),
+            models.CheckConstraint(
+                condition=Q(estado__in=["aberto", "fechado"]), name="fechamento_estado_valido"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.turma_id} {self.periodo_id}: {self.estado}"
+
+    def save(self, *args, **kwargs):
+        if self.periodo.ano_letivo_id != self.turma.ano_letivo_id:
+            raise ValidationError("O período deve ser do ano letivo da turma.")
+        super().save(*args, **kwargs)
+
+
+class SituacaoFinal(models.TextChoices):
+    APROVADO = "aprovado", "Aprovado"
+    APROVADO_CONSELHO = "aprovado_conselho", "Aprovado pelo conselho"
+    APROVADO_DEPENDENCIA = "aprovado_dependencia", "Aprovado com dependência"
+    REPROVADO = "reprovado", "Reprovado"
+    TRANSFERIDO = "transferido", "Transferido"
+    EVADIDO = "evadido", "Evadido"
+
+
+class ResultadoFinal(models.Model):
+    """Resultado do ano de uma matrícula, gravado no fechamento do ano da turma.
+
+    Só se cria pelo serviço de fechamento; só sai pela reabertura (auditada). Guarda a
+    explicação e o resultado por disciplina (com a versão do modelo usada).
+    """
+
+    matricula = models.OneToOneField(
+        "matriculas.Matricula", on_delete=models.PROTECT, related_name="resultado_final"
+    )
+    turma = models.ForeignKey(
+        "estrutura_academica.Turma", on_delete=models.PROTECT, related_name="resultados_finais"
+    )
+    situacao = models.CharField(max_length=20, choices=SituacaoFinal.choices)
+    disciplinas = models.JSONField(default=dict)
+    explicacao = models.JSONField(default=list)
+    fechado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    fechado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    situacao__in=[
+                        "aprovado",
+                        "aprovado_conselho",
+                        "aprovado_dependencia",
+                        "reprovado",
+                        "transferido",
+                        "evadido",
+                    ]
+                ),
+                name="resultado_final_situacao_valida",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.matricula_id}: {self.situacao}"
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ValidationError("Resultado final não pode ser alterado; reabra o ano.")
+        if self.matricula.turma_id != self.turma_id:
+            raise ValidationError("A matrícula não pertence à turma do resultado.")
+        super().save(*args, **kwargs)
