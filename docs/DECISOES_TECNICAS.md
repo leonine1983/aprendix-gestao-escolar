@@ -45,3 +45,9 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 - Somente o administrador da rede configura períodos; gestor de escola não, porque o calendário vale para toda a rede.
 - Trocar a configuração é proibido quando há notas; com notas, só as datas operacionais (prazo, recuperação, fechamento) podem mudar. Motivo: notas dependem do período e alterá-lo mudaria o histórico.
 - Coordenador pedagógico é papel administrativo (exige MFA) sem permissão de lançamento por padrão.
+
+## Modelos de avaliação (etapa B)
+- Imutável a partir da publicação (e não só após a primeira nota): mais simples de provar e nunca altera histórico. Mudança = nova versão; publicar a nova marca a anterior como substituída.
+- Fórmulas são enumeradas e testadas no código; não há expressões livres (segurança). A etapa B cobre estrutura e critérios; as fórmulas de resultado vêm na etapa D.
+- Dependência é só configuração nesta etapa (habilitada + máximo). O acompanhamento nas duas turmas fica para depois, como o usuário pediu.
+- Chave do coordenador só afeta nota/recuperação; frequência continua sem ele.

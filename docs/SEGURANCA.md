@@ -121,3 +121,7 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 ## Períodos e coordenador (etapa A)
 - Configuração de períodos: autorização por objeto (404 fora da rede, 403 sem papel), auditoria com antes/depois, acesso de superusuário marcado como privilegiado. Confirmado por testes.
 - Coordenador: confirmado por teste que não lança nota, recuperação, conselho, frequência, matrícula nem vínculo de responsável.
+
+## Modelos e chaves de avaliação (etapa B)
+- Confirmado por testes: configuração e escalas só do administrador da rede; modelo de escola só do gestor da escola quando a rede permite; fora do escopo = 404; superusuário auditado como privilegiado; entradas numéricas rejeitam NaN, Infinity, booleanos, negativos e mais de duas casas.
+- Não verificado: carga e concorrência de publicação.

@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa B)
+- Chaves por rede (`ConfiguracaoAvaliacao`): coordenador pode lançar notas, escola pode personalizar modelos, dependência habilitada com máximo de disciplinas (1 a 20). Sem registro valem os padrões (tudo desligado). Só o administrador da rede altera; auditado com antes/depois.
+- Coordenador com a chave ligada lança nota e recuperação (nunca conselho, frequência ou matrícula); a chave vale só para a escola/rede do próprio coordenador.
+- Escalas de conceito/habilidade por rede (`EscalaAvaliativa`, `NivelEscala`), imutáveis depois de usadas por modelo publicado.
+- `ModeloAvaliacao` (nota numérica com critérios que somam o total, conceito, parecer, habilidades), por rede/escola/etapa/disciplina, versionado e imutável depois de publicado; nova versão substitui a anterior sem alterá-la; `modelo_aplicavel` resolve disciplina > etapa > escola > rede.
+- 87 testes novos (515 no total em PostgreSQL). Os testes acharam e corrigiram: limite de dependência vazio aceito pelo banco e escopo "sem escola/etapa" ignorado na escolha do modelo.
+
 ### Adicionado (Avaliação configurável, etapa A)
 - Períodos letivos configuráveis: modelos bimestral, trimestral, semestral e personalizado (1 a 12 períodos), com datas de prazo de lançamento, recuperação e fechamento previsto; `configurar_periodos` (somente administrador da rede, recusa troca se houver notas) e `ajustar_periodo` (com notas, só datas operacionais); ambos auditados com antes/depois.
 - Novo papel `coordenador` (administrativo, exige MFA). Nesta etapa não lança notas, frequência nem matrícula; a chave para habilitar lançamento pelo coordenador virá na etapa B.

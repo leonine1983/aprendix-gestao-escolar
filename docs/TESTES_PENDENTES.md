@@ -27,3 +27,10 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 ## Etapa A (períodos configuráveis)
 - Mutante equivalente: remover `fim > ano.fim` em `_validar_periodos` não é detectado porque `PeriodoLetivo.save()` repete a validação (defesa em profundidade).
 - Pendente: tela de configuração de períodos (Fase 6) e verificação em navegador real.
+
+## Etapa B (modelos de avaliação)
+- Imutabilidade do modelo publicado é garantida em `save()`/`delete()` e nos serviços, não por gatilho no banco: `QuerySet.update` direto a contorna (só código interno usa).
+- Uma versão publicada por escopo é garantida pelo serviço com trava no ano letivo; o banco só impede versão duplicada (constraint `nulls_distinct=False`, testada apenas em PostgreSQL; SQLite ignora).
+- Testado de forma concorrente apenas a criação simultânea de versões; a publicação simultânea não tem teste de corrida.
+- Ainda sem uso: notas não referenciam o modelo (etapa C), logo o congelamento "por uso" é por publicação.
+- Pendente: tela de configuração (Fase 6); acompanhamento de aluno em dependência nas duas turmas (adiado por decisão do usuário).
