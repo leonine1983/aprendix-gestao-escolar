@@ -117,3 +117,7 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 - Nunca versionar segredos, `.env`, chaves `.pem` ou dados reais. O `.gitignore` bloqueia os padrões comuns; o CI varre o repositório.
 - Se um segredo for versionado por engano, tratá-lo como comprometido e rotacioná-lo: apagar o arquivo não basta.
 - Nenhum dado real de alunos em testes, fixtures ou demonstrações.
+
+## Períodos e coordenador (etapa A)
+- Configuração de períodos: autorização por objeto (404 fora da rede, 403 sem papel), auditoria com antes/depois, acesso de superusuário marcado como privilegiado. Confirmado por testes.
+- Coordenador: confirmado por teste que não lança nota, recuperação, conselho, frequência, matrícula nem vínculo de responsável.

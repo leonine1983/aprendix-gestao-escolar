@@ -40,3 +40,8 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 | Sem dependência externa para o limite (django-axes etc.) | Regra pequena e testada; menos superfície; reavaliar se as regras crescerem |
 | `auditoria` antes de `identidade` na ordem de módulos | `identidade` passou a registrar login na auditoria |
 | `ADMIN_URL` configurável | Reduz ruído de varredura automática; não é controle de segurança por si só |
+
+## Períodos letivos configuráveis (etapa A)
+- Somente o administrador da rede configura períodos; gestor de escola não, porque o calendário vale para toda a rede.
+- Trocar a configuração é proibido quando há notas; com notas, só as datas operacionais (prazo, recuperação, fechamento) podem mudar. Motivo: notas dependem do período e alterá-lo mudaria o histórico.
+- Coordenador pedagógico é papel administrativo (exige MFA) sem permissão de lançamento por padrão.

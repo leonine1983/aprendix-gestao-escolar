@@ -11,7 +11,7 @@ class InstituicoesConfig(AppConfig):
 
         from .models import Papel, Vinculo
 
-        administrativos = (Papel.ADMIN_REDE, Papel.GESTOR, Papel.SECRETARIA)
+        administrativos = (Papel.ADMIN_REDE, Papel.GESTOR, Papel.SECRETARIA, Papel.COORDENADOR)
 
         def papel_administrativo(usuario):
             # Consulta direta (sem policies, que depende do MFA) para evitar recursão.

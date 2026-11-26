@@ -193,6 +193,12 @@ class PeriodoLetivo(models.Model):
     nome = models.CharField(max_length=40)
     inicio = models.DateField()
     fim = models.DateField()
+    # Datas operacionais (opcionais). A aplicação delas (bloqueio após o prazo, fechamento)
+    # chega nas etapas seguintes; aqui são apenas configuradas e validadas.
+    prazo_lancamento = models.DateField(null=True, blank=True)
+    recuperacao_inicio = models.DateField(null=True, blank=True)
+    recuperacao_fim = models.DateField(null=True, blank=True)
+    fechamento_previsto = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ("ano_letivo", "ordem")
@@ -202,7 +208,28 @@ class PeriodoLetivo(models.Model):
                 condition=Q(fim__gt=F("inicio")), name="periodo_fim_apos_inicio"
             ),
             models.CheckConstraint(condition=Q(ordem__gte=1), name="periodo_ordem_positiva"),
+            models.CheckConstraint(
+                condition=(
+                    Q(recuperacao_inicio__isnull=True, recuperacao_fim__isnull=True)
+                    | Q(
+                        recuperacao_inicio__isnull=False,
+                        recuperacao_fim__isnull=False,
+                        recuperacao_fim__gte=F("recuperacao_inicio"),
+                    )
+                ),
+                name="periodo_recuperacao_coerente",
+            ),
+            models.CheckConstraint(
+                condition=Q(prazo_lancamento__isnull=True) | Q(prazo_lancamento__gte=F("inicio")),
+                name="periodo_prazo_apos_inicio",
+            ),
         ]
 
     def __str__(self):
         return f"{self.nome} {self.ano_letivo}"
+
+    def save(self, *args, **kwargs):
+        ano = self.ano_letivo
+        if not (ano.inicio <= self.inicio and self.fim <= ano.fim):
+            raise ValidationError("O período deve estar dentro do ano letivo.")
+        super().save(*args, **kwargs)

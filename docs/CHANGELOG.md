@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa A)
+- Períodos letivos configuráveis: modelos bimestral, trimestral, semestral e personalizado (1 a 12 períodos), com datas de prazo de lançamento, recuperação e fechamento previsto; `configurar_periodos` (somente administrador da rede, recusa troca se houver notas) e `ajustar_periodo` (com notas, só datas operacionais); ambos auditados com antes/depois.
+- Novo papel `coordenador` (administrativo, exige MFA). Nesta etapa não lança notas, frequência nem matrícula; a chave para habilitar lançamento pelo coordenador virá na etapa B.
+- 40 testes novos (428 no total em PostgreSQL; 421 + 7 ignorados em SQLite).
+
 ### Alterado
 - Superusuário ativo passa a acessar qualquer escola, com auditoria de acesso privilegiado (substitui a regra anterior).
 
