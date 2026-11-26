@@ -23,3 +23,7 @@
 
 ## Observação
 Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o fornece.
+
+## Etapa A (períodos configuráveis)
+- Mutante equivalente: remover `fim > ano.fim` em `_validar_periodos` não é detectado porque `PeriodoLetivo.save()` repete a validação (defesa em profundidade).
+- Pendente: tela de configuração de períodos (Fase 6) e verificação em navegador real.

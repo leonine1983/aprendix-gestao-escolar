@@ -46,6 +46,7 @@ class Papel(models.TextChoices):
     GESTOR = "gestor", "Gestor da escola"
     SECRETARIA = "secretaria", "Secretaria"
     PROFESSOR = "professor", "Professor"
+    COORDENADOR = "coordenador", "Coordenador pedagógico"
 
 
 class VinculoQuerySet(models.QuerySet):

@@ -23,3 +23,8 @@ Uma fase só avança sem falhas críticas abertas na anterior.
 4. Camada de políticas de acesso por escola/turma/papel.
 5. Testes de segurança antes das telas: IDOR/BOLA, escalada de privilégio, sessão, CSRF.
 6. Política de Content Security Policy (verificar suporte nativo do Django na versão fixada).
+
+## Avaliação configurável (plano em docs/architecture/PLANO_AVALIACAO_CONFIGURAVEL.md)
+- Etapa A (períodos configuráveis + papel coordenador): concluída, aguardando merge.
+- Etapa B (modelo de avaliação, critérios, versionamento, chave do coordenador, dependência configurável, escalas por rede): próxima.
+- Etapas C a H: pendentes.
