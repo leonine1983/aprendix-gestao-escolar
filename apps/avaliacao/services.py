@@ -7,7 +7,7 @@ Toda alteração é auditada com antes/depois por id (sem nomes).
 
 from decimal import Decimal, InvalidOperation
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.http import Http404
 
@@ -16,9 +16,11 @@ from apps.estrutura_academica.models import PeriodoLetivo
 from apps.frequencia.models import Frequencia, Presenca
 from apps.frequencia.services import exigir_pode_lancar, obter_grade
 from apps.instituicoes import policies
+from apps.instituicoes.models import Papel
 from apps.matriculas.models import Matricula, Situacao
 
 from . import regras
+from .configuracao import configuracao_da_rede
 from .models import DecisaoConselho, Nota, NotaRecuperacao
 
 
@@ -54,10 +56,24 @@ def _contexto(usuario, escola, extra=None):
     return ctx
 
 
+def _exigir_pode_lancar_nota(usuario, grade):
+    """Como na frequência, mais o coordenador quando a rede habilitou essa chave."""
+    try:
+        exigir_pode_lancar(usuario, grade)
+    except PermissionDenied:
+        escola = grade.turma.escola
+        if (
+            Papel.COORDENADOR in policies.papeis_na_escola(usuario, escola)
+            and configuracao_da_rede(escola.rede_id).coordenador_pode_lancar
+        ):
+            return
+        raise
+
+
 @transaction.atomic
 def lancar_nota(usuario, turma_disciplina_id, matricula_id, periodo_id, valor, *, request=None):
     grade = obter_grade(usuario, turma_disciplina_id)
-    exigir_pode_lancar(usuario, grade)
+    _exigir_pode_lancar_nota(usuario, grade)
     valor = _valor(valor)
     try:
         periodo = PeriodoLetivo.objects.get(
@@ -106,7 +122,7 @@ def lancar_nota(usuario, turma_disciplina_id, matricula_id, periodo_id, valor, *
 @transaction.atomic
 def lancar_recuperacao(usuario, turma_disciplina_id, matricula_id, valor, *, request=None):
     grade = obter_grade(usuario, turma_disciplina_id)
-    exigir_pode_lancar(usuario, grade)
+    _exigir_pode_lancar_nota(usuario, grade)
     valor = _valor(valor)
     matricula = _matricula_da_turma(matricula_id, grade, (Situacao.ATIVA, Situacao.CONCLUIDA))
     try:

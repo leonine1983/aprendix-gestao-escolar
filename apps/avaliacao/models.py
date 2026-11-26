@@ -102,3 +102,211 @@ class DecisaoConselho(models.Model):
     def save(self, *args, **kwargs):
         _validar_vinculo(self.matricula, self.turma_disciplina)
         super().save(*args, **kwargs)
+
+
+class ConfiguracaoAvaliacao(models.Model):
+    """Chaves de avaliação da rede (uma por rede). Sem registro, valem os padrões."""
+
+    rede = models.OneToOneField(
+        "instituicoes.Rede", on_delete=models.PROTECT, related_name="config_avaliacao"
+    )
+    coordenador_pode_lancar = models.BooleanField(default=False)
+    escola_pode_personalizar = models.BooleanField(default=False)
+    dependencia_habilitada = models.BooleanField(default=False)
+    dependencia_max_disciplinas = models.PositiveSmallIntegerField(null=True, blank=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(dependencia_habilitada=False)
+                | (
+                    Q(dependencia_max_disciplinas__isnull=False)
+                    & Q(dependencia_max_disciplinas__gte=1)
+                    & Q(dependencia_max_disciplinas__lte=20)
+                ),
+                name="dependencia_limite_valido",
+            ),
+        ]
+
+    def __str__(self):
+        return f"configuração de avaliação da rede {self.rede_id}"
+
+
+class TipoEscala(models.TextChoices):
+    CONCEITO = "conceito", "Conceitos"
+    HABILIDADE = "habilidade", "Habilidades"
+
+
+class EscalaAvaliativa(models.Model):
+    """Escala de conceitos ou de níveis de habilidade, definida por rede."""
+
+    rede = models.ForeignKey(
+        "instituicoes.Rede", on_delete=models.PROTECT, related_name="escalas_avaliativas"
+    )
+    nome = models.CharField(max_length=60)
+    tipo = models.CharField(max_length=12, choices=TipoEscala.choices)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["rede", "nome"], name="escala_nome_unico_na_rede"),
+        ]
+
+    def __str__(self):
+        return self.nome
+
+
+class NivelEscala(models.Model):
+    escala = models.ForeignKey(EscalaAvaliativa, on_delete=models.CASCADE, related_name="niveis")
+    ordem = models.PositiveSmallIntegerField()
+    sigla = models.CharField(max_length=10)
+    descricao = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ("ordem",)
+        constraints = [
+            models.UniqueConstraint(fields=["escala", "ordem"], name="nivel_ordem_unica"),
+            models.UniqueConstraint(fields=["escala", "sigla"], name="nivel_sigla_unica"),
+        ]
+
+    def __str__(self):
+        return f"{self.sigla} - {self.descricao}"
+
+
+class Modalidade(models.TextChoices):
+    NOTA_NUMERICA = "nota_numerica", "Nota numérica"
+    CONCEITO = "conceito", "Conceitos"
+    PARECER = "parecer", "Parecer descritivo"
+    HABILIDADES = "habilidades", "Habilidades"
+
+
+class EstadoModelo(models.TextChoices):
+    RASCUNHO = "rascunho", "Rascunho"
+    PUBLICADO = "publicado", "Publicado"
+    SUBSTITUIDO = "substituido", "Substituído por versão nova"
+
+
+class ModeloAvaliacao(models.Model):
+    """Modelo de avaliação por escopo; imutável depois de publicado (muda-se por nova versão).
+
+    Escopo: rede inteira (escola vazia) ou uma escola; opcionalmente uma etapa e/ou uma
+    disciplina. Precedência na escolha: disciplina > etapa > escola > rede.
+    """
+
+    rede = models.ForeignKey(
+        "instituicoes.Rede", on_delete=models.PROTECT, related_name="modelos_avaliacao"
+    )
+    escola = models.ForeignKey(
+        "instituicoes.Escola",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="modelos_avaliacao",
+    )
+    ano_letivo = models.ForeignKey(
+        "estrutura_academica.AnoLetivo", on_delete=models.PROTECT, related_name="modelos_avaliacao"
+    )
+    etapa = models.ForeignKey(
+        "estrutura_academica.Etapa",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="modelos_avaliacao",
+    )
+    disciplina = models.ForeignKey(
+        "estrutura_academica.Disciplina",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="modelos_avaliacao",
+    )
+    nome = models.CharField(max_length=80)
+    versao = models.PositiveIntegerField()
+    modalidade = models.CharField(max_length=14, choices=Modalidade.choices)
+    pontuacao_total = models.DecimalField(max_digits=5, decimal_places=2, default=10)
+    escala = models.ForeignKey(
+        EscalaAvaliativa,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="modelos",
+    )
+    estado = models.CharField(
+        max_length=12, choices=EstadoModelo.choices, default=EstadoModelo.RASCUNHO
+    )
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+    publicado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(pontuacao_total__gt=0), name="modelo_pontuacao_positiva"
+            ),
+            models.CheckConstraint(
+                condition=Q(modalidade__in=["conceito", "habilidades"], escala__isnull=False)
+                | Q(modalidade__in=["nota_numerica", "parecer"], escala__isnull=True),
+                name="modelo_escala_conforme_modalidade",
+            ),
+            models.UniqueConstraint(
+                fields=["ano_letivo", "escola", "etapa", "disciplina", "versao"],
+                nulls_distinct=False,
+                name="modelo_versao_unica_no_escopo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.nome} v{self.versao}"
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        if self.pk:
+            antigo = type(self).objects.filter(pk=self.pk).values_list("estado", flat=True).first()
+            if antigo and antigo != EstadoModelo.RASCUNHO:
+                raise ValidationError(
+                    "Modelo publicado não pode ser alterado; crie uma nova versão."
+                )
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if self.estado != EstadoModelo.RASCUNHO:
+            raise ValidationError("Modelo publicado não pode ser excluído.")
+        return super().delete(*args, **kwargs)
+
+    def clean(self):
+        rede = self.rede_id
+        for obj in (self.escola, self.ano_letivo, self.etapa, self.disciplina, self.escala):
+            if obj is not None and obj.rede_id != rede:
+                raise ValidationError("Todos os itens do modelo devem ser da mesma rede.")
+
+
+class CriterioAvaliacao(models.Model):
+    modelo = models.ForeignKey(ModeloAvaliacao, on_delete=models.CASCADE, related_name="criterios")
+    ordem = models.PositiveSmallIntegerField()
+    nome = models.CharField(max_length=60)
+    pontuacao_maxima = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        ordering = ("ordem",)
+        constraints = [
+            models.UniqueConstraint(fields=["modelo", "ordem"], name="criterio_ordem_unica"),
+            models.UniqueConstraint(fields=["modelo", "nome"], name="criterio_nome_unico"),
+            models.CheckConstraint(
+                condition=Q(pontuacao_maxima__gt=0), name="criterio_pontuacao_positiva"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.nome} ({self.pontuacao_maxima})"
+
+    def save(self, *args, **kwargs):
+        if self.modelo.estado != EstadoModelo.RASCUNHO:
+            raise ValidationError("Critérios de modelo publicado não podem ser alterados.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if self.modelo.estado != EstadoModelo.RASCUNHO:
+            raise ValidationError("Critérios de modelo publicado não podem ser excluídos.")
+        return super().delete(*args, **kwargs)
