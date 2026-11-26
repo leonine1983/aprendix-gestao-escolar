@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa E)
+- `FechamentoPeriodo` (por turma e período) e serviços `fechar_periodo` (recusa pendências sem confirmação explícita) e `reabrir_periodo` (justificativa 10 a 500, auditada). Período fechado bloqueia nota direta, avaliação por critério e exclusão de avaliação, inclusive para a gestão.
+- Prazo de lançamento do período passa a valer: vencido, só gestor e administrador da rede lançam (coordenador, secretaria e professor não).
+- `ResultadoFinal` por matrícula (aprovado, aprovado pelo conselho, aprovado com dependência, reprovado, transferido, evadido) com resultado por disciplina, versão do modelo usada e explicação; `fechar_ano` (tudo ou nada: exige todos os períodos fechados e nenhuma disciplina sem nota; evadido só por declaração explícita de matrícula cancelada) e `reabrir_ano` (justificativa; guarda o resultado anterior na auditoria, só por id).
+- Ano fechado trava recuperação e conselho; trava por turma (`select_for_update`) serializa fechamento e lançamento.
+- 27 testes novos (671 em PostgreSQL; 658 + 13 ignorados em SQLite).
+
 ### Adicionado (Avaliação configurável, etapa D)
 - `RegraResultado` por modelo (imutável ao publicar; publicar sem regra grava o padrão explícito): fórmula da média (simples, ponderada por período, maior nota), média mínima, recuperação final (nenhuma, substitui se maior, média das duas), percentual de faltas, conselho permitido e se a disciplina admite dependência. Sem expressões livres.
 - Motor puro em `regras.py` (`avaliar_disciplina`, `resultado_do_ano`) com explicação passo a passo; `calcular_resultado` usa a regra do modelo aplicável (padrão confirmado quando não há modelo) e devolve `explicacao`.

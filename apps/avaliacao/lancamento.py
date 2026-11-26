@@ -18,6 +18,7 @@ from apps.estrutura_academica.models import PeriodoLetivo, TurmaDisciplina
 from apps.frequencia.services import obter_grade
 from apps.matriculas.models import Matricula, Situacao
 
+from . import prazos
 from .configuracao import modelo_aplicavel
 from .models import (
     Avaliacao,
@@ -139,6 +140,7 @@ def criar_avaliacao(
         TypeError,
     ) as exc:
         raise ValidationError("Período ou critério inválido para esta disciplina.") from exc
+    prazos.exigir_lancamento_aberto(usuario, grade, periodo)
     descricao = " ".join(str(descricao or "").split())
     if not descricao or len(descricao) > 120:
         raise ValidationError("Descrição inválida (até 120 caracteres).")
@@ -198,6 +200,7 @@ def _obter_avaliacao(usuario, avaliacao_id):
 def lancar_notas_avaliacao(usuario, avaliacao_id, notas, *, request=None):
     """Grava {matricula_id: valor} de uma avaliação; valor None apaga. Tudo ou nada."""
     av, grade = _obter_avaliacao(usuario, avaliacao_id)
+    prazos.exigir_lancamento_aberto(usuario, grade, av.periodo)
     TurmaDisciplina.objects.select_for_update().get(pk=grade.pk)
     if not isinstance(notas, dict) or not notas:
         raise ValidationError("Informe as notas.")
@@ -259,6 +262,7 @@ def lancar_notas_avaliacao(usuario, avaliacao_id, notas, *, request=None):
 def excluir_avaliacao(usuario, avaliacao_id, *, request=None):
     """Só avaliações sem nenhuma nota lançada."""
     av, grade = _obter_avaliacao(usuario, avaliacao_id)
+    prazos.exigir_lancamento_aberto(usuario, grade, av.periodo)
     TurmaDisciplina.objects.select_for_update().get(pk=grade.pk)
     if av.notas.exists():
         raise ValidationError("A avaliação já tem notas e não pode ser excluída.")

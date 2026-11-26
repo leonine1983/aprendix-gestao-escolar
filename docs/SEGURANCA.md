@@ -131,3 +131,6 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 ## Regras de resultado (etapa D)
 - Definir regra segue a autorização do modelo (admin da rede; gestor da escola só com a chave). Regra publicada é imutável em save/delete (não por gatilho no banco). Fórmulas enumeradas e validadas; entradas numéricas rejeitam NaN, booleanos e fora de faixa; constraints no banco para faixas e valores conhecidos.
+
+## Fechamento e resultado final (etapa E)
+- Fechar e reabrir período/ano: só gestor da escola ou administrador da rede (403 para os demais, 404 fora do escopo); superusuário auditado como privilegiado. Reabertura exige justificativa e fica na auditoria com o resultado anterior por id (sem nomes). Resultado final é imutável no modelo (save recusa alteração) e por constraint de valores.

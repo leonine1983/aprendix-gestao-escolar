@@ -93,4 +93,4 @@ Implementado e testado: `Responsavel`, `VinculoResponsavel`, serviços `vincular
 Pendente: portal/endpoint do responsável (usar sempre a política e auditar leitura), convite e ativação de conta, reaproveitar responsável entre irmãos, restrição judicial de acesso, transferência entre escolas, histórico/boletim, parecer descritivo, decisões de avaliação pendentes com o responsável do projeto.
 
 ## Avaliação configurável
-Etapas A a D implementadas e testadas (644 testes em PostgreSQL): períodos, coordenador, chaves da rede, escalas, modelos versionados, lançamento por critério e regras de resultado configuráveis com explicação. Etapa E (fechamento e resultado final persistido) é a próxima.
+Etapas A a E implementadas e testadas (671 testes em PostgreSQL): períodos, coordenador, chaves da rede, escalas, modelos versionados, lançamento por critério, regras de resultado com explicação, fechamento de período/ano, prazo e resultado final persistido. Etapa F (educação infantil e pareceres) é a próxima.

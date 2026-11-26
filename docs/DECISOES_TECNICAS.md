@@ -62,3 +62,9 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 - Ponderada: pesos inteiros 1 a 100, um por período do ano; publicar confere a quantidade com os períodos configurados. Períodos sem nota saem do cálculo e seus pesos também.
 - Dependência é decidida no nível do ano, com a chave e o máximo da rede (`ConfiguracaoAvaliacao`) e a marca `permite_dependencia` da disciplina. O acompanhamento nas duas turmas do ano seguinte segue adiado.
 - A explicação do cálculo é uma lista de passos estruturados (não texto), para boletim e tutorial futuros.
+
+## Fechamento e resultado final (etapa E)
+- Fechamento é por turma e período (não por disciplina): a conferência é feita pela gestão sobre a turma inteira. Sem registro = aberto.
+- Período fechado bloqueia também a gestão; para corrigir é preciso reabrir, com justificativa e auditoria. Prazo vencido é mais brando: a gestão ainda lança.
+- O ano só fecha com todos os períodos fechados e sem disciplina incompleta (lista só ids). Evadido nunca é presumido: a gestão declara.
+- `ResultadoFinal` é gravado (não recalculado) para o histórico não mudar se regras mudarem; só a reabertura remove.

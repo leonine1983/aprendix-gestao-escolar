@@ -19,7 +19,7 @@ from apps.instituicoes import policies
 from apps.instituicoes.models import Papel
 from apps.matriculas.models import Matricula, Situacao
 
-from . import regras
+from . import prazos, regras
 from .configuracao import configuracao_da_rede
 from .models import DecisaoConselho, Nota, NotaRecuperacao
 
@@ -84,6 +84,7 @@ def lancar_nota(usuario, turma_disciplina_id, matricula_id, periodo_id, valor, *
         )
     except (PeriodoLetivo.DoesNotExist, ValueError, TypeError) as exc:
         raise ValidationError("Período inválido para esta turma.") from exc
+    prazos.exigir_lancamento_aberto(usuario, grade, periodo)
     matricula = _matricula_da_turma(matricula_id, grade)
     try:
         with transaction.atomic():
@@ -127,7 +128,9 @@ def lancar_recuperacao(usuario, turma_disciplina_id, matricula_id, valor, *, req
     grade = obter_grade(usuario, turma_disciplina_id)
     _exigir_pode_lancar_nota(usuario, grade)
     valor = _valor(valor)
+    prazos.travar_turma(grade.turma_id)
     matricula = _matricula_da_turma(matricula_id, grade, (Situacao.ATIVA, Situacao.CONCLUIDA))
+    prazos.exigir_ano_aberto(matricula)
     try:
         with transaction.atomic():
             rec, criada = NotaRecuperacao.objects.select_for_update().get_or_create(
@@ -170,7 +173,9 @@ def decidir_conselho(usuario, turma_disciplina_id, matricula_id, justificativa, 
 
     if not parametros_da_grade(grade).conselho_permitido:
         raise ValidationError("A regra desta disciplina não admite decisão de conselho.")
+    prazos.travar_turma(grade.turma_id)
     matricula = _matricula_da_turma(matricula_id, grade, (Situacao.ATIVA, Situacao.CONCLUIDA))
+    prazos.exigir_ano_aberto(matricula)
     resultado = calcular_resultado(matricula, grade)
     if resultado["resultado"] in (
         regras.Resultado.APROVADO,

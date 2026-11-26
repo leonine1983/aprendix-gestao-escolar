@@ -28,5 +28,6 @@ Uma fase só avança sem falhas críticas abertas na anterior.
 - Etapa A (períodos configuráveis + papel coordenador): concluída (PR #14).
 - Etapa B (modelo de avaliação, critérios, versionamento, chave do coordenador, dependência configurável, escalas por rede): concluída (PR #15).
 - Etapa C (lançamento por critério/avaliação e cálculo do período): concluída (PR #16).
-- Etapa D (fórmulas de resultado, recuperação, conselho, dependência configuráveis): concluída, aguardando merge (PR #17).
-- Etapa E (fechamento de período/ano, prazo, resultado final persistido, reabertura auditada): próxima. Etapas F a H: pendentes.
+- Etapa D (fórmulas de resultado, recuperação, conselho, dependência configuráveis): concluída (PR #17).
+- Etapa E (fechamento de período/ano, prazo, resultado final persistido, reabertura auditada): concluída, aguardando merge (PR #18).
+- Etapa F (educação infantil, anos iniciais, pareceres/conceitos/habilidades): próxima. Etapas G e H: pendentes.

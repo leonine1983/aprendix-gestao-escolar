@@ -47,3 +47,11 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Hipóteses não confirmadas: reprovação por faltas não admite dependência; disciplina sem notas deixa o ano incompleto; faltas prevalecem sobre recuperação e conselho; "evadido" não tem regra (matrícula cancelada devolve situação vazia).
 - Resultado do ano ainda é calculado sob demanda; persistência e fechamento = etapa E.
 - Mutante equivalente: `config.dependencia_habilitada` vs sempre ligado só difere com limite gravado e dependência desligada (o serviço zera o limite ao desligar); coberto por teste com gravação direta.
+
+## Etapa E (fechamento)
+- A trava por turma em `exigir_lancamento_aberto` NÃO é provada por teste: remover o `select_for_update` não quebra nenhum teste (a corrida é probabilística); a consistência atual vem da checagem dentro da transação.
+- Estado "em conferência" do plano não implementado (só aberto e fechado).
+- Prazo não vale para recuperação final nem para conselho; frequência não é travada pelo fechamento do período (pendente decidir regra de correção de frequência).
+- Reabertura de ano apaga `ResultadoFinal` (histórico só na auditoria); avaliar tabela de histórico se houver exigência legal de guarda.
+- Matrícula não muda de situação ao fechar o ano (continua "ativa"); definir conclusão/promoção para o histórico escolar.
+- Nada disso tem tela (Fase 6).
