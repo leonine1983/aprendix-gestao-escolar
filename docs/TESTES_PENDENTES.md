@@ -34,3 +34,9 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Testado de forma concorrente apenas a criação simultânea de versões; a publicação simultânea não tem teste de corrida.
 - Ainda sem uso: notas não referenciam o modelo (etapa C), logo o congelamento "por uso" é por publicação.
 - Pendente: tela de configuração (Fase 6); acompanhamento de aluno em dependência nas duas turmas (adiado por decisão do usuário).
+
+## Etapa C (lançamento por critério)
+- Mutantes equivalentes (defesa em profundidade, não detectáveis por comportamento): `min(nota, 10)` em `nota_do_periodo` (a soma já é limitada pelos critérios) e filtro de ano letivo na busca do período (`Avaliacao.save()` repete a regra).
+- Prazo de lançamento do período ainda não é imposto; entra com o fechamento (etapa E).
+- Modelos de conceito, habilidades e parecer ainda não têm lançamento (etapa F); nesses, o lançamento direto numérico segue permitido.
+- Limite do nº de avaliações por critério não existe (só a soma de pontos).

@@ -74,6 +74,9 @@ def _exigir_pode_lancar_nota(usuario, grade):
 def lancar_nota(usuario, turma_disciplina_id, matricula_id, periodo_id, valor, *, request=None):
     grade = obter_grade(usuario, turma_disciplina_id)
     _exigir_pode_lancar_nota(usuario, grade)
+    from .lancamento import exigir_lancamento_direto  # evita import circular
+
+    exigir_lancamento_direto(grade)
     valor = _valor(valor)
     try:
         periodo = PeriodoLetivo.objects.get(

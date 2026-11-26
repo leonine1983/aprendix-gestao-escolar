@@ -310,3 +310,73 @@ class CriterioAvaliacao(models.Model):
         if self.modelo.estado != EstadoModelo.RASCUNHO:
             raise ValidationError("Critérios de modelo publicado não podem ser excluídos.")
         return super().delete(*args, **kwargs)
+
+
+class Avaliacao(models.Model):
+    """Atividade avaliativa dentro de um critério, numa disciplina da turma e período.
+
+    Guarda o critério (e, por ele, a versão do modelo) usado: mudar de versão depois
+    nunca altera avaliações já criadas.
+    """
+
+    turma_disciplina = models.ForeignKey(
+        "estrutura_academica.TurmaDisciplina",
+        on_delete=models.PROTECT,
+        related_name="avaliacoes",
+    )
+    periodo = models.ForeignKey(
+        "estrutura_academica.PeriodoLetivo", on_delete=models.PROTECT, related_name="avaliacoes"
+    )
+    criterio = models.ForeignKey(
+        CriterioAvaliacao, on_delete=models.PROTECT, related_name="avaliacoes"
+    )
+    descricao = models.CharField(max_length=120)
+    pontuacao_maxima = models.DecimalField(max_digits=5, decimal_places=2)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(pontuacao_maxima__gt=0), name="avaliacao_pontuacao_positiva"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.descricao} ({self.pontuacao_maxima})"
+
+    def save(self, *args, **kwargs):
+        if self.periodo.ano_letivo_id != self.turma_disciplina.turma.ano_letivo_id:
+            raise ValidationError("O período deve ser do ano letivo da turma.")
+        if self.criterio.modelo.estado == EstadoModelo.RASCUNHO:
+            raise ValidationError("O critério precisa ser de um modelo publicado.")
+        super().save(*args, **kwargs)
+
+
+class NotaAvaliacao(models.Model):
+    """Pontos de uma matrícula numa avaliação (de 0 até a pontuação da avaliação)."""
+
+    avaliacao = models.ForeignKey(Avaliacao, on_delete=models.PROTECT, related_name="notas")
+    matricula = models.ForeignKey(
+        "matriculas.Matricula", on_delete=models.PROTECT, related_name="notas_avaliacao"
+    )
+    valor = models.DecimalField(max_digits=5, decimal_places=2)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["avaliacao", "matricula"], name="nota_avaliacao_unica"),
+            models.CheckConstraint(condition=Q(valor__gte=0), name="nota_avaliacao_nao_negativa"),
+        ]
+
+    def __str__(self):
+        return f"{self.avaliacao_id} {self.matricula_id}: {self.valor}"
+
+    def save(self, *args, **kwargs):
+        if self.matricula.turma_id != self.avaliacao.turma_disciplina.turma_id:
+            raise ValidationError("A matrícula não pertence à turma desta avaliação.")
+        if self.valor > self.avaliacao.pontuacao_maxima:
+            raise ValidationError("A nota excede a pontuação da avaliação.")
+        super().save(*args, **kwargs)

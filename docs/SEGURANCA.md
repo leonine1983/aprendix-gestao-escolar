@@ -125,3 +125,6 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 ## Modelos e chaves de avaliação (etapa B)
 - Confirmado por testes: configuração e escalas só do administrador da rede; modelo de escola só do gestor da escola quando a rede permite; fora do escopo = 404; superusuário auditado como privilegiado; entradas numéricas rejeitam NaN, Infinity, booleanos, negativos e mais de duas casas.
 - Não verificado: carga e concorrência de publicação.
+
+## Lançamento por critério (etapa C)
+- Mesma autorização do lançamento de nota (professor atribuído, administração da escola, coordenador só com a chave); fora do escopo = 404; superusuário auditado como privilegiado. Entradas numéricas rejeitam NaN, Infinity, booleanos, negativos, excesso e mais de duas casas. Auditoria sem nomes de alunos.
