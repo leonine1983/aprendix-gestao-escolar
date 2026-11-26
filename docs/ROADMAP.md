@@ -26,5 +26,6 @@ Uma fase só avança sem falhas críticas abertas na anterior.
 
 ## Avaliação configurável (plano em docs/architecture/PLANO_AVALIACAO_CONFIGURAVEL.md)
 - Etapa A (períodos configuráveis + papel coordenador): concluída (PR #14).
-- Etapa B (modelo de avaliação, critérios, versionamento, chave do coordenador, dependência configurável, escalas por rede): concluída, aguardando merge (PR #15).
-- Etapa C (lançamento por critério/avaliação e cálculo do período): próxima. Etapas D a H: pendentes.
+- Etapa B (modelo de avaliação, critérios, versionamento, chave do coordenador, dependência configurável, escalas por rede): concluída (PR #15).
+- Etapa C (lançamento por critério/avaliação e cálculo do período): concluída, aguardando merge (PR #16).
+- Etapa D (fórmulas de resultado, recuperação, conselho, dependência configuráveis): próxima. Etapas E a H: pendentes.

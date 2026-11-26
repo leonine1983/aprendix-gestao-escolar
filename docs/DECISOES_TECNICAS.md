@@ -51,3 +51,8 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 - Fórmulas são enumeradas e testadas no código; não há expressões livres (segurança). A etapa B cobre estrutura e critérios; as fórmulas de resultado vêm na etapa D.
 - Dependência é só configuração nesta etapa (habilitada + máximo). O acompanhamento nas duas turmas fica para depois, como o usuário pediu.
 - Chave do coordenador só afeta nota/recuperação; frequência continua sem ele.
+
+## Lançamento por critério (etapa C)
+- `Nota` continua sendo o valor consolidado do período, agora derivado. Uma única fonte da verdade: com modelo de nota numérica aplicável, o lançamento direto é bloqueado.
+- A avaliação guarda o critério (e assim a versão do modelo); publicar versão nova não altera o que já foi lançado, e um período não mistura versões.
+- O saldo de pontos por critério é protegido por trava na linha da disciplina da turma (`select_for_update`), provado por teste de corrida em PostgreSQL.

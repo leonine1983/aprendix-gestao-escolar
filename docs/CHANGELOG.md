@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa C)
+- `Avaliacao` (atividade num critério, disciplina da turma e período) e `NotaAvaliacao`; serviços `criar_avaliacao`, `lancar_notas_avaliacao` (tudo ou nada; `None` apaga) e `excluir_avaliacao` (só sem notas).
+- A nota do período (`Nota`) é calculada no servidor: soma dos pontos, proporcional à pontuação total do modelo, escala 0 a 10, arredondamento comercial. Recalcula ao corrigir ou apagar; audita `nota.calculada`/`nota.removida` com antes/depois.
+- A soma das avaliações de um critério (por disciplina e período) nunca passa do critério; um período não mistura versões do modelo; lançamento direto de nota é recusado quando a disciplina tem modelo de nota numérica (recuperação continua direta).
+- 52 testes novos (567 no total em PostgreSQL; 556 + 11 ignorados em SQLite), incluindo corrida real de criação e de lançamento.
+
 ### Adicionado (Avaliação configurável, etapa B)
 - Chaves por rede (`ConfiguracaoAvaliacao`): coordenador pode lançar notas, escola pode personalizar modelos, dependência habilitada com máximo de disciplinas (1 a 20). Sem registro valem os padrões (tudo desligado). Só o administrador da rede altera; auditado com antes/depois.
 - Coordenador com a chave ligada lança nota e recuperação (nunca conselho, frequência ou matrícula); a chave vale só para a escola/rede do próprio coordenador.
