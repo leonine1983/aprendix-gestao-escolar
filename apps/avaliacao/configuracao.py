@@ -28,14 +28,25 @@ from .models import (
     Modalidade,
     ModeloAvaliacao,
     NivelEscala,
+    RegraResultado,
     TipoEscala,
 )
+from .regras import FORMULAS, MODOS_RECUPERACAO, Formula, ModoRecuperacao, Parametros
 
 CAMPOS_CONFIG = (
     "coordenador_pode_lancar",
     "escola_pode_personalizar",
     "dependencia_habilitada",
     "dependencia_max_disciplinas",
+)
+CAMPOS_REGRA = (
+    "formula",
+    "pesos",
+    "media_minima",
+    "recuperacao",
+    "percentual_faltas",
+    "conselho_permitido",
+    "permite_dependencia",
 )
 MAX_CRITERIOS = 10
 MAX_NIVEIS = 10
@@ -260,6 +271,77 @@ def _autorizar_escopo(usuario, rede, escola):
     raise PermissionDenied
 
 
+def _validar_regra(campos):
+    """Valida e normaliza os campos da regra (os não informados ficam no padrão)."""
+    if not isinstance(campos, dict) or set(campos) - set(CAMPOS_REGRA):
+        raise ValidationError("Campos de regra inválidos.")
+    limpos = dict(campos)
+    formula = limpos.get("formula", Formula.SIMPLES)
+    if formula not in FORMULAS:
+        raise ValidationError("Fórmula desconhecida.")
+    pesos = limpos.get("pesos", [])
+    if formula == Formula.PONDERADA:
+        if (
+            not isinstance(pesos, list)
+            or not 1 <= len(pesos) <= 12
+            or any(
+                isinstance(p, bool) or not isinstance(p, int) or not 1 <= p <= 100 for p in pesos
+            )
+        ):
+            raise ValidationError("Informe de 1 a 12 pesos inteiros de 1 a 100.")
+    elif pesos:
+        raise ValidationError("Pesos só existem na fórmula ponderada.")
+    if limpos.get("recuperacao", ModoRecuperacao.SUBSTITUI_SE_MAIOR) not in MODOS_RECUPERACAO:
+        raise ValidationError("Modo de recuperação desconhecido.")
+    if "media_minima" in limpos:
+        limpos["media_minima"] = _decimal(limpos["media_minima"], Decimal("10"))
+    if "percentual_faltas" in limpos:
+        limpos["percentual_faltas"] = _decimal(limpos["percentual_faltas"], Decimal("100"))
+    for nome in ("conselho_permitido", "permite_dependencia"):
+        if nome in limpos and not isinstance(limpos[nome], bool):
+            raise ValidationError("Valor inválido.")
+    limpos["formula"], limpos["pesos"] = formula, pesos
+    return limpos
+
+
+def _regra_dict(m):
+    r = getattr(m, "regra", None)
+    if r is None:
+        return None
+    return {
+        "formula": r.formula,
+        "pesos": r.pesos,
+        "media_minima": str(r.media_minima),
+        "recuperacao": r.recuperacao,
+        "percentual_faltas": str(r.percentual_faltas),
+        "conselho_permitido": r.conselho_permitido,
+        "permite_dependencia": r.permite_dependencia,
+    }
+
+
+def parametros_da_regra(regra):
+    """Converte a regra gravada em parâmetros puros; sem regra, o padrão confirmado."""
+    if regra is None:
+        return Parametros()
+    return Parametros(
+        formula=regra.formula,
+        pesos=tuple(regra.pesos),
+        media_minima=regra.media_minima,
+        recuperacao=regra.recuperacao,
+        percentual_faltas=regra.percentual_faltas,
+        conselho_permitido=regra.conselho_permitido,
+        permite_dependencia=regra.permite_dependencia,
+    )
+
+
+def parametros_da_grade(turma_disciplina):
+    """Parâmetros de resultado da disciplina da turma (modelo aplicável ou padrão)."""
+    modelo = modelo_aplicavel(turma_disciplina)
+    if modelo is None:
+        return Parametros()
+    return parametros_da_regra(RegraResultado.objects.filter(modelo=modelo).first())
+
+
 def _resumo_modelo(m):
     return {
         "nome": m.nome,
@@ -271,6 +353,7 @@ def _resumo_modelo(m):
         "disciplina_id": m.disciplina_id,
         "pontuacao_total": str(m.pontuacao_total),
         "criterios": [[c.nome, str(c.pontuacao_maxima)] for c in m.criterios.all()],
+        "regra": _regra_dict(m),
     }
 
 
@@ -301,6 +384,7 @@ def criar_modelo(
     escala_id=None,
     pontuacao_total=10,
     criterios=None,
+    regra=None,
     request=None,
 ):
     """Cria um modelo em rascunho (versão seguinte do escopo)."""
@@ -336,6 +420,7 @@ def criar_modelo(
         if criterios is not None:
             raise ValidationError("Critérios só existem em modelos de nota numérica.")
 
+    regra_limpa = _validar_regra(regra) if regra is not None else None
     AnoLetivo.objects.select_for_update().get(pk=ano.pk)  # serializa as versões do escopo
     modelo = ModeloAvaliacao.objects.create(
         rede=rede,
@@ -357,6 +442,8 @@ def criar_modelo(
     )
     if limpos:
         _gravar_criterios(modelo, limpos)
+    if regra_limpa is not None:
+        RegraResultado.objects.create(modelo=modelo, **regra_limpa)
     registrar(
         "avaliacao.modelo_criado",
         "ModeloAvaliacao",
@@ -409,6 +496,31 @@ def definir_criterios(usuario, modelo_id, criterios, *, request=None):
 
 
 @transaction.atomic
+def definir_regra(usuario, modelo_id, *, request=None, **campos):
+    """Define (ou redefine) a regra de resultado de um rascunho."""
+    modelo = _obter_modelo(usuario, modelo_id, travar=True)
+    if modelo.estado != EstadoModelo.RASCUNHO:
+        raise ValidationError("Modelo publicado não pode ser alterado; crie uma nova versão.")
+    limpos = _validar_regra(campos)
+    antes = _resumo_modelo(modelo)
+    RegraResultado.objects.filter(modelo=modelo).delete()
+    RegraResultado.objects.create(modelo=modelo, **limpos)
+    modelo = ModeloAvaliacao.objects.get(pk=modelo.pk)
+    registrar(
+        "avaliacao.modelo_regra_definida",
+        "ModeloAvaliacao",
+        modelo.pk,
+        usuario=usuario,
+        escola_id=modelo.escola_id,
+        antes=antes,
+        depois=_resumo_modelo(modelo),
+        contexto=_contexto(usuario, modelo.rede),
+        request=request,
+    )
+    return modelo
+
+
+@transaction.atomic
 def publicar_modelo(usuario, modelo_id, *, request=None):
     """Publica o rascunho: a soma dos critérios deve fechar a pontuação total."""
     modelo = _obter_modelo(usuario, modelo_id, travar=True)
@@ -424,6 +536,16 @@ def publicar_modelo(usuario, modelo_id, *, request=None):
                 f"A soma dos critérios ({soma}) deve ser igual à pontuação total "
                 f"({modelo.pontuacao_total})."
             )
+    regra = RegraResultado.objects.filter(modelo=modelo).first()
+    if regra is None:
+        regra = RegraResultado.objects.create(modelo=modelo)  # padrão explícito e congelado
+    if regra.formula == Formula.PONDERADA:
+        quantidade = modelo.ano_letivo.periodos.count()
+        if len(regra.pesos) != quantidade:
+            raise ValidationError(
+                f"A fórmula ponderada precisa de um peso por período ({quantidade} períodos)."
+            )
+    modelo = ModeloAvaliacao.objects.select_related("rede", "escola").get(pk=modelo.pk)
     antes = _resumo_modelo(modelo)
     ModeloAvaliacao.objects.filter(
         ano_letivo=modelo.ano_letivo,
@@ -471,6 +593,11 @@ def nova_versao(usuario, modelo_id, *, request=None):
         criado_por=usuario,
     )
     _gravar_criterios(novo, [(c.nome, c.pontuacao_maxima) for c in origem.criterios.all()])
+    regra_origem = RegraResultado.objects.filter(modelo=origem).first()
+    if regra_origem is not None:
+        RegraResultado.objects.create(
+            modelo=novo, **{c: getattr(regra_origem, c) for c in CAMPOS_REGRA}
+        )
     registrar(
         "avaliacao.modelo_versionado",
         "ModeloAvaliacao",

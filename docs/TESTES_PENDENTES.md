@@ -40,3 +40,10 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Prazo de lançamento do período ainda não é imposto; entra com o fechamento (etapa E).
 - Modelos de conceito, habilidades e parecer ainda não têm lançamento (etapa F); nesses, o lançamento direto numérico segue permitido.
 - Limite do nº de avaliações por critério não existe (só a soma de pontos).
+
+## Etapa D (regras de resultado)
+- Fórmula "soma de períodos" do plano NÃO foi implementada (nossas notas de período já estão em 0 a 10; somar exigiria escala própria). Pendente de decisão.
+- Modo de recuperação "nota mínima" do plano não implementado (ambíguo); só nenhuma, substitui se maior e média das duas.
+- Hipóteses não confirmadas: reprovação por faltas não admite dependência; disciplina sem notas deixa o ano incompleto; faltas prevalecem sobre recuperação e conselho; "evadido" não tem regra (matrícula cancelada devolve situação vazia).
+- Resultado do ano ainda é calculado sob demanda; persistência e fechamento = etapa E.
+- Mutante equivalente: `config.dependencia_habilitada` vs sempre ligado só difere com limite gravado e dependência desligada (o serviço zera o limite ao desligar); coberto por teste com gravação direta.

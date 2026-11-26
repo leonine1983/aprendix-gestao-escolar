@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa D)
+- `RegraResultado` por modelo (imutável ao publicar; publicar sem regra grava o padrão explícito): fórmula da média (simples, ponderada por período, maior nota), média mínima, recuperação final (nenhuma, substitui se maior, média das duas), percentual de faltas, conselho permitido e se a disciplina admite dependência. Sem expressões livres.
+- Motor puro em `regras.py` (`avaliar_disciplina`, `resultado_do_ano`) com explicação passo a passo; `calcular_resultado` usa a regra do modelo aplicável (padrão confirmado quando não há modelo) e devolve `explicacao`.
+- `resultado_do_ano_da_matricula` (leitura): aprovado, aprovado pelo conselho, aprovado com dependência (se a rede habilitou e dentro do máximo), reprovado, incompleto; matrícula transferida devolve `transferido`.
+- Conselho é recusado quando a regra não o permite; `nova_versao` copia a regra.
+- 77 testes novos (644 em PostgreSQL; 633 + 11 ignorados em SQLite).
+
 ### Adicionado (Avaliação configurável, etapa C)
 - `Avaliacao` (atividade num critério, disciplina da turma e período) e `NotaAvaliacao`; serviços `criar_avaliacao`, `lancar_notas_avaliacao` (tudo ou nada; `None` apaga) e `excluir_avaliacao` (só sem notas).
 - A nota do período (`Nota`) é calculada no servidor: soma dos pontos, proporcional à pontuação total do modelo, escala 0 a 10, arredondamento comercial. Recalcula ao corrigir ou apagar; audita `nota.calculada`/`nota.removida` com antes/depois.

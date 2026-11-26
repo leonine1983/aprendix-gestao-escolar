@@ -166,6 +166,10 @@ def decidir_conselho(usuario, turma_disciplina_id, matricula_id, justificativa, 
     justificativa = " ".join((justificativa or "").split())
     if not 10 <= len(justificativa) <= 500:
         raise ValidationError("Informe a justificativa (10 a 500 caracteres).")
+    from .configuracao import parametros_da_grade  # evita import circular
+
+    if not parametros_da_grade(grade).conselho_permitido:
+        raise ValidationError("A regra desta disciplina não admite decisão de conselho.")
     matricula = _matricula_da_turma(matricula_id, grade, (Situacao.ATIVA, Situacao.CONCLUIDA))
     resultado = calcular_resultado(matricula, grade)
     if resultado["resultado"] in (
@@ -197,11 +201,17 @@ def decidir_conselho(usuario, turma_disciplina_id, matricula_id, justificativa, 
 
 
 def calcular_resultado(matricula, grade):
-    """Média final e resultado de uma matrícula numa disciplina (leitura, sem efeitos)."""
+    """Média final e resultado de uma matrícula numa disciplina (leitura, sem efeitos).
+
+    Usa a regra do modelo aplicável (ou o padrão confirmado) e devolve a explicação do cálculo.
+    """
+    from .configuracao import parametros_da_grade  # evita import circular
+
+    parametros = parametros_da_grade(grade)
     notas = list(
         Nota.objects.filter(matricula=matricula, turma_disciplina=grade)
         .order_by("periodo__ordem")
-        .values_list("valor", flat=True)
+        .values_list("periodo__ordem", "valor")
     )
     rec = (
         NotaRecuperacao.objects.filter(matricula=matricula, turma_disciplina=grade)
@@ -212,10 +222,46 @@ def calcular_resultado(matricula, grade):
     faltas = Frequencia.objects.filter(
         matricula=matricula, aula__turma_disciplina=grade, situacao=Presenca.FALTA
     ).count()
-    media, resultado = regras.resultado_disciplina(
-        notas, rec, conselho, faltas, grade.carga_horaria_anual
+    calculo = regras.avaliar_disciplina(
+        [(ordem, valor) for ordem, valor in notas],
+        rec,
+        conselho,
+        faltas,
+        grade.carga_horaria_anual,
+        parametros,
     )
-    return {"media_final": media, "resultado": resultado, "faltas": faltas}
+    return {
+        "media_final": calculo.media_final,
+        "resultado": calculo.resultado,
+        "faltas": faltas,
+        "permite_dependencia": parametros.permite_dependencia,
+        "explicacao": calculo.passos,
+    }
+
+
+def resultado_do_ano_da_matricula(matricula):
+    """Resultado do ano da matrícula (leitura, sem efeitos): aprovado, reprovado, etc.
+
+    Matrícula transferida devolve 'transferido'; outras situações não encerradas pedem
+    decisão própria (evasão/cancelamento ainda não definidos) e devolvem None.
+    """
+    from .configuracao import configuracao_da_rede  # evita import circular
+
+    if matricula.situacao == Situacao.TRANSFERIDA:
+        return {"situacao": "transferido", "disciplinas": {}, "explicacao": []}
+    if matricula.situacao not in (Situacao.ATIVA, Situacao.CONCLUIDA):
+        return {"situacao": None, "disciplinas": {}, "explicacao": []}
+    config = configuracao_da_rede(matricula.turma.escola.rede_id)
+    por_disciplina = {
+        grade.disciplina.nome: calcular_resultado(matricula, grade)
+        for grade in matricula.turma.grade.select_related("disciplina")
+    }
+    situacao, passos = regras.resultado_do_ano(
+        [(d["resultado"], d["permite_dependencia"]) for d in por_disciplina.values()],
+        config.dependencia_habilitada,
+        config.dependencia_max_disciplinas or 0,
+    )
+    return {"situacao": situacao, "disciplinas": por_disciplina, "explicacao": passos}
 
 
 def resultado_da_matricula(usuario, matricula_id):
