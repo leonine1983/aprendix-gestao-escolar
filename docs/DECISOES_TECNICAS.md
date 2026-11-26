@@ -56,3 +56,9 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 - `Nota` continua sendo o valor consolidado do período, agora derivado. Uma única fonte da verdade: com modelo de nota numérica aplicável, o lançamento direto é bloqueado.
 - A avaliação guarda o critério (e assim a versão do modelo); publicar versão nova não altera o que já foi lançado, e um período não mistura versões.
 - O saldo de pontos por critério é protegido por trava na linha da disciplina da turma (`select_for_update`), provado por teste de corrida em PostgreSQL.
+
+## Regras de resultado (etapa D)
+- A regra pertence ao modelo e congela com ele; mudar regra = nova versão. Sem modelo aplicável vale o padrão confirmado em 24/11/2026 (`Parametros()`).
+- Ponderada: pesos inteiros 1 a 100, um por período do ano; publicar confere a quantidade com os períodos configurados. Períodos sem nota saem do cálculo e seus pesos também.
+- Dependência é decidida no nível do ano, com a chave e o máximo da rede (`ConfiguracaoAvaliacao`) e a marca `permite_dependencia` da disciplina. O acompanhamento nas duas turmas do ano seguinte segue adiado.
+- A explicação do cálculo é uma lista de passos estruturados (não texto), para boletim e tutorial futuros.

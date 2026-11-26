@@ -380,3 +380,52 @@ class NotaAvaliacao(models.Model):
         if self.valor > self.avaliacao.pontuacao_maxima:
             raise ValidationError("A nota excede a pontuação da avaliação.")
         super().save(*args, **kwargs)
+
+
+class RegraResultado(models.Model):
+    """Regra de cálculo do resultado de um modelo; imutável junto com ele (ao publicar).
+
+    As fórmulas são enumeradas e testadas no código; não há expressões livres.
+    """
+
+    modelo = models.OneToOneField(ModeloAvaliacao, on_delete=models.CASCADE, related_name="regra")
+    formula = models.CharField(max_length=10, default="simples")
+    pesos = models.JSONField(default=list, blank=True)
+    media_minima = models.DecimalField(max_digits=4, decimal_places=2, default=5)
+    recuperacao = models.CharField(max_length=20, default="substitui_se_maior")
+    percentual_faltas = models.DecimalField(max_digits=5, decimal_places=2, default=25)
+    conselho_permitido = models.BooleanField(default=True)
+    permite_dependencia = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(media_minima__gt=0) & Q(media_minima__lte=10),
+                name="regra_media_minima_valida",
+            ),
+            models.CheckConstraint(
+                condition=Q(percentual_faltas__gt=0) & Q(percentual_faltas__lte=100),
+                name="regra_percentual_faltas_valido",
+            ),
+            models.CheckConstraint(
+                condition=Q(formula__in=["simples", "ponderada", "maior"]),
+                name="regra_formula_conhecida",
+            ),
+            models.CheckConstraint(
+                condition=Q(recuperacao__in=["nenhuma", "substitui_se_maior", "media_das_duas"]),
+                name="regra_recuperacao_conhecida",
+            ),
+        ]
+
+    def __str__(self):
+        return f"regra do modelo {self.modelo_id}"
+
+    def save(self, *args, **kwargs):
+        if self.modelo.estado != EstadoModelo.RASCUNHO:
+            raise ValidationError("A regra de modelo publicado não pode ser alterada.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if self.modelo.estado != EstadoModelo.RASCUNHO:
+            raise ValidationError("A regra de modelo publicado não pode ser excluída.")
+        return super().delete(*args, **kwargs)

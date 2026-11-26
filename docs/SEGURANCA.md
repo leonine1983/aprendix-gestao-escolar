@@ -128,3 +128,6 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 ## Lançamento por critério (etapa C)
 - Mesma autorização do lançamento de nota (professor atribuído, administração da escola, coordenador só com a chave); fora do escopo = 404; superusuário auditado como privilegiado. Entradas numéricas rejeitam NaN, Infinity, booleanos, negativos, excesso e mais de duas casas. Auditoria sem nomes de alunos.
+
+## Regras de resultado (etapa D)
+- Definir regra segue a autorização do modelo (admin da rede; gestor da escola só com a chave). Regra publicada é imutável em save/delete (não por gatilho no banco). Fórmulas enumeradas e validadas; entradas numéricas rejeitam NaN, booleanos e fora de faixa; constraints no banco para faixas e valores conhecidos.
