@@ -18,20 +18,25 @@ def travar_turma(turma_id):
     return Turma.objects.select_for_update().get(pk=turma_id)
 
 
-@transaction.atomic
 def exigir_lancamento_aberto(usuario, grade, periodo):
+    """Versão por disciplina da turma (ver `exigir_lancamento_aberto_turma`)."""
+    exigir_lancamento_aberto_turma(usuario, grade.turma, periodo)
+
+
+@transaction.atomic
+def exigir_lancamento_aberto_turma(usuario, turma, periodo):
     """Recusa lançar se o período está fechado na turma ou o prazo venceu.
 
     Passado o prazo, só a gestão (gestor/administrador) ainda lança.
     """
-    travar_turma(grade.turma_id)
+    travar_turma(turma.pk)
     if FechamentoPeriodo.objects.filter(
-        turma_id=grade.turma_id, periodo=periodo, estado=EstadoFechamento.FECHADO
+        turma_id=turma.pk, periodo=periodo, estado=EstadoFechamento.FECHADO
     ).exists():
         raise ValidationError("O período está fechado para esta turma.")
     prazo = periodo.prazo_lancamento
     if prazo and timezone.localdate() > prazo:
-        papeis = policies.papeis_na_escola(usuario, grade.turma.escola)
+        papeis = policies.papeis_na_escola(usuario, turma.escola)
         if not papeis & policies.PAPEIS_GESTAO:
             raise ValidationError("O prazo de lançamento deste período terminou.")
 
