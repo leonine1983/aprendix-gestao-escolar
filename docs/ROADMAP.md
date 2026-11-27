@@ -31,4 +31,4 @@ Uma fase só avança sem falhas críticas abertas na anterior.
 - Etapa D (fórmulas de resultado, recuperação, conselho, dependência configuráveis): concluída (PR #17).
 - Etapa E (fechamento de período/ano, prazo, resultado final persistido, reabertura auditada): concluída, aguardando merge (PR #18).
 - Etapa E: mesclada (PR #18).
-- Etapa F (educação infantil, pareceres, conceitos/habilidades): concluída, aguardando merge (PR #19). Etapas G e H: pendentes.
+- Etapa F (educação infantil, pareceres, conceitos/habilidades): concluída, mesclada (PR #19). Etapas G e H: pendentes.
