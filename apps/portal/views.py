@@ -1,15 +1,20 @@
 """Telas do portal (templates Django, sem JavaScript inline, compatíveis com a CSP)."""
 
+from datetime import date
 from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_GET
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
 from apps.avaliacao.models import SituacaoFinal
 from apps.estrutura_academica.models import Turma
+from apps.frequencia.models import Frequencia, Presenca
+from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.identidade import mfa
 from apps.instituicoes import policies
 from apps.matriculas.models import Matricula
@@ -80,7 +85,73 @@ def turma(request, pk):
         .select_related("estudante")
         .order_by("estudante__nome_completo")
     )
-    return render(request, "portal/turma.html", {"turma": t, "matriculas": matriculas})
+    grades = []
+    for g in t.grade.select_related("disciplina").order_by("disciplina__nome"):
+        try:
+            exigir_pode_lancar(request.user, g)
+        except PermissionDenied:
+            continue
+        grades.append(g)
+    return render(
+        request, "portal/turma.html", {"turma": t, "matriculas": matriculas, "grades": grades}
+    )
+
+
+def _data(texto):
+    try:
+        return date.fromisoformat(texto)
+    except (TypeError, ValueError):
+        return None
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def frequencia(request, pk):
+    """Lançamento de frequência de uma aula (a autorização e as regras são do serviço)."""
+    grade = obter_grade(request.user, pk)
+    exigir_pode_lancar(request.user, grade)
+    dados = request.POST if request.method == "POST" else request.GET
+    data = _data(dados.get("data")) or timezone.localdate()
+    try:
+        numero = int(dados.get("numero", 1))
+    except ValueError:
+        numero = 1
+    matriculas = list(
+        Matricula.objects.filter(turma=grade.turma, situacao="ativa")
+        .select_related("estudante")
+        .order_by("estudante__nome_completo")
+    )
+    erro = None
+    if request.method == "POST":
+        marcacoes = {m.pk: dados.get(f"m_{m.pk}", "") for m in matriculas if dados.get(f"m_{m.pk}")}
+        try:
+            registrar_frequencia(
+                request.user, grade.pk, data, marcacoes, numero=numero, request=request
+            )
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?data={data.isoformat()}&numero={numero}&salvo=1")
+    atuais = dict(
+        Frequencia.objects.filter(
+            aula__turma_disciplina=grade, aula__data=data, aula__numero=numero
+        ).values_list("matricula_id", "situacao")
+    )
+    escolhidas = {m.pk: dados.get(f"m_{m.pk}") for m in matriculas} if erro else atuais
+    linhas = [{"m": m, "valor": escolhidas.get(m.pk) or Presenca.PRESENTE} for m in matriculas]
+    return render(
+        request,
+        "portal/frequencia.html",
+        {
+            "grade": grade,
+            "linhas": linhas,
+            "data": data,
+            "numero": numero,
+            "erro": erro,
+            "salvo": request.method == "GET" and dados.get("salvo") == "1",
+            "opcoes": Presenca.choices,
+        },
+    )
 
 
 @_logado
