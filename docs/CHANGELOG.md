@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa G)
+- `boletim.py` (somente leitura): `boletim_da_matricula` (equipe: administração e professor da turma; notas por período, média, resultado, faltas, explicação, resultado final gravado, conceitos, pareceres e desenvolvimento), `boletim_do_responsavel` (vínculo vigente e conta ativa; sem pareceres) e `relatorio_da_turma` (gestão; indicadores com definição, fórmula, origem e período).
+- 10 testes novos (720 em PostgreSQL).
+
 ### Adicionado (Avaliação configurável, etapa F)
 - `ParecerDescritivo` (geral da turma ou por disciplina), `RegistroDesenvolvimento` por campo de experiência (BNCC, Educação Infantil) e `ConceitoLancado` (conceito ou habilidade com descritor) com serviços `registrar_parecer`, `registrar_desenvolvimento`, `lancar_conceito` e leitura `registros_da_matricula`.
 - Turma é "de parecer" quando o modelo aplicável (disciplina nula) é de modalidade parecer; pendência de período exige parecer geral; `fechar_ano` nessas turmas grava `aprovado` (sem retenção) com explicação, e `transferido` para matrícula transferida.
