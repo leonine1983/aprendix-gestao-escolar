@@ -4,7 +4,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
 
 from apps.auditoria.models import RegistroAuditoria
@@ -14,8 +14,9 @@ from apps.avaliacao.boletim import (
     boletim_do_responsavel,
     relatorio_da_turma,
 )
-from apps.avaliacao.fechamento import fechar_ano, fechar_periodo
-from apps.avaliacao.registros import registrar_parecer
+from apps.avaliacao.configuracao import atualizar_configuracao
+from apps.avaliacao.fechamento import fechar_ano, fechar_periodo, reabrir_periodo
+from apps.avaliacao.registros import registrar_desenvolvimento, registrar_parecer
 from apps.avaliacao.services import lancar_nota
 from apps.identidade.models import Usuario
 from apps.matriculas.services import encerrar_matricula
@@ -90,16 +91,53 @@ def test_leitura_pelo_superusuario_nao_grava_texto_na_auditoria(bo):
     assert "sigiloso" not in str(list(RegistroAuditoria.objects.values_list("depois", flat=True)))
 
 
-def test_responsavel_ve_so_o_filho_e_sem_pareceres(bo):
+def test_responsavel_ve_so_o_filho_e_sem_pareceres_por_padrao(bo):
     modelo_parecer(bo)
     registrar_parecer(bo.u.prof_a1, bo.m_joao.pk, bo.p1.pk, "Texto interno do parecer.")
+    fechar_periodo(bo.u.gestor_a1, bo.t_a1.pk, bo.p1.pk, permitir_pendencias=True)
     b = boletim_do_responsavel(bo.mae, bo.m_joao.pk)
     assert disc(b)["media_final"] == Decimal("7.00")
-    assert "registros" not in b and "interno" not in str(b)
+    assert "registros" not in b and b["pareceres"] == [] and "interno" not in str(b)
     with pytest.raises(Http404):
         boletim_do_responsavel(bo.mae, bo.m_maria.pk)  # outro estudante
     with pytest.raises(Http404):
         boletim_do_responsavel(bo.u.prof_a1, bo.m_joao.pk)  # não é responsável
+
+
+def test_parecer_ao_responsavel_com_chave_so_geral_e_periodo_fechado(bo):
+    modelo_parecer(bo)
+    registrar_parecer(bo.u.prof_a1, bo.m_joao.pk, bo.p1.pk, "Parecer do primeiro período.")
+    registrar_parecer(bo.u.prof_a1, bo.m_joao.pk, bo.p2.pk, "Parecer do segundo período.")
+    registrar_parecer(
+        bo.u.prof_a1,
+        bo.m_joao.pk,
+        bo.p1.pk,
+        "Parecer de disciplina.",
+        turma_disciplina_id=bo.g_mat.pk,
+    )
+    registrar_desenvolvimento(
+        bo.u.prof_a1, bo.m_joao.pk, bo.p1.pk, "eu_outro_nos", "Campo interno."
+    )
+    atualizar_configuracao(bo.u.admin_a, bo.rede_a.pk, parecer_visivel_ao_responsavel=True)
+    assert boletim_do_responsavel(bo.mae, bo.m_joao.pk)["pareceres"] == []  # período aberto
+    fechar_periodo(bo.u.gestor_a1, bo.t_a1.pk, bo.p1.pk, permitir_pendencias=True)
+    b = boletim_do_responsavel(bo.mae, bo.m_joao.pk)
+    assert [p["texto"] for p in b["pareceres"]] == ["Parecer do primeiro período."]
+    assert "disciplina." not in str(b) and "interno" not in str(b) and "segundo" not in str(b)
+    reabrir_periodo(bo.u.gestor_a1, bo.t_a1.pk, bo.p1.pk, "correção do parecer do período")
+    assert boletim_do_responsavel(bo.mae, bo.m_joao.pk)["pareceres"] == []  # reaberto some
+    fechar_periodo(bo.u.gestor_a1, bo.t_a1.pk, bo.p1.pk, permitir_pendencias=True)
+    atualizar_configuracao(bo.u.admin_a, bo.rede_a.pk, parecer_visivel_ao_responsavel=False)
+    assert boletim_do_responsavel(bo.mae, bo.m_joao.pk)["pareceres"] == []
+
+
+def test_chave_do_parecer_so_admin_da_rede_e_booleana(bo):
+    for quem in (bo.u.gestor_a1, bo.u.prof_a1):
+        with pytest.raises(PermissionDenied):
+            atualizar_configuracao(quem, bo.rede_a.pk, parecer_visivel_ao_responsavel=True)
+    for v in ("sim", 1, None):
+        with pytest.raises(ValidationError):
+            atualizar_configuracao(bo.u.admin_a, bo.rede_a.pk, parecer_visivel_ao_responsavel=v)
 
 
 def test_responsavel_sem_conta_ativa_ou_vinculo_encerrado_perde_acesso(bo):

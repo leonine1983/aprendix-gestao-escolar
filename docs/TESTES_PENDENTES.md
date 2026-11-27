@@ -63,5 +63,5 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Etapa G
 - Cálculo por matrícula e disciplina (consultas N+1): sem medição nem teste de volume; otimizar antes de turmas grandes.
-- Pareceres para responsáveis dependem de decisão do usuário; relatório de escola/rede, boletim em PDF e auditoria de leitura ficam para as telas (etapa H).
+- relatório de escola/rede, boletim em PDF e auditoria de leitura ficam para as telas (etapa H).
 - Mutante equivalente: checagem de papel em `boletim_da_matricula` repete a de `registros_da_matricula`.
