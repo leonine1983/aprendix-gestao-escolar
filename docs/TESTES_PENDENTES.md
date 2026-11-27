@@ -70,3 +70,7 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Sem teste em navegador real (contraste, leitor de tela, CSP renderizada, celular); verificação de acessibilidade é manual e pendente.
 - Mutante equivalente: filtro de escopo em `turma` repete o de `turmas_da_equipe`.
 - Telas de configuração, lançamento do professor e tutorial ainda não existem.
+
+## Fase 6, fatia 2
+- Frequência: sem teste em navegador real nem de usabilidade em celular; estudante sem escolha enviada é ignorado (o formulário vem com "presente" marcado).
+- Faltam telas de nota/avaliação, parecer, configuração e tutorial.

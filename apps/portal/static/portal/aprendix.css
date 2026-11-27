@@ -49,3 +49,14 @@ thead th { font-size: .85rem; color: var(--suave); }
   .cartao { transition: box-shadow .15s ease, transform .15s ease; }
   .cartao:hover { box-shadow: 0 4px 14px rgb(0 0 0 / .12); transform: translateY(-1px); }
 }
+.aviso { padding: .75rem 1rem; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--superficie); }
+.aviso.ok { border-color: var(--ok); color: var(--ok); }
+.aviso.erro { border-color: var(--alerta); color: var(--alerta); }
+.linha-form { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 1rem 0; }
+input[type=date], input[type=number] { min-height: 44px; padding: 0 .5rem; border: 1px solid var(--borda);
+  border-radius: 8px; background: var(--superficie); color: var(--texto); font: inherit; }
+button, .primario { min-height: 44px; padding: 0 1rem; border-radius: 8px; border: 1px solid var(--borda);
+  background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
+button.primario { background: var(--primaria); color: var(--primaria-texto); border-color: var(--primaria); }
+.opcoes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.opcoes label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }

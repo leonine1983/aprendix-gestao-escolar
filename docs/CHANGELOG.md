@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 2: lançamento de frequência)
+- Tela `/disciplinas/<id>/frequencia/` (GET/POST, CSRF): data e número da aula, uma escolha por estudante ativo, mensagem de erro com `role="alert"` e de sucesso com `role="status"`, escolhas preservadas em caso de erro, recarrega o que já foi salvo. Toda regra e a auditoria continuam em `registrar_frequencia`; a tela só repassa. A página da turma lista as disciplinas que a pessoa pode lançar.
+- 12 testes (747 em PostgreSQL; 733 + 14 ignorados em SQLite).
+
 ### Adicionado (Fase 6, fatia 1: base das telas)
 - App `portal` (templates Django, sem JavaScript, compatível com a CSP): layout acessível (pular para o conteúdo, foco visível, tabelas com cabeçalhos, alvos de 44 px, tema claro/escuro, movimento reduzido), painel por perfil (`/painel/`), lista de matrículas da turma (`/turmas/<id>/`), boletim da equipe (`/boletim/<id>/`) e do responsável (`/responsavel/boletim/<id>/`).
 - Login passa a levar a `/painel/`. Acesso exige login e MFA verificado; fora do escopo é 404; só GET.

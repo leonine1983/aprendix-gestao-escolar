@@ -1,0 +1,45 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Frequência{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' grade.turma_id %}">← {{ grade.turma.nome }}</a></p>
+<h1>Frequência — {{ grade.disciplina.nome }}</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Frequência salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+<form method="get" class="linha-form">
+  <label for="id_data">Data</label>
+  <input type="date" id="id_data" name="data" value="{{ data|date:'Y-m-d' }}">
+  <label for="id_numero">Aula nº</label>
+  <input type="number" id="id_numero" name="numero" min="1" max="20" value="{{ numero }}">
+  <button type="submit">Carregar</button>
+</form>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="data" value="{{ data|date:'Y-m-d' }}">
+  <input type="hidden" name="numero" value="{{ numero }}">
+  <table>
+    <caption class="so-leitor">Frequência de {{ data|date:"d/m/Y" }}, aula {{ numero }}</caption>
+    <thead><tr><th scope="col">Estudante</th><th scope="col">Situação</th></tr></thead>
+    <tbody>
+    {% for l in linhas %}
+      <tr>
+        <th scope="row">{{ l.m.estudante.nome_completo }}</th>
+        <td>
+          <fieldset class="opcoes">
+            <legend class="so-leitor">Situação de {{ l.m.estudante.nome_completo }}</legend>
+            {% for valor, rotulo in opcoes %}
+            <label><input type="radio" name="m_{{ l.m.pk }}" value="{{ valor }}"{% if l.valor == valor %} checked{% endif %}> {{ rotulo }}</label>
+            {% endfor %}
+          </fieldset>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="2" class="vazio">Nenhuma matrícula ativa na turma.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if linhas %}<p><button type="submit" class="primario">Salvar frequência</button></p>{% endif %}
+</form>
+{% endblock %}
