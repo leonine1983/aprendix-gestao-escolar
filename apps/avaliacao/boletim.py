@@ -13,7 +13,8 @@ from apps.instituicoes import policies
 from apps.matriculas.models import Matricula, Situacao
 from apps.responsaveis.policies import estudantes_do_responsavel
 
-from .models import FechamentoPeriodo, ResultadoFinal
+from .configuracao import configuracao_da_rede
+from .models import EstadoFechamento, FechamentoPeriodo, ResultadoFinal
 from .services import calcular_resultado
 
 DUAS_CASAS = Decimal("0.01")
@@ -85,7 +86,9 @@ def boletim_da_matricula(usuario, matricula_id):
 def boletim_do_responsavel(usuario, matricula_id):
     """Boletim para o responsável com vínculo vigente: notas, faltas e resultado.
 
-    Não expõe pareceres/desenvolvimento nesta etapa (decisão pendente com o usuário).
+    O parecer geral do período só aparece se a rede habilitou
+    (`parecer_visivel_ao_responsavel`) e o período está fechado para a turma. Desenvolvimento
+    por campo e pareceres por disciplina continuam restritos à equipe.
     """
     try:
         matricula = Matricula.objects.select_related(
@@ -93,7 +96,25 @@ def boletim_do_responsavel(usuario, matricula_id):
         ).get(pk=int(matricula_id), estudante__in=estudantes_do_responsavel(usuario))
     except (Matricula.DoesNotExist, ValueError, TypeError) as exc:
         raise Http404 from exc
-    return _dados_comuns(matricula)
+    dados = _dados_comuns(matricula)
+    dados["pareceres"] = _pareceres_visiveis(matricula)
+    return dados
+
+
+def _pareceres_visiveis(matricula):
+    if not configuracao_da_rede(matricula.turma.escola.rede_id).parecer_visivel_ao_responsavel:
+        return []
+    fechados = FechamentoPeriodo.objects.filter(
+        turma=matricula.turma, estado=EstadoFechamento.FECHADO
+    ).values_list("periodo_id", flat=True)
+    return [
+        {"periodo": p.periodo.nome, "ordem": p.periodo.ordem, "texto": p.texto}
+        for p in matricula.pareceres.filter(
+            turma_disciplina__isnull=True, periodo_id__in=list(fechados)
+        )
+        .select_related("periodo")
+        .order_by("periodo__ordem")
+    ]
 
 
 def _media(valores):

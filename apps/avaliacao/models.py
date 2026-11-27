@@ -114,6 +114,7 @@ class ConfiguracaoAvaliacao(models.Model):
     escola_pode_personalizar = models.BooleanField(default=False)
     dependencia_habilitada = models.BooleanField(default=False)
     dependencia_max_disciplinas = models.PositiveSmallIntegerField(null=True, blank=True)
+    parecer_visivel_ao_responsavel = models.BooleanField(default=False)
     atualizado_em = models.DateTimeField(auto_now=True)
 
     class Meta:

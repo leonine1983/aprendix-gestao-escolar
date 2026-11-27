@@ -38,6 +38,7 @@ CAMPOS_CONFIG = (
     "escola_pode_personalizar",
     "dependencia_habilitada",
     "dependencia_max_disciplinas",
+    "parecer_visivel_ao_responsavel",
 )
 CAMPOS_REGRA = (
     "formula",
@@ -102,7 +103,12 @@ def atualizar_configuracao(usuario, rede_id, *, request=None, **campos):
     _exigir_admin(usuario, rede)
     if not campos or set(campos) - set(CAMPOS_CONFIG):
         raise ValidationError("Campos de configuração inválidos.")
-    for nome in ("coordenador_pode_lancar", "escola_pode_personalizar", "dependencia_habilitada"):
+    for nome in (
+        "coordenador_pode_lancar",
+        "escola_pode_personalizar",
+        "dependencia_habilitada",
+        "parecer_visivel_ao_responsavel",
+    ):
         if nome in campos and not isinstance(campos[nome], bool):
             raise ValidationError("Valor inválido.")
     if "dependencia_max_disciplinas" in campos:

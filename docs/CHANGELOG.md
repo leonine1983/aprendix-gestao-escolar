@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa G, complemento)
+- Chave da rede `parecer_visivel_ao_responsavel` (padrão desligada; só administrador da rede; migration 0007). Ligada, o boletim do responsável mostra o parecer geral dos períodos fechados da turma; pareceres por disciplina e desenvolvimento por campo continuam restritos à equipe. Período reaberto esconde o parecer. Decisão do usuário (27/11/2026).
+- 12 testes em `test_boletim.py` (722 em PostgreSQL; 708 + 14 ignorados em SQLite).
+
 ### Adicionado (Avaliação configurável, etapa G)
 - `boletim.py` (somente leitura): `boletim_da_matricula` (equipe: administração e professor da turma; notas por período, média, resultado, faltas, explicação, resultado final gravado, conceitos, pareceres e desenvolvimento), `boletim_do_responsavel` (vínculo vigente e conta ativa; sem pareceres) e `relatorio_da_turma` (gestão; indicadores com definição, fórmula, origem e período).
 - 10 testes novos (720 em PostgreSQL).
