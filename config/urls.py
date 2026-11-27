@@ -6,6 +6,7 @@ from . import health
 
 urlpatterns = [
     path("", include("apps.identidade.urls")),
+    path("", include("apps.portal.urls")),
     path("escolas/", include("apps.instituicoes.urls")),
     path("saude/", health.vivo, name="saude-vivo"),
     path("saude/pronto/", health.pronto, name="saude-pronto"),

@@ -1,0 +1,61 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Boletim{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:painel' %}">← Painel</a></p>
+<h1>Boletim</h1>
+<p class="suave">{{ b.estudante }} · {{ b.turma }} · {{ b.ano_letivo }}</p>
+
+{% if b.resultado_final %}
+<p class="selo selo-{{ b.resultado_final.situacao }}">Resultado final: {{ b.resultado_final.rotulo }}</p>
+{% else %}
+<p class="selo">Ano letivo em andamento</p>
+{% endif %}
+
+<div class="rolagem">
+<table>
+  <caption class="so-leitor">Notas por disciplina e período</caption>
+  <thead>
+    <tr>
+      <th scope="col">Disciplina</th>
+      {% for p in b.periodos %}<th scope="col">{{ p.nome }}</th>{% endfor %}
+      <th scope="col">Média</th><th scope="col">Faltas</th><th scope="col">Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for d in b.disciplinas %}
+    <tr>
+      <th scope="row">{{ d.disciplina }}</th>
+      {% for n in d.colunas %}<td>{{ n|default_if_none:"—" }}</td>{% endfor %}
+      <td>{{ d.media_final|default_if_none:"—" }}</td>
+      <td>{{ d.faltas }}</td>
+      <td>{{ d.rotulo }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="9" class="vazio">Nenhuma disciplina na turma.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if externo %}
+  {% if b.pareceres %}
+  <section aria-labelledby="h-par">
+    <h2 id="h-par">Parecer descritivo</h2>
+    {% for p in b.pareceres %}<h3>{{ p.periodo }}</h3><p class="texto">{{ p.texto }}</p>{% endfor %}
+  </section>
+  {% endif %}
+{% else %}
+  {% if b.registros.pareceres %}
+  <section aria-labelledby="h-par">
+    <h2 id="h-par">Pareceres</h2>
+    {% for p in b.registros.pareceres %}<h3>{{ p.periodo.nome }}</h3><p class="texto">{{ p.texto }}</p>{% endfor %}
+  </section>
+  {% endif %}
+  {% if b.registros.desenvolvimento %}
+  <section aria-labelledby="h-des">
+    <h2 id="h-des">Desenvolvimento</h2>
+    {% for r in b.registros.desenvolvimento %}<h3>{{ r.get_campo_display }} — {{ r.periodo.nome }}</h3><p class="texto">{{ r.texto }}</p>{% endfor %}
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

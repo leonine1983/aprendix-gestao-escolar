@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block titulo %}Aprendix{% endblock %} — Aprendix</title>
+  <link rel="stylesheet" href="{% static 'portal/aprendix.css' %}">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="{% url 'portal:painel' %}">Aprendix</a>
+    <nav aria-label="Principal">
+      <a href="{% url 'portal:painel' %}">Painel</a>
+      <form method="post" action="{% url 'identidade:sair' %}" class="sair">
+        {% csrf_token %}
+        <button type="submit" class="link">Sair</button>
+      </form>
+    </nav>
+  </header>
+  <main id="conteudo" tabindex="-1">
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>
