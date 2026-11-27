@@ -138,3 +138,6 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 ## Parecer, desenvolvimento e conceitos (etapa F)
 - Dados pedagógicos de crianças: o texto do parecer e do desenvolvimento nunca vai para a auditoria (só tamanhos, ids e sigla do conceito). Leitura por `registros_da_matricula` segue o escopo (404 fora dele). Quem registra: professor da turma, secretaria/gestão/administração, coordenador só com a chave da rede; superusuário auditado como privilegiado.
 - Texto validado no backend (tipo, NFC, sem caracteres de controle, limites); nível de conceito deve pertencer à escala do modelo aplicável.
+
+## Boletim e relatório (etapa G)
+- Só leitura, sem auditoria de leitura (pendente, junto das telas). Equipe: administração da escola ou professor da turma (404 para os demais). Responsável: só filho com vínculo vigente e conta ativa, sem pareceres. Relatório: só gestão/administração (403 papel insuficiente, 404 fora do escopo).

@@ -60,3 +60,8 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Anos regidos por conceito/habilidade ainda não geram resultado final (`fechar_ano` aponta incompleto); definir regra de conversão com o usuário.
 - Mutante vivo conhecido: trava de turma em `exigir_lancamento_aberto_turma` não provada por teste de concorrência de fechamento versus parecer.
 - Sem telas (Fase 6); parecer não é imutável após fechamento além da trava de período.
+
+## Etapa G
+- Cálculo por matrícula e disciplina (consultas N+1): sem medição nem teste de volume; otimizar antes de turmas grandes.
+- Pareceres para responsáveis dependem de decisão do usuário; relatório de escola/rede, boletim em PDF e auditoria de leitura ficam para as telas (etapa H).
+- Mutante equivalente: checagem de papel em `boletim_da_matricula` repete a de `registros_da_matricula`.
