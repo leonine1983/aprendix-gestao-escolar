@@ -16,11 +16,13 @@ from apps.instituicoes import policies
 from apps.matriculas.models import Matricula, Situacao
 
 from . import prazos
-from .configuracao import modelo_aplicavel
+from .configuracao import modelo_aplicavel, modelo_da_turma
 from .models import (
     EstadoFechamento,
     FechamentoPeriodo,
+    Modalidade,
     Nota,
+    ParecerDescritivo,
     ResultadoFinal,
     SituacaoFinal,
 )
@@ -53,11 +55,27 @@ def _justificativa(texto):
     return texto
 
 
+def _turma_de_parecer(turma):
+    modelo = modelo_da_turma(turma)
+    return modelo is not None and modelo.modalidade == Modalidade.PARECER
+
+
 def pendencias_do_periodo(turma, periodo):
-    """Pares (matrícula ativa, disciplina) sem nota no período."""
+    """Pares (matrícula ativa, disciplina) sem nota no período.
+
+    Em turma de parecer descritivo (Educação Infantil), a pendência é a matrícula ativa sem
+    parecer geral no período (disciplina `None`).
+    """
     ativas = list(
         Matricula.objects.filter(turma=turma, situacao=Situacao.ATIVA).values_list("pk", flat=True)
     )
+    if _turma_de_parecer(turma):
+        com_parecer = set(
+            ParecerDescritivo.objects.filter(
+                periodo=periodo, matricula__turma=turma, turma_disciplina__isnull=True
+            ).values_list("matricula_id", flat=True)
+        )
+        return [(m, None) for m in ativas if m not in com_parecer]
     grades = list(turma.grade.values_list("pk", flat=True))
     com_nota = set(
         Nota.objects.filter(periodo=periodo, turma_disciplina__turma=turma).values_list(
@@ -184,11 +202,20 @@ def fechar_ano(usuario, turma_id, *, evadidos=(), request=None):
     if evadidos - canceladas:
         raise ValidationError("Só matrículas canceladas desta turma podem ser declaradas evadidas.")
     grades = list(turma.grade.select_related("disciplina"))
+    parecer = _turma_de_parecer(turma)
     gravar, incompletas = [], []
     for m in matriculas:
         if m.situacao == Situacao.CANCELADA:
             if m.pk in evadidos:
                 gravar.append((m, SituacaoFinal.EVADIDO, {}, [{"passo": "evadido_declarado"}]))
+            continue
+        if parecer:  # Educação Infantil: sem nota e sem retenção
+            if m.situacao == Situacao.TRANSFERIDA:
+                gravar.append((m, SituacaoFinal.TRANSFERIDO, {}, []))
+            else:
+                gravar.append(
+                    (m, SituacaoFinal.APROVADO, {}, [{"passo": "educacao_infantil_sem_retencao"}])
+                )
             continue
         r = resultado_do_ano_da_matricula(m)
         if r["situacao"] == SituacaoAno.INCOMPLETO:

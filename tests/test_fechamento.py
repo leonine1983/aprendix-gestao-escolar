@@ -392,7 +392,9 @@ def test_resultado_final_leitura_so_no_escopo_e_vazio_enquanto_aberto(fc):
 
 
 def test_guarda_a_versao_do_modelo_usada_por_disciplina(fc):
-    m = criar_modelo(fc.u.admin_a, fc.ano.pk, nome="Par", modalidade="parecer")
+    m = criar_modelo(
+        fc.u.admin_a, fc.ano.pk, nome="Par", modalidade="parecer", disciplina_id=fc.mat.pk
+    )
     m = publicar_modelo(fc.u.admin_a, m.pk)
     notas_basicas(fc)
     fechar_tudo(fc)

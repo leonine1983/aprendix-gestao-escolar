@@ -134,3 +134,7 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 ## Fechamento e resultado final (etapa E)
 - Fechar e reabrir período/ano: só gestor da escola ou administrador da rede (403 para os demais, 404 fora do escopo); superusuário auditado como privilegiado. Reabertura exige justificativa e fica na auditoria com o resultado anterior por id (sem nomes). Resultado final é imutável no modelo (save recusa alteração) e por constraint de valores.
+
+## Parecer, desenvolvimento e conceitos (etapa F)
+- Dados pedagógicos de crianças: o texto do parecer e do desenvolvimento nunca vai para a auditoria (só tamanhos, ids e sigla do conceito). Leitura por `registros_da_matricula` segue o escopo (404 fora dele). Quem registra: professor da turma, secretaria/gestão/administração, coordenador só com a chave da rede; superusuário auditado como privilegiado.
+- Texto validado no backend (tipo, NFC, sem caracteres de controle, limites); nível de conceito deve pertencer à escala do modelo aplicável.

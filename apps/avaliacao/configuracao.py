@@ -611,6 +611,13 @@ def nova_versao(usuario, modelo_id, *, request=None):
     return novo
 
 
+def _melhor(candidatos):
+    def pontos(m):
+        return (m.disciplina_id is not None, m.etapa_id is not None, m.escola_id is not None)
+
+    return max(candidatos, key=pontos, default=None)
+
+
 def modelo_aplicavel(turma_disciplina):
     """Modelo publicado que vale para a disciplina da turma, ou None.
 
@@ -626,12 +633,18 @@ def modelo_aplicavel(turma_disciplina):
         Q(etapa__isnull=True) | Q(etapa_id=turma.etapa_id),
         Q(disciplina__isnull=True) | Q(disciplina_id=turma_disciplina.disciplina_id),
     )
+    return _melhor(candidatos)
 
-    def pontos(m):
-        return (
-            m.disciplina_id is not None,
-            m.etapa_id is not None,
-            m.escola_id is not None,
-        )
 
-    return max(candidatos, key=pontos, default=None)
+def modelo_da_turma(turma):
+    """Modelo publicado da turma como um todo (sem disciplina), ou None."""
+    candidatos = ModeloAvaliacao.objects.filter(
+        ano_letivo_id=turma.ano_letivo_id,
+        rede_id=turma.escola.rede_id,
+        estado=EstadoModelo.PUBLICADO,
+        disciplina__isnull=True,
+    ).filter(
+        Q(escola__isnull=True) | Q(escola_id=turma.escola_id),
+        Q(etapa__isnull=True) | Q(etapa_id=turma.etapa_id),
+    )
+    return _melhor(candidatos)

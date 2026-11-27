@@ -55,3 +55,8 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Reabertura de ano apaga `ResultadoFinal` (histórico só na auditoria); avaliar tabela de histórico se houver exigência legal de guarda.
 - Matrícula não muda de situação ao fechar o ano (continua "ativa"); definir conclusão/promoção para o histórico escolar.
 - Nada disso tem tela (Fase 6).
+
+## Etapa F
+- Anos regidos por conceito/habilidade ainda não geram resultado final (`fechar_ano` aponta incompleto); definir regra de conversão com o usuário.
+- Mutante vivo conhecido: trava de turma em `exigir_lancamento_aberto_turma` não provada por teste de concorrência de fechamento versus parecer.
+- Sem telas (Fase 6); parecer não é imutável após fechamento além da trava de período.

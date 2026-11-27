@@ -526,3 +526,129 @@ class ResultadoFinal(models.Model):
         if self.matricula.turma_id != self.turma_id:
             raise ValidationError("A matrícula não pertence à turma do resultado.")
         super().save(*args, **kwargs)
+
+
+class CampoExperiencia(models.TextChoices):
+    """Campos de experiências da Educação Infantil (BNCC)."""
+
+    EU_OUTRO_NOS = "eu_outro_nos", "O eu, o outro e o nós"
+    CORPO = "corpo_gestos_movimentos", "Corpo, gestos e movimentos"
+    TRACOS = "tracos_sons_cores_formas", "Traços, sons, cores e formas"
+    ESCUTA = "escuta_fala_pensamento_imaginacao", "Escuta, fala, pensamento e imaginação"
+    ESPACOS = (
+        "espacos_tempos_quantidades",
+        "Espaços, tempos, quantidades, relações e transformações",
+    )
+
+
+class ParecerDescritivo(models.Model):
+    """Parecer descritivo de uma matrícula no período (geral da turma ou de uma disciplina)."""
+
+    matricula = models.ForeignKey(
+        "matriculas.Matricula", on_delete=models.PROTECT, related_name="pareceres"
+    )
+    periodo = models.ForeignKey(
+        "estrutura_academica.PeriodoLetivo", on_delete=models.PROTECT, related_name="pareceres"
+    )
+    turma_disciplina = models.ForeignKey(
+        "estrutura_academica.TurmaDisciplina",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="pareceres",
+    )
+    texto = models.TextField(max_length=4000)
+    autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["matricula", "periodo", "turma_disciplina"],
+                nulls_distinct=False,
+                name="parecer_unico",
+            ),
+        ]
+
+    def __str__(self):
+        return f"parecer {self.matricula_id}/{self.periodo_id}"
+
+    def save(self, *args, **kwargs):
+        if self.periodo.ano_letivo_id != self.matricula.turma.ano_letivo_id:
+            raise ValidationError("O período deve ser do ano letivo da turma.")
+        if self.turma_disciplina_id and self.turma_disciplina.turma_id != self.matricula.turma_id:
+            raise ValidationError("A disciplina não pertence à turma da matrícula.")
+        super().save(*args, **kwargs)
+
+
+class RegistroDesenvolvimento(models.Model):
+    """Registro por campo de experiências (Educação Infantil), por matrícula e período."""
+
+    matricula = models.ForeignKey(
+        "matriculas.Matricula", on_delete=models.PROTECT, related_name="desenvolvimento"
+    )
+    periodo = models.ForeignKey(
+        "estrutura_academica.PeriodoLetivo",
+        on_delete=models.PROTECT,
+        related_name="desenvolvimento",
+    )
+    campo = models.CharField(max_length=40, choices=CampoExperiencia.choices)
+    texto = models.TextField(max_length=2000)
+    autor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["matricula", "periodo", "campo"], name="desenvolvimento_unico"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.campo} {self.matricula_id}/{self.periodo_id}"
+
+    def save(self, *args, **kwargs):
+        if self.periodo.ano_letivo_id != self.matricula.turma.ano_letivo_id:
+            raise ValidationError("O período deve ser do ano letivo da turma.")
+        super().save(*args, **kwargs)
+
+
+class ConceitoLancado(models.Model):
+    """Nível de escala (conceito ou habilidade) de uma matrícula numa disciplina e período.
+
+    `descritor` fica vazio nos modelos de conceito e é a habilidade avaliada nos de habilidades.
+    """
+
+    matricula = models.ForeignKey(
+        "matriculas.Matricula", on_delete=models.PROTECT, related_name="conceitos"
+    )
+    turma_disciplina = models.ForeignKey(
+        "estrutura_academica.TurmaDisciplina", on_delete=models.PROTECT, related_name="conceitos"
+    )
+    periodo = models.ForeignKey(
+        "estrutura_academica.PeriodoLetivo", on_delete=models.PROTECT, related_name="conceitos"
+    )
+    descritor = models.CharField(max_length=120, blank=True, default="")
+    nivel = models.ForeignKey(NivelEscala, on_delete=models.PROTECT, related_name="lancamentos")
+    modelo = models.ForeignKey(ModeloAvaliacao, on_delete=models.PROTECT, related_name="+")
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["matricula", "turma_disciplina", "periodo", "descritor"],
+                name="conceito_unico",
+            ),
+        ]
+
+    def __str__(self):
+        return f"conceito {self.matricula_id}/{self.turma_disciplina_id}/{self.periodo_id}"
+
+    def save(self, *args, **kwargs):
+        if self.matricula.turma_id != self.turma_disciplina.turma_id:
+            raise ValidationError("A matrícula não pertence à turma da disciplina.")
+        if self.periodo.ano_letivo_id != self.matricula.turma.ano_letivo_id:
+            raise ValidationError("O período deve ser do ano letivo da turma.")
+        if self.nivel.escala_id != self.modelo.escala_id:
+            raise ValidationError("O nível não pertence à escala do modelo.")
+        super().save(*args, **kwargs)

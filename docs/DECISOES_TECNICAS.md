@@ -68,3 +68,8 @@ Os ADRs completos estão em `architecture/ADR.md`. Este arquivo registra decisõ
 - Período fechado bloqueia também a gestão; para corrigir é preciso reabrir, com justificativa e auditoria. Prazo vencido é mais brando: a gestão ainda lança.
 - O ano só fecha com todos os períodos fechados e sem disciplina incompleta (lista só ids). Evadido nunca é presumido: a gestão declara.
 - `ResultadoFinal` é gravado (não recalculado) para o histórico não mudar se regras mudarem; só a reabertura remove.
+
+## Educação Infantil e pareceres (etapa F)
+- "Turma de parecer" = modelo aplicável à turma (sem disciplina) com modalidade parecer; não há campo novo na turma.
+- Educação Infantil não retém: `fechar_ano` grava `aprovado` com explicação `educacao_infantil_sem_retencao`. Hipótese não confirmada pelo usuário; fácil de ajustar.
+- Um registro por (matrícula, período, geral/disciplina) para parecer; um por campo para desenvolvimento; habilidades admitem vários descritores. Texto igual ao atual não gera auditoria.

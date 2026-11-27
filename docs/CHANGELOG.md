@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Adicionado (Avaliação configurável, etapa F)
+- `ParecerDescritivo` (geral da turma ou por disciplina), `RegistroDesenvolvimento` por campo de experiência (BNCC, Educação Infantil) e `ConceitoLancado` (conceito ou habilidade com descritor) com serviços `registrar_parecer`, `registrar_desenvolvimento`, `lancar_conceito` e leitura `registros_da_matricula`.
+- Turma é "de parecer" quando o modelo aplicável (disciplina nula) é de modalidade parecer; pendência de período exige parecer geral; `fechar_ano` nessas turmas grava `aprovado` (sem retenção) com explicação, e `transferido` para matrícula transferida.
+- Texto normalizado (NFC, sem caracteres de controle), máximo 4000 (parecer) e 2000 (desenvolvimento). A auditoria guarda só tamanhos, ids e sigla, nunca o texto.
+- Mesmas travas de período fechado, prazo, ano fechado e papéis (professor da turma, secretaria/gestão, coordenador com a chave). `exigir_lancamento_aberto_turma` serializa com a trava da turma.
+- 39 testes novos (710 em PostgreSQL; 696 + 14 ignorados em SQLite).
+
 ### Adicionado (Avaliação configurável, etapa E)
 - `FechamentoPeriodo` (por turma e período) e serviços `fechar_periodo` (recusa pendências sem confirmação explícita) e `reabrir_periodo` (justificativa 10 a 500, auditada). Período fechado bloqueia nota direta, avaliação por critério e exclusão de avaliação, inclusive para a gestão.
 - Prazo de lançamento do período passa a valer: vencido, só gestor e administrador da rede lançam (coordenador, secretaria e professor não).
