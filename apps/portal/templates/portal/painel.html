@@ -1,0 +1,37 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<h1>Painel</h1>
+
+{% if turmas %}
+<section aria-labelledby="h-turmas">
+  <h2 id="h-turmas">Minhas turmas</h2>
+  <ul class="cartoes">
+    {% for t in turmas %}
+    <li class="cartao">
+      <a href="{% url 'portal:turma' t.pk %}"><strong>{{ t.nome }}</strong></a>
+      <span class="suave">{{ t.escola.nome }} · {{ t.ano_letivo.ano }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if filhos %}
+<section aria-labelledby="h-filhos">
+  <h2 id="h-filhos">Meus estudantes</h2>
+  <ul class="cartoes">
+    {% for m in filhos %}
+    <li class="cartao">
+      <a href="{% url 'portal:boletim_responsavel' m.pk %}"><strong>{{ m.estudante.nome_completo }}</strong></a>
+      <span class="suave">{{ m.turma.nome }} · {{ m.turma.escola.nome }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not turmas and not filhos %}
+<p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
+{% endif %}
+{% endblock %}

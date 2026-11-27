@@ -58,6 +58,7 @@ def _final(matricula):
 def _dados_comuns(matricula):
     return {
         "matricula_id": matricula.pk,
+        "estudante": matricula.estudante.nome_completo,
         "turma": matricula.turma.nome,
         "ano_letivo": matricula.ano_letivo.ano,
         "situacao_matricula": matricula.situacao,

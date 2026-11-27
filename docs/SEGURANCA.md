@@ -141,3 +141,6 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 
 ## Boletim e relatório (etapa G)
 - Só leitura, sem auditoria de leitura (pendente, junto das telas). Equipe: administração da escola ou professor da turma (404 para os demais). Responsável: só filho com vínculo vigente e conta ativa; parecer geral só com a chave da rede ligada e período fechado. Relatório: só gestão/administração (403 papel insuficiente, 404 fora do escopo).
+
+## Telas do portal (Fase 6, fatia 1)
+- Telas só com GET, login e MFA obrigatórios (redirecionam), fora do escopo 404. Textos de parecer saem escapados pelo template (testado com HTML). Sem JavaScript e sem estilo inline (CSP intacta). Leitura de boletim ainda sem auditoria de leitura.

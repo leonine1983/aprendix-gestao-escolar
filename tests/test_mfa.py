@@ -138,7 +138,7 @@ def test_login_com_dispositivo_vai_para_verificar(client, cenario, com_senha):
 
 def test_login_de_professor_sem_dispositivo_nao_passa_pelo_mfa(client, cenario, com_senha):
     resposta = _entrar(client, cenario.u.prof_a1)
-    assert resposta["Location"] == "/escolas/"
+    assert resposta["Location"] == "/painel/"
 
 
 def test_autenticado_sem_mfa_visitando_entrar_e_levado_ao_mfa(client, cenario):
@@ -334,7 +334,7 @@ def test_next_externo_e_ignorado(client, cenario, adm, alvo):
     _, dispositivo = adm
     url = f"{reverse('identidade:mfa_verificar')}?next={alvo}"
     resposta = client.post(url, {"codigo": codigo_atual(dispositivo), "next": alvo})
-    assert resposta["Location"] == "/escolas/"
+    assert resposta["Location"] == "/painel/"
 
 
 def test_next_interno_e_respeitado(client, cenario, adm):

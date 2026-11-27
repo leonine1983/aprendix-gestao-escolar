@@ -59,7 +59,7 @@ def test_pagina_de_login_e_acessivel(client):
 def test_login_correto_autentica_e_audita(client, ana):
     resposta = _entrar(client)
     assert resposta.status_code == 302
-    assert resposta.url == "/escolas/"
+    assert resposta.url == "/painel/"
     assert _autenticado(client)
     registro = RegistroAuditoria.objects.get(acao="login.sucesso")
     assert registro.usuario_id == ana.pk
@@ -226,7 +226,7 @@ def test_csrf_e_exigido_no_login(ana):
 def test_redirect_para_outro_dominio_e_ignorado(client, ana):
     resposta = _entrar(client, dados={"next": "https://malicioso.invalid/roubo"})
     assert resposta.status_code == 302
-    assert resposta.url == "/escolas/"
+    assert resposta.url == "/painel/"
 
 
 def test_redirect_interno_e_respeitado(client, ana):

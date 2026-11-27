@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.matriculas",
     "apps.frequencia",
     "apps.avaliacao",
+    "apps.portal",
 ]
 
 AUTH_USER_MODEL = "identidade.Usuario"
@@ -42,7 +43,7 @@ MFA_CODIGOS_DE_RECUPERACAO = 10
 
 # Login
 LOGIN_URL = "identidade:entrar"
-LOGIN_REDIRECT_URL = "/escolas/"  # provisório até haver um painel (Fase 6)
+LOGIN_REDIRECT_URL = "/painel/"
 LOGOUT_REDIRECT_URL = "identidade:entrar"
 
 # Limite de tentativas de login. Janela deslizante; vale para e-mails inexistentes também.

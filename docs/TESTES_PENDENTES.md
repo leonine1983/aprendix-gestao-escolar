@@ -65,3 +65,8 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Cálculo por matrícula e disciplina (consultas N+1): sem medição nem teste de volume; otimizar antes de turmas grandes.
 - relatório de escola/rede, boletim em PDF e auditoria de leitura ficam para as telas (etapa H).
 - Mutante equivalente: checagem de papel em `boletim_da_matricula` repete a de `registros_da_matricula`.
+
+## Fase 6, fatia 1
+- Sem teste em navegador real (contraste, leitor de tela, CSP renderizada, celular); verificação de acessibilidade é manual e pendente.
+- Mutante equivalente: filtro de escopo em `turma` repete o de `turmas_da_equipe`.
+- Telas de configuração, lançamento do professor e tutorial ainda não existem.
