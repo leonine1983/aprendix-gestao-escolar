@@ -178,9 +178,47 @@ def test_relatorio_exige_gestao_e_escopo(bo):
             relatorio_da_turma(bo.u.gestor_a1, tid)
 
 
-def test_leitura_nao_grava_nada(bo):
-    antes = RegistroAuditoria.objects.count()
+def test_leitura_so_grava_a_trilha_de_consulta(bo):
+    antes = RegistroAuditoria.objects.exclude(acao="boletim.consultado").count()
     boletim_da_matricula(bo.sec_a1, bo.m_joao.pk)
     relatorio_da_turma(bo.u.gestor_a1, bo.t_a1.pk)
     boletim_do_responsavel(bo.mae, bo.m_joao.pk)
-    assert RegistroAuditoria.objects.count() == antes
+    assert RegistroAuditoria.objects.exclude(acao="boletim.consultado").count() == antes
+    assert RegistroAuditoria.objects.filter(acao="boletim.consultado").count() == 2
+
+
+def _leituras():
+    return RegistroAuditoria.objects.filter(acao="boletim.consultado")
+
+
+def test_leitura_do_boletim_e_auditada_so_com_ids_e_perfil(bo):
+    boletim_da_matricula(bo.u.prof_a1, bo.m_joao.pk)
+    r = _leituras().get()
+    assert r.entidade == "Matricula" and r.entidade_id == str(bo.m_joao.pk)
+    assert r.escola_id == bo.m_joao.turma.escola_id
+    assert r.contexto == {"perfil": "equipe", "estudante_id": bo.m_joao.estudante_id}
+    boletim_do_responsavel(bo.mae, bo.m_joao.pk)
+    r2 = _leituras().latest("id")
+    assert r2.contexto["perfil"] == "responsavel"
+    texto = str(list(_leituras().values("antes", "depois", "contexto")))
+    assert "Mãe" not in texto
+    assert bo.m_joao.estudante.nome_completo not in texto
+
+
+def test_leitura_negada_nao_gera_registro(bo):
+    for quem in (bo.prof2, bo.mae):
+        with pytest.raises(Http404):
+            boletim_da_matricula(quem, bo.m_joao.pk)
+    with pytest.raises(Http404):
+        boletim_do_responsavel(bo.mae, bo.m_maria.pk)
+    assert not _leituras().exists()
+
+
+def test_tela_do_boletim_audita_com_ip_do_request(client, bo):
+    from django.urls import reverse
+
+    from tests.helpers import logar
+
+    logar(client, bo.u.prof_a1)
+    assert client.get(reverse("portal:boletim", args=[bo.m_joao.pk])).status_code == 200
+    assert _leituras().count() == 1

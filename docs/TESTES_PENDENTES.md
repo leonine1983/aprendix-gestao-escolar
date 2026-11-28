@@ -101,3 +101,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 11
 - Mutações mortas: remoção de `exigir_pode_lancar` nas duas telas novas. Não verificado: navegador real, N+1 na lista de avaliações (contagem de notas via `Count`), edição de avaliação existente (só criar/excluir).
+
+## Fase 6, fatia 12
+- Mutações mortas: remover a auditoria em cada perfil. Pendente: auditar leitura de `relatorio_da_turma`; sem política de retenção/consulta dos registros de leitura; volume de registros por leitura não medido.

@@ -852,7 +852,9 @@ def parecer(request, pk):
 @require_GET
 def boletim(request, pk):
     return render(
-        request, "portal/boletim.html", {"b": _linhas(boletim_da_matricula(request.user, pk))}
+        request,
+        "portal/boletim.html",
+        {"b": _linhas(boletim_da_matricula(request.user, pk, request=request))},
     )
 
 
@@ -862,5 +864,5 @@ def boletim_responsavel(request, pk):
     return render(
         request,
         "portal/boletim.html",
-        {"b": _linhas(boletim_do_responsavel(request.user, pk)), "externo": True},
+        {"b": _linhas(boletim_do_responsavel(request.user, pk, request=request)), "externo": True},
     )
