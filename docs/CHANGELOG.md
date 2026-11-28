@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 9: modelos de avaliação)
+- Tela `/anos/<id>/modelos/` (GET/POST, CSRF), só administrador da rede (403/404): listar modelos do ano, criar rascunho (nota numérica com critérios `nome - pontos`, conceito/habilidades com escala da rede, parecer), publicar e criar nova versão. Regras e auditoria em `criar_modelo`, `publicar_modelo` e `nova_versao`; modelo de outro ano é 404.
+- Corrigido: id não numérico enviado no formulário gerava erro 500 (modelos e escalas); agora vira 404.
+- 12 testes novos (824 em PostgreSQL, 1 ignorado por fim de semana).
+
 ### Adicionado (Fase 6, fatia 8: escalas)
 - Tela `/redes/<id>/escalas/` (GET/POST, CSRF), só administrador da rede (403 com vínculo na rede; 404 fora): criar escala de conceitos ou habilidades (níveis em linhas `SIGLA - descrição`) e substituir níveis; escala usada por modelo publicado aparece travada. Regras e auditoria em `criar_escala` e `substituir_niveis`. Autorização de rede extraída para `_rede_administrada`, usada também pela tela de chaves.
 - 13 testes (811 em PostgreSQL, 1 ignorado por fim de semana).

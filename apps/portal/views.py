@@ -17,7 +17,10 @@ from apps.avaliacao.configuracao import (
     atualizar_configuracao,
     configuracao_da_rede,
     criar_escala,
+    criar_modelo,
     modelo_aplicavel,
+    nova_versao,
+    publicar_modelo,
     substituir_niveis,
 )
 from apps.avaliacao.lancamento import usa_criterios
@@ -26,6 +29,7 @@ from apps.avaliacao.models import (
     ConceitoLancado,
     EscalaAvaliativa,
     Modalidade,
+    ModeloAvaliacao,
     Nota,
     SituacaoFinal,
     TipoEscala,
@@ -38,7 +42,7 @@ from apps.avaliacao.registros import (
 )
 from apps.avaliacao.services import lancar_nota
 from apps.estrutura_academica import policies as pol_ano
-from apps.estrutura_academica.models import AnoLetivo, PeriodoLetivo, Turma
+from apps.estrutura_academica.models import AnoLetivo, Etapa, PeriodoLetivo, Turma
 from apps.estrutura_academica.policies import e_admin_da_rede
 from apps.estrutura_academica.services import (
     CAMPOS_OPERACIONAIS,
@@ -343,7 +347,7 @@ def escalas(request, pk):
                 )
             elif request.POST.get("acao") == "niveis":
                 escala_id = request.POST.get("escala", "")
-                if not EscalaAvaliativa.objects.filter(pk=escala_id or 0, rede=rede).exists():
+                if not EscalaAvaliativa.objects.filter(pk=_inteiro(escala_id), rede=rede).exists():
                     raise Http404
                 substituir_niveis(request.user, escala_id, niveis, request=request)
             else:
@@ -367,6 +371,90 @@ def escalas(request, pk):
             "rede": rede,
             "escalas": lista,
             "tipos": TipoEscala.choices,
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+def _criterios_do_texto(texto):
+    """Uma linha por critério, no formato `nome - pontos`."""
+    criterios = []
+    for linha in (texto or "").splitlines():
+        if not linha.strip():
+            continue
+        nome, separador, pontos = linha.rpartition(" - ")
+        if not separador:
+            raise ValidationError("Use uma linha por critério no formato: nome - pontos.")
+        criterios.append({"nome": nome, "pontuacao_maxima": pontos.strip().replace(",", ".")})
+    return criterios
+
+
+def _inteiro(texto):
+    """Converte o id vindo do formulário; qualquer coisa que não seja número vira 0 (não existe)."""
+    try:
+        return int(texto)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _id_ou_none(texto):
+    return (texto or "").strip() or None
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def modelos(request, pk):
+    """Modelos de avaliação do ano (rascunho, publicação, nova versão); regras nos serviços."""
+    ano = pol_ano.obter_ano_letivo(request.user, pk)  # 404 fora do escopo
+    pol_ano.exigir_admin_da_rede(request.user, ano)  # 403 sem ser administrador
+    erro = None
+    if request.method == "POST":
+        acao = request.POST.get("acao")
+        try:
+            if acao == "criar":
+                modalidade = request.POST.get("modalidade", "")
+                criterios = (
+                    _criterios_do_texto(request.POST.get("criterios", ""))
+                    if modalidade == Modalidade.NOTA_NUMERICA
+                    else None
+                )
+                criar_modelo(
+                    request.user,
+                    ano.pk,
+                    nome=request.POST.get("nome", ""),
+                    modalidade=modalidade,
+                    etapa_id=_id_ou_none(request.POST.get("etapa")),
+                    escala_id=_id_ou_none(request.POST.get("escala")),
+                    pontuacao_total=request.POST.get("pontuacao_total", "10"),
+                    criterios=criterios,
+                    request=request,
+                )
+            elif acao in ("publicar", "nova_versao"):
+                alvo = ModeloAvaliacao.objects.filter(
+                    pk=_inteiro(request.POST.get("modelo")), ano_letivo=ano
+                ).first()
+                if alvo is None:
+                    raise Http404
+                servico = publicar_modelo if acao == "publicar" else nova_versao
+                servico(request.user, alvo.pk, request=request)
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    return render(
+        request,
+        "portal/modelos.html",
+        {
+            "ano": ano,
+            "modelos": ModeloAvaliacao.objects.filter(ano_letivo=ano)
+            .select_related("etapa", "escola", "escala")
+            .order_by("nome", "-versao"),
+            "modalidades": Modalidade.choices,
+            "etapas": Etapa.objects.filter(rede_id=ano.rede_id).order_by("nome"),
+            "escalas": EscalaAvaliativa.objects.filter(rede_id=ano.rede_id).order_by("nome"),
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },

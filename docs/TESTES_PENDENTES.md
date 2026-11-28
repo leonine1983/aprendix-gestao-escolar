@@ -92,3 +92,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 8
 - Escalas: mutantes equivalentes (checagem de escala da rede e do formato de linha repetem validações do serviço). Modelos e regras ainda sem tela.
+
+## Fase 6, fatia 9
+- Modelos: sem tela para editar critérios/regra de um rascunho já criado, escopo por escola/disciplina e personalização pela escola; regra nasce com o padrão. Sem navegador real. Lição: todo id vindo de formulário deve passar por conversão segura.

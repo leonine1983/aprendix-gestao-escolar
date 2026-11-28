@@ -1,0 +1,56 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Modelos {{ ano.ano }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:configuracao_avaliacao' ano.rede_id %}">← Configuração da avaliação</a></p>
+<h1>Modelos de avaliação — {{ ano.ano }}</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Alteração salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+<div class="rolagem">
+<table>
+  <caption class="so-leitor">Modelos do ano letivo</caption>
+  <thead><tr><th scope="col">Nome</th><th scope="col">Modalidade</th><th scope="col">Escopo</th><th scope="col">Versão</th><th scope="col">Estado</th><th scope="col"><span class="so-leitor">Ações</span></th></tr></thead>
+  <tbody>
+  {% for m in modelos %}
+    <tr>
+      <th scope="row">{{ m.nome }}</th>
+      <td>{{ m.get_modalidade_display }}</td>
+      <td>{% if m.escola %}{{ m.escola.nome }}{% else %}Rede{% endif %}{% if m.etapa %} · {{ m.etapa.nome }}{% endif %}</td>
+      <td>{{ m.versao }}</td>
+      <td>{{ m.get_estado_display }}</td>
+      <td>
+        <form method="post" class="linha-form">
+          {% csrf_token %}
+          <input type="hidden" name="modelo" value="{{ m.pk }}">
+          {% if m.estado == "rascunho" %}<button type="submit" name="acao" value="publicar">Publicar</button>{% endif %}
+          <button type="submit" name="acao" value="nova_versao">Nova versão</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="vazio">Nenhum modelo criado.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Novo modelo (rascunho)</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="criar">
+  <label for="id_nome">Nome</label>
+  <input type="text" id="id_nome" name="nome" maxlength="80">
+  <label for="id_modalidade">Modalidade</label>
+  <select id="id_modalidade" name="modalidade">{% for v, r in modalidades %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select>
+  <label for="id_etapa">Etapa (opcional; vazio vale para toda a rede)</label>
+  <select id="id_etapa" name="etapa"><option value="">Todas</option>{% for e in etapas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
+  <label for="id_escala">Escala (conceitos e habilidades)</label>
+  <select id="id_escala" name="escala"><option value="">—</option>{% for e in escalas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
+  <label for="id_total">Pontuação total (nota numérica)</label>
+  <input type="number" id="id_total" name="pontuacao_total" value="10" min="1" max="1000">
+  <label for="id_criterios">Critérios (nota numérica; uma linha por critério: nome - pontos; a soma deve fechar o total)</label>
+  <textarea id="id_criterios" name="criterios" rows="5" placeholder="Prova - 4&#10;Trabalho - 3&#10;Participação - 3"></textarea>
+  <p><button type="submit" class="primario">Criar rascunho</button></p>
+</form>
+{% endblock %}

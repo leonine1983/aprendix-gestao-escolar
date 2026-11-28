@@ -11,6 +11,7 @@ urlpatterns = [
     path("disciplinas/<int:pk>/notas/", views.notas, name="notas"),
     path("redes/<int:pk>/avaliacao/", views.configuracao_avaliacao, name="configuracao_avaliacao"),
     path("redes/<int:pk>/escalas/", views.escalas, name="escalas"),
+    path("anos/<int:pk>/modelos/", views.modelos, name="modelos"),
     path("anos/<int:pk>/periodos/", views.periodos, name="periodos"),
     path("disciplinas/<int:pk>/conceitos/", views.conceitos, name="conceitos"),
     path("matriculas/<int:pk>/parecer/", views.parecer, name="parecer"),
