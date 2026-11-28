@@ -128,3 +128,9 @@ def test_acao_invalida_csrf_e_metodo(pe):
     logar(c, pe.u.admin_a)
     assert criar(c, pe).status_code == 403
     assert not EscalaAvaliativa.objects.exists()
+
+
+def test_id_de_escala_nao_numerico_e_404_e_nao_quebra(client, pe):
+    logar(client, pe.u.admin_a)
+    r = client.post(url(pe), {"acao": "niveis", "escala": "lixo", "niveis": "A - Alto\nB - Baixo"})
+    assert r.status_code == 404
