@@ -13,7 +13,12 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
 from apps.avaliacao.lancamento import usa_criterios
-from apps.avaliacao.models import Nota, SituacaoFinal
+from apps.avaliacao.models import CampoExperiencia, Nota, SituacaoFinal
+from apps.avaliacao.registros import (
+    registrar_desenvolvimento,
+    registrar_parecer,
+    registros_da_matricula,
+)
 from apps.avaliacao.services import lancar_nota
 from apps.estrutura_academica.models import PeriodoLetivo, Turma
 from apps.frequencia.models import Frequencia, Presenca
@@ -215,6 +220,77 @@ def notas(request, pk):
         salvo=request.method == "GET" and dados.get("salvo") == "1",
     )
     return render(request, "portal/notas.html", contexto)
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def parecer(request, pk):
+    """Parecer geral e desenvolvimento por campo de experiência; regras e auditoria nos serviços."""
+    try:
+        matricula = Matricula.objects.select_related(
+            "estudante", "turma__escola", "turma__ano_letivo"
+        ).get(pk=int(pk), turma__escola__in=policies.escolas_acessiveis(request.user))
+    except (Matricula.DoesNotExist, ValueError, TypeError) as exc:
+        raise Http404 from exc
+    registros = registros_da_matricula(request.user, matricula.pk)  # 404 sem relação com a turma
+    periodos = list(
+        PeriodoLetivo.objects.filter(ano_letivo_id=matricula.ano_letivo_id).order_by("ordem")
+    )
+    dados = request.POST if request.method == "POST" else request.GET
+    escolhido = next((p for p in periodos if str(p.pk) == dados.get("periodo")), None)
+    campos = CampoExperiencia.choices
+    erro = None
+    if escolhido and request.method == "POST":
+        try:
+            with transaction.atomic():  # tudo ou nada
+                geral = dados.get("parecer", "").strip()
+                if geral:
+                    registrar_parecer(
+                        request.user, matricula.pk, escolhido.pk, geral, request=request
+                    )
+                for valor, _rotulo in campos:
+                    texto = dados.get(f"campo_{valor}", "").strip()
+                    if texto:
+                        registrar_desenvolvimento(
+                            request.user, matricula.pk, escolhido.pk, valor, texto, request=request
+                        )
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?periodo={escolhido.pk}&salvo=1")
+    atual_geral, atuais = "", {}
+    if escolhido:
+        atual_geral = next(
+            (
+                p.texto
+                for p in registros["pareceres"]
+                if p.periodo_id == escolhido.pk and p.turma_disciplina_id is None
+            ),
+            "",
+        )
+        atuais = {
+            r.campo: r.texto for r in registros["desenvolvimento"] if r.periodo_id == escolhido.pk
+        }
+    return render(
+        request,
+        "portal/parecer.html",
+        {
+            "matricula": matricula,
+            "periodos": periodos,
+            "periodo": escolhido,
+            "erro": erro,
+            "salvo": request.method == "GET" and dados.get("salvo") == "1",
+            "geral": dados.get("parecer", "") if erro else atual_geral,
+            "campos": [
+                {
+                    "valor": v,
+                    "rotulo": r,
+                    "texto": dados.get(f"campo_{v}", "") if erro else atuais.get(v, ""),
+                }
+                for v, r in campos
+            ],
+        },
+    )
 
 
 @_logado
