@@ -80,3 +80,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 4
 - Parecer: sem tela de parecer por disciplina, conceitos/habilidades nem avaliação por critério; sem apagar registro; sem navegador real.
+
+## Fase 6, fatia 5
+- Conceitos/habilidades: um descritor por vez na tela; sem apagar lançamento; sem navegador real. Mutante equivalente: filtro por descritor vazio em habilidades.
