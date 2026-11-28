@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 11: avaliações por critério)
+- Telas `/disciplinas/<id>/avaliacoes/` (criar/excluir avaliação por critério e período) e `/avaliacoes/<id>/notas/` (notas em pontos, tudo ou nada, vírgula decimal, campo vazio não apaga). Só quem pode lançar (professor da disciplina ou coordenador autorizado); 403/404 fora do escopo; disciplina sem modelo de critérios mostra aviso. Regras e auditoria permanecem em `criar_avaliacao`, `excluir_avaliacao` e `lancar_notas_avaliacao`. Link "Avaliações" em cada disciplina da turma.
+- 15 testes novos (855 em PostgreSQL, 1 ignorado por fim de semana; 841 em SQLite).
+
 ### Adicionado (Fase 6, fatia 10: critérios e regra do modelo)
 - Tela `/modelos/<id>/` (GET/POST, CSRF), só administrador da rede (403/404): editar critérios (`nome - pontos`) e a regra de resultado (cálculo da média, pesos, média mínima, recuperação, percentual de faltas, conselho, dependência) de um rascunho; modelo publicado aparece somente leitura. Regras e auditoria em `definir_criterios` e `definir_regra`. A lista de modelos ganhou os links Editar/Ver.
 - 16 testes novos (840 em PostgreSQL, 1 ignorado por fim de semana).
