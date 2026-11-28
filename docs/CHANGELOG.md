@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 4: parecer e desenvolvimento)
+- Tela `/matriculas/<id>/parecer/` (GET/POST, CSRF): parecer geral e um texto por campo de experiência (BNCC) do período escolhido; tudo ou nada; campo em branco não altera o registrado; texto escapado na tela; regras, travas e auditoria (só tamanhos) seguem nos serviços `registrar_parecer` e `registrar_desenvolvimento`. Acesso só da equipe com relação com a turma (404 caso contrário).
+- 10 testes (772 em PostgreSQL com 1 ignorado por ser fim de semana; 757 + 15 ignorados em SQLite).
+
 ### Adicionado (Fase 6, fatia 3: lançamento de notas)
 - Tela `/disciplinas/<id>/notas/` (GET/POST, CSRF): escolha do período, uma nota por estudante (aceita vírgula), tudo ou nada (uma nota inválida desfaz as demais e preserva o digitado), campo vazio é ignorado (não apaga). Regras, travas de período/prazo e auditoria seguem em `lancar_nota`. Disciplina com modelo por critério mostra aviso e não aceita lançamento direto.
 - 15 testes (762 em PostgreSQL; 748 + 14 ignorados em SQLite).

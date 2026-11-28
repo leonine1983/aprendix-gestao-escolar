@@ -1,0 +1,36 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Parecer{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' matricula.turma_id %}">← {{ matricula.turma.nome }}</a></p>
+<h1>Parecer — {{ matricula.estudante.nome_completo }}</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Registros salvos.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+<form method="get" class="linha-form">
+  <label for="id_periodo">Período</label>
+  <select id="id_periodo" name="periodo">
+    <option value="">Escolha…</option>
+    {% for p in periodos %}<option value="{{ p.pk }}"{% if periodo and periodo.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+  </select>
+  <button type="submit">Carregar</button>
+</form>
+
+{% if periodo %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="periodo" value="{{ periodo.pk }}">
+  <p class="suave">Campos em branco não alteram o que já foi registrado.</p>
+  <label for="id_parecer"><strong>Parecer geral</strong> (até 4000 caracteres)</label>
+  <textarea id="id_parecer" name="parecer" rows="6" maxlength="4000">{{ geral }}</textarea>
+  <h2>Desenvolvimento por campo de experiência</h2>
+  {% for c in campos %}
+  <label for="id_campo_{{ c.valor }}">{{ c.rotulo }}</label>
+  <textarea id="id_campo_{{ c.valor }}" name="campo_{{ c.valor }}" rows="3" maxlength="2000">{{ c.texto }}</textarea>
+  {% endfor %}
+  <p><button type="submit" class="primario">Salvar</button></p>
+</form>
+{% else %}
+<p class="vazio">Escolha um período.</p>
+{% endif %}
+{% endblock %}

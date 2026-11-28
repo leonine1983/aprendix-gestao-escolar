@@ -77,3 +77,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 3
 - Notas: sem tela de avaliações por critério, de recuperação, de conselho nem de parecer; sem apagar nota pela tela; sem teste em navegador real.
+
+## Fase 6, fatia 4
+- Parecer: sem tela de parecer por disciplina, conceitos/habilidades nem avaliação por critério; sem apagar registro; sem navegador real.

@@ -18,7 +18,7 @@
     <tr>
       <th scope="row">{{ m.estudante.nome_completo }}</th>
       <td>{{ m.get_situacao_display }}</td>
-      <td><a href="{% url 'portal:boletim' m.pk %}">Boletim</a></td>
+      <td><a href="{% url 'portal:boletim' m.pk %}">Boletim</a> · <a href="{% url 'portal:parecer' m.pk %}">Parecer</a></td>
     </tr>
   {% empty %}
     <tr><td colspan="3" class="vazio">Nenhuma matrícula nesta turma.</td></tr>
