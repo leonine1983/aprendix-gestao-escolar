@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 6: configuração da avaliação)
+- Tela `/redes/<id>/avaliacao/` (GET/POST, CSRF) para as chaves da rede: coordenador lança nota, escolas personalizam, parecer visível ao responsável e dependência com máximo de disciplinas. Só administrador da rede ou superusuário: 403 para quem tem vínculo na rede sem ser administrador, 404 para quem é de fora. Validação e auditoria no serviço `atualizar_configuracao`. Painel mostra o link só para administradores da rede.
+- Corrigido antes de mesclar: a leitura da tela estava aberta a qualquer usuário logado (achado pelos testes de acesso).
+- 11 testes (790 em PostgreSQL, 1 ignorado por fim de semana).
+
 ### Adicionado (Fase 6, fatia 5: conceitos e habilidades)
 - Tela `/disciplinas/<id>/conceitos/` (GET/POST, CSRF): nível por estudante com os níveis da escala do modelo aplicável; modelo de habilidades pede a habilidade (descritor) e a mantém na URL de retorno com codificação correta; tudo ou nada; vazio ignorado. Regras, travas e auditoria em `lancar_conceito`.
 - 8 testes (779 em PostgreSQL com 1 ignorado por fim de semana).
