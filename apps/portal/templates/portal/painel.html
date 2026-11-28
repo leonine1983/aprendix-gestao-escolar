@@ -31,7 +31,18 @@
 </section>
 {% endif %}
 
-{% if not turmas and not filhos %}
+{% if redes %}
+<section aria-labelledby="h-redes">
+  <h2 id="h-redes">Administração da rede</h2>
+  <ul class="cartoes">
+    {% for r in redes %}
+    <li class="cartao"><strong>{{ r.nome }}</strong><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configurar avaliação</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not turmas and not filhos and not redes %}
 <p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
 {% endif %}
 {% endblock %}

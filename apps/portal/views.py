@@ -13,7 +13,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
-from apps.avaliacao.configuracao import modelo_aplicavel
+from apps.avaliacao.configuracao import (
+    atualizar_configuracao,
+    configuracao_da_rede,
+    modelo_aplicavel,
+)
 from apps.avaliacao.lancamento import usa_criterios
 from apps.avaliacao.models import (
     CampoExperiencia,
@@ -30,10 +34,12 @@ from apps.avaliacao.registros import (
 )
 from apps.avaliacao.services import lancar_nota
 from apps.estrutura_academica.models import PeriodoLetivo, Turma
+from apps.estrutura_academica.policies import e_admin_da_rede
 from apps.frequencia.models import Frequencia, Presenca
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.identidade import mfa
 from apps.instituicoes import policies
+from apps.instituicoes.models import Rede
 from apps.matriculas.models import Matricula
 
 from . import acesso
@@ -82,6 +88,7 @@ def painel(request):
         {
             "turmas": acesso.turmas_da_equipe(request.user),
             "filhos": acesso.matriculas_do_responsavel(request.user),
+            "redes": acesso.redes_administradas(request.user),
         },
     )
 
@@ -229,6 +236,60 @@ def notas(request, pk):
         salvo=request.method == "GET" and dados.get("salvo") == "1",
     )
     return render(request, "portal/notas.html", contexto)
+
+
+CHAVES = (
+    "coordenador_pode_lancar",
+    "escola_pode_personalizar",
+    "dependencia_habilitada",
+    "parecer_visivel_ao_responsavel",
+)
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def configuracao_avaliacao(request, pk):
+    """Chaves da rede para a avaliação (só administrador da rede; regras no serviço)."""
+    try:
+        rede = Rede.objects.get(pk=int(pk))
+    except (Rede.DoesNotExist, ValueError, TypeError) as exc:
+        raise Http404 from exc
+    if not (policies._superusuario(request.user) or e_admin_da_rede(request.user, rede.pk)):  # noqa: SLF001
+        if policies.escolas_acessiveis(request.user).filter(rede=rede).exists():
+            raise PermissionDenied
+        raise Http404
+    erro = None
+    if request.method == "POST":
+        campos = {nome: nome in request.POST for nome in CHAVES}
+        limite = request.POST.get("dependencia_max_disciplinas", "").strip()
+        try:
+            campos["dependencia_max_disciplinas"] = int(limite) if limite else None
+        except ValueError:
+            erro = "O máximo de disciplinas em dependência deve ser um número inteiro."
+        if erro is None:
+            try:
+                atualizar_configuracao(request.user, rede.pk, request=request, **campos)
+            except ValidationError as exc:
+                erro = " ".join(exc.messages)
+            else:
+                return redirect(f"{request.path}?salvo=1")
+    config = configuracao_da_rede(rede.pk)
+    if erro:
+        valores = {nome: nome in request.POST for nome in CHAVES}
+        valores["dependencia_max_disciplinas"] = request.POST.get("dependencia_max_disciplinas", "")
+    else:
+        valores = {nome: getattr(config, nome) for nome in CHAVES}
+        valores["dependencia_max_disciplinas"] = config.dependencia_max_disciplinas
+    return render(
+        request,
+        "portal/configuracao.html",
+        {
+            "rede": rede,
+            "v": valores,
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
 
 
 @_logado

@@ -64,3 +64,5 @@ input[type=text], select { min-height: 44px; padding: 0 .5rem; border: 1px solid
   border-radius: 8px; background: var(--superficie); color: var(--texto); font: inherit; }
 textarea { display: block; width: 100%; margin: .25rem 0 1rem; padding: .5rem; border: 1px solid var(--borda);
   border-radius: 8px; background: var(--superficie); color: var(--texto); font: inherit; }
+.chaves { border: 1px solid var(--borda); border-radius: var(--raio); padding: var(--espaco); background: var(--superficie); }
+.chaves label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
