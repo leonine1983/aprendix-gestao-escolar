@@ -86,3 +86,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 6
 - Configuração: só as chaves da rede têm tela; períodos, escalas, modelos e regras ainda sem tela; sem navegador real.
+
+## Fase 6, fatia 7
+- Períodos personalizados (datas e nomes livres) ainda sem tela; escalas, modelos e regras sem tela; sem navegador real.

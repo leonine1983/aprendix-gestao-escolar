@@ -33,8 +33,15 @@ from apps.avaliacao.registros import (
     registros_da_matricula,
 )
 from apps.avaliacao.services import lancar_nota
-from apps.estrutura_academica.models import PeriodoLetivo, Turma
+from apps.estrutura_academica import policies as pol_ano
+from apps.estrutura_academica.models import AnoLetivo, PeriodoLetivo, Turma
 from apps.estrutura_academica.policies import e_admin_da_rede
+from apps.estrutura_academica.services import (
+    CAMPOS_OPERACIONAIS,
+    MODELOS_PERIODO,
+    ajustar_periodo,
+    configurar_periodos,
+)
 from apps.frequencia.models import Frequencia, Presenca
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.identidade import mfa
@@ -286,6 +293,50 @@ def configuracao_avaliacao(request, pk):
         {
             "rede": rede,
             "v": valores,
+            "anos": AnoLetivo.objects.filter(rede=rede).order_by("-ano"),
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def periodos(request, pk):
+    """Períodos do ano letivo: modelo pronto e datas operacionais (regras nos serviços)."""
+    ano = pol_ano.obter_ano_letivo(request.user, pk)  # 404 fora do escopo
+    pol_ano.exigir_admin_da_rede(request.user, ano)  # 403 sem ser administrador
+    erro = None
+    if request.method == "POST":
+        try:
+            if request.POST.get("acao") == "modelo":
+                configurar_periodos(
+                    request.user, ano.pk, request.POST.get("modelo", ""), request=request
+                )
+            elif request.POST.get("acao") == "ajustar":
+                campos = {c: request.POST.get(c, "").strip() or None for c in CAMPOS_OPERACIONAIS}
+                for c, v in campos.items():
+                    if v is not None:
+                        try:
+                            campos[c] = date.fromisoformat(v)
+                        except ValueError as exc:
+                            raise ValidationError("Data inválida.") from exc
+                ajustar_periodo(
+                    request.user, request.POST.get("periodo", ""), request=request, **campos
+                )
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    return render(
+        request,
+        "portal/periodos.html",
+        {
+            "ano": ano,
+            "periodos": PeriodoLetivo.objects.filter(ano_letivo=ano).order_by("ordem"),
+            "modelos": [(k, r + "s") for k, (r, _q) in MODELOS_PERIODO.items()],
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
