@@ -1,0 +1,67 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Avaliações{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' grade.turma_id %}">← {{ grade.turma.nome }}</a></p>
+<h1>Avaliações — {{ grade.disciplina.nome }}</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Alteração salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+{% if not modelo %}
+  <p class="aviso">Esta disciplina não usa avaliações por critério. Use o lançamento direto de notas.</p>
+{% else %}
+<form method="get" class="linha-form">
+  <label for="id_periodo">Período</label>
+  <select id="id_periodo" name="periodo">
+    <option value="">Escolha…</option>
+    {% for p in periodos %}<option value="{{ p.pk }}"{% if periodo and periodo.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+  </select>
+  <button type="submit">Carregar</button>
+</form>
+
+{% if periodo %}
+<table>
+  <caption class="so-leitor">Avaliações do período {{ periodo.nome }}</caption>
+  <thead><tr><th scope="col">Avaliação</th><th scope="col">Critério</th><th scope="col">Pontos</th><th scope="col">Notas</th><th scope="col"><span class="so-leitor">Ações</span></th></tr></thead>
+  <tbody>
+  {% for a in avaliacoes %}
+    <tr>
+      <th scope="row"><a href="{% url 'portal:notas_avaliacao' a.pk %}">{{ a.descricao }}</a></th>
+      <td>{{ a.criterio.nome }}</td>
+      <td>{{ a.pontuacao_maxima }}</td>
+      <td>{{ a.total_notas }}</td>
+      <td>
+        {% if not a.total_notas %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="periodo" value="{{ periodo.pk }}">
+          <input type="hidden" name="acao" value="excluir">
+          <input type="hidden" name="avaliacao" value="{{ a.pk }}">
+          <button type="submit">Excluir</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="vazio">Nenhuma avaliação neste período.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Nova avaliação</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="periodo" value="{{ periodo.pk }}">
+  <input type="hidden" name="acao" value="criar">
+  <label for="id_criterio">Critério</label>
+  <select id="id_criterio" name="criterio">{% for c in criterios %}<option value="{{ c.pk }}">{{ c.nome }} (até {{ c.pontuacao_maxima }})</option>{% endfor %}</select>
+  <label for="id_descricao">Descrição</label>
+  <input type="text" id="id_descricao" name="descricao" maxlength="120">
+  <label for="id_pontos">Pontuação máxima</label>
+  <input type="text" inputmode="decimal" id="id_pontos" name="pontuacao_maxima" size="6">
+  <p><button type="submit" class="primario">Criar avaliação</button></p>
+</form>
+{% else %}
+  <p class="vazio">Escolha um período.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -25,8 +26,14 @@ from apps.avaliacao.configuracao import (
     publicar_modelo,
     substituir_niveis,
 )
-from apps.avaliacao.lancamento import usa_criterios
+from apps.avaliacao.lancamento import (
+    criar_avaliacao,
+    excluir_avaliacao,
+    lancar_notas_avaliacao,
+    usa_criterios,
+)
 from apps.avaliacao.models import (
+    Avaliacao,
     CampoExperiencia,
     ConceitoLancado,
     EscalaAvaliativa,
@@ -34,6 +41,7 @@ from apps.avaliacao.models import (
     Modalidade,
     ModeloAvaliacao,
     Nota,
+    NotaAvaliacao,
     SituacaoFinal,
     TipoEscala,
 )
@@ -573,6 +581,116 @@ def periodos(request, pk):
             "ano": ano,
             "periodos": PeriodoLetivo.objects.filter(ano_letivo=ano).order_by("ordem"),
             "modelos": [(k, r + "s") for k, (r, _q) in MODELOS_PERIODO.items()],
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def avaliacoes(request, pk):
+    """Avaliações por critério de uma disciplina; regras e auditoria nos serviços."""
+    grade = obter_grade(request.user, pk)
+    exigir_pode_lancar(request.user, grade)
+    modelo = usa_criterios(grade)
+    periodos_ = list(
+        PeriodoLetivo.objects.filter(ano_letivo_id=grade.turma.ano_letivo_id).order_by("ordem")
+    )
+    dados = request.POST if request.method == "POST" else request.GET
+    escolhido = next((p for p in periodos_ if str(p.pk) == dados.get("periodo")), None)
+    erro = None
+    if modelo is not None and escolhido and request.method == "POST":
+        try:
+            if request.POST.get("acao") == "criar":
+                criar_avaliacao(
+                    request.user,
+                    grade.pk,
+                    escolhido.pk,
+                    _inteiro(request.POST.get("criterio")),
+                    request.POST.get("descricao", ""),
+                    _numero(request.POST.get("pontuacao_maxima")),
+                    request=request,
+                )
+            elif request.POST.get("acao") == "excluir":
+                alvo = Avaliacao.objects.filter(
+                    pk=_inteiro(request.POST.get("avaliacao")),
+                    turma_disciplina=grade,
+                    periodo=escolhido,
+                ).first()
+                if alvo is None:
+                    raise Http404
+                excluir_avaliacao(request.user, alvo.pk, request=request)
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?periodo={escolhido.pk}&salvo=1")
+    lista = []
+    if modelo is not None and escolhido:
+        lista = list(
+            Avaliacao.objects.filter(turma_disciplina=grade, periodo=escolhido)
+            .select_related("criterio")
+            .annotate(total_notas=Count("notas"))
+            .order_by("criterio__id", "id")
+        )
+    return render(
+        request,
+        "portal/avaliacoes.html",
+        {
+            "grade": grade,
+            "modelo": modelo,
+            "criterios": list(modelo.criterios.all()) if modelo else [],
+            "periodos": periodos_,
+            "periodo": escolhido,
+            "avaliacoes": lista,
+            "erro": erro,
+            "salvo": request.method == "GET" and dados.get("salvo") == "1",
+        },
+    )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def notas_avaliacao(request, pk):
+    """Notas (em pontos) de uma avaliação; tudo ou nada em `lancar_notas_avaliacao`."""
+    try:
+        av = Avaliacao.objects.select_related(
+            "turma_disciplina__turma", "turma_disciplina__disciplina", "periodo", "criterio"
+        ).get(pk=_inteiro(pk))
+    except Avaliacao.DoesNotExist as exc:
+        raise Http404 from exc
+    grade = obter_grade(request.user, av.turma_disciplina_id)  # 404 fora do escopo
+    exigir_pode_lancar(request.user, grade)
+    matriculas = list(
+        Matricula.objects.filter(turma=grade.turma, situacao="ativa")
+        .select_related("estudante")
+        .order_by("estudante__nome_completo")
+    )
+    erro = None
+    digitados = {}
+    if request.method == "POST":
+        digitados = {m.pk: request.POST.get(f"n_{m.pk}", "").strip() for m in matriculas}
+        notas_ = {mid: _numero(t) for mid, t in digitados.items() if t}
+        try:
+            if notas_:
+                lancar_notas_avaliacao(request.user, av.pk, notas_, request=request)
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    atuais = {n.matricula_id: n.valor for n in NotaAvaliacao.objects.filter(avaliacao=av)}
+    return render(
+        request,
+        "portal/notas_avaliacao.html",
+        {
+            "av": av,
+            "grade": grade,
+            "linhas": [
+                {"m": m, "valor": digitados.get(m.pk) if erro else atuais.get(m.pk)}
+                for m in matriculas
+            ],
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
