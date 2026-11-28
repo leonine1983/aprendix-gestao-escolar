@@ -1,0 +1,56 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Conceitos{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' grade.turma_id %}">← {{ grade.turma.nome }}</a></p>
+<h1>{% if habilidade %}Habilidades{% else %}Conceitos{% endif %} — {{ grade.disciplina.nome }}</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Lançamentos salvos.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+{% if not modelo %}
+  <p class="aviso">Esta disciplina não usa conceitos nem habilidades.</p>
+{% else %}
+<form method="get" class="linha-form">
+  <label for="id_periodo">Período</label>
+  <select id="id_periodo" name="periodo">
+    <option value="">Escolha…</option>
+    {% for p in periodos %}<option value="{{ p.pk }}"{% if periodo and periodo.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+  </select>
+  {% if habilidade %}
+  <label for="id_descritor">Habilidade</label>
+  <input type="text" id="id_descritor" name="descritor" maxlength="120" value="{{ descritor }}">
+  {% endif %}
+  <button type="submit">Carregar</button>
+</form>
+
+{% if periodo %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="periodo" value="{{ periodo.pk }}">
+  {% if habilidade %}<input type="hidden" name="descritor" value="{{ descritor }}">{% endif %}
+  <table>
+    <caption class="so-leitor">Lançamento do período {{ periodo.nome }}</caption>
+    <thead><tr><th scope="col">Estudante</th><th scope="col">Nível</th></tr></thead>
+    <tbody>
+    {% for l in linhas %}
+      <tr>
+        <th scope="row"><label for="c_{{ l.m.pk }}">{{ l.m.estudante.nome_completo }}</label></th>
+        <td>
+          <select id="c_{{ l.m.pk }}" name="c_{{ l.m.pk }}">
+            <option value="">—</option>
+            {% for n in niveis %}<option value="{{ n.pk }}"{% if l.valor == n.pk|stringformat:"s" %} selected{% endif %}>{{ n.sigla }} — {{ n.descricao }}</option>{% endfor %}
+          </select>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="2" class="vazio">Nenhuma matrícula ativa na turma.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if linhas %}<p><button type="submit" class="primario">Salvar</button></p>{% endif %}
+</form>
+{% else %}
+  <p class="vazio">Escolha um período.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

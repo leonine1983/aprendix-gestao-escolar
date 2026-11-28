@@ -2,6 +2,7 @@
 
 from datetime import date
 from functools import wraps
+from urllib.parse import urlencode
 
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -12,9 +13,17 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
+from apps.avaliacao.configuracao import modelo_aplicavel
 from apps.avaliacao.lancamento import usa_criterios
-from apps.avaliacao.models import CampoExperiencia, Nota, SituacaoFinal
+from apps.avaliacao.models import (
+    CampoExperiencia,
+    ConceitoLancado,
+    Modalidade,
+    Nota,
+    SituacaoFinal,
+)
 from apps.avaliacao.registros import (
+    lancar_conceito,
     registrar_desenvolvimento,
     registrar_parecer,
     registros_da_matricula,
@@ -220,6 +229,86 @@ def notas(request, pk):
         salvo=request.method == "GET" and dados.get("salvo") == "1",
     )
     return render(request, "portal/notas.html", contexto)
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def conceitos(request, pk):
+    """Lançamento de conceito ou habilidade por período; regras e auditoria em `lancar_conceito`."""
+    grade = obter_grade(request.user, pk)
+    exigir_pode_lancar(request.user, grade)
+    modelo = modelo_aplicavel(grade)
+    if modelo is not None and modelo.modalidade not in (
+        Modalidade.CONCEITO,
+        Modalidade.HABILIDADES,
+    ):
+        modelo = None
+    periodos = list(
+        PeriodoLetivo.objects.filter(ano_letivo_id=grade.turma.ano_letivo_id).order_by("ordem")
+    )
+    dados = request.POST if request.method == "POST" else request.GET
+    escolhido = next((p for p in periodos if str(p.pk) == dados.get("periodo")), None)
+    habilidade = modelo is not None and modelo.modalidade == Modalidade.HABILIDADES
+    descritor = " ".join(dados.get("descritor", "").split()) if habilidade else ""
+    contexto = {
+        "grade": grade,
+        "modelo": modelo,
+        "periodos": periodos,
+        "periodo": escolhido,
+        "habilidade": habilidade,
+        "descritor": descritor,
+        "erro": None,
+    }
+    if modelo is None:
+        return render(request, "portal/conceitos.html", contexto)
+    niveis = list(modelo.escala.niveis.order_by("ordem"))
+    matriculas = list(
+        Matricula.objects.filter(turma=grade.turma, situacao="ativa")
+        .select_related("estudante")
+        .order_by("estudante__nome_completo")
+    )
+    erro = None
+    escolhas = {}
+    if escolhido and request.method == "POST":
+        escolhas = {m.pk: dados.get(f"c_{m.pk}", "") for m in matriculas}
+        try:
+            with transaction.atomic():  # tudo ou nada
+                for matricula_id, nivel_id in escolhas.items():
+                    if nivel_id:
+                        lancar_conceito(
+                            request.user,
+                            grade.pk,
+                            matricula_id,
+                            escolhido.pk,
+                            nivel_id,
+                            descritor=descritor,
+                            request=request,
+                        )
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            consulta = {"periodo": escolhido.pk, "salvo": 1}
+            if descritor:
+                consulta["descritor"] = descritor
+            return redirect(f"{request.path}?{urlencode(consulta)}")
+    atuais = {}
+    if escolhido and (descritor or not habilidade):
+        atuais = {
+            c.matricula_id: str(c.nivel_id)
+            for c in ConceitoLancado.objects.filter(
+                turma_disciplina=grade, periodo=escolhido, descritor=descritor
+            )
+        }
+    contexto.update(
+        niveis=niveis,
+        erro=erro,
+        salvo=request.method == "GET" and dados.get("salvo") == "1",
+        linhas=[
+            {"m": m, "valor": escolhas.get(m.pk, "") if erro else atuais.get(m.pk, "")}
+            for m in matriculas
+        ],
+    )
+    return render(request, "portal/conceitos.html", contexto)
 
 
 @_logado
