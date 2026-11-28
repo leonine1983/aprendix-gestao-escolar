@@ -95,3 +95,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 9
 - Modelos: sem tela para editar critérios/regra de um rascunho já criado, escopo por escola/disciplina e personalização pela escola; regra nasce com o padrão. Sem navegador real. Lição: todo id vindo de formulário deve passar por conversão segura.
+
+## Fase 6, fatia 10
+- Sem tela de escopo por escola/disciplina nem personalização pela escola; sem simulador de cálculo (previsto no guia); sem navegador real.
