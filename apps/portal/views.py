@@ -5,14 +5,17 @@ from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
-from apps.avaliacao.models import SituacaoFinal
-from apps.estrutura_academica.models import Turma
+from apps.avaliacao.lancamento import usa_criterios
+from apps.avaliacao.models import Nota, SituacaoFinal
+from apps.avaliacao.services import lancar_nota
+from apps.estrutura_academica.models import PeriodoLetivo, Turma
 from apps.frequencia.models import Frequencia, Presenca
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.identidade import mfa
@@ -152,6 +155,66 @@ def frequencia(request, pk):
             "opcoes": Presenca.choices,
         },
     )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def notas(request, pk):
+    """Lançamento direto de notas por período; regras e auditoria são do serviço `lancar_nota`."""
+    grade = obter_grade(request.user, pk)
+    exigir_pode_lancar(request.user, grade)
+    periodos = list(
+        PeriodoLetivo.objects.filter(ano_letivo_id=grade.turma.ano_letivo_id).order_by("ordem")
+    )
+    dados = request.POST if request.method == "POST" else request.GET
+    escolhido = next((p for p in periodos if str(p.pk) == dados.get("periodo")), None)
+    contexto = {"grade": grade, "periodos": periodos, "periodo": escolhido, "erro": None}
+    if usa_criterios(grade) is not None:
+        contexto["por_criterio"] = True
+        return render(request, "portal/notas.html", contexto)
+    matriculas = list(
+        Matricula.objects.filter(turma=grade.turma, situacao="ativa")
+        .select_related("estudante")
+        .order_by("estudante__nome_completo")
+    )
+    erro = None
+    if escolhido and request.method == "POST":
+        digitados = {m.pk: dados.get(f"n_{m.pk}", "").strip() for m in matriculas}
+        try:
+            with transaction.atomic():  # tudo ou nada
+                for matricula_id, texto in digitados.items():
+                    if texto:
+                        lancar_nota(
+                            request.user,
+                            grade.pk,
+                            matricula_id,
+                            escolhido.pk,
+                            texto,
+                            request=request,
+                        )
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?periodo={escolhido.pk}&salvo=1")
+    atuais = {}
+    if escolhido:
+        atuais = {
+            n.matricula_id: n.valor
+            for n in Nota.objects.filter(turma_disciplina=grade, periodo=escolhido)
+        }
+    linhas = [
+        {
+            "m": m,
+            "valor": (digitados.get(m.pk) if erro else atuais.get(m.pk)) if escolhido else None,
+        }
+        for m in matriculas
+    ]
+    contexto.update(
+        linhas=linhas,
+        erro=erro,
+        salvo=request.method == "GET" and dados.get("salvo") == "1",
+    )
+    return render(request, "portal/notas.html", contexto)
 
 
 @_logado

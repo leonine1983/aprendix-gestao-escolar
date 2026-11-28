@@ -1,0 +1,44 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Notas{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' grade.turma_id %}">← {{ grade.turma.nome }}</a></p>
+<h1>Notas — {{ grade.disciplina.nome }}</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Notas salvas.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+<form method="get" class="linha-form">
+  <label for="id_periodo">Período</label>
+  <select id="id_periodo" name="periodo">
+    <option value="">Escolha…</option>
+    {% for p in periodos %}<option value="{{ p.pk }}"{% if periodo and periodo.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+  </select>
+  <button type="submit">Carregar</button>
+</form>
+
+{% if por_criterio %}
+  <p class="aviso">Esta disciplina usa avaliações por critério. O lançamento direto de nota não está disponível; as telas de avaliação chegam na próxima fatia.</p>
+{% elif periodo %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="periodo" value="{{ periodo.pk }}">
+  <table>
+    <caption class="so-leitor">Notas do período {{ periodo.nome }}</caption>
+    <thead><tr><th scope="col">Estudante</th><th scope="col">Nota (0 a 10)</th></tr></thead>
+    <tbody>
+    {% for l in linhas %}
+      <tr>
+        <th scope="row"><label for="n_{{ l.m.pk }}">{{ l.m.estudante.nome_completo }}</label></th>
+        <td><input type="text" inputmode="decimal" id="n_{{ l.m.pk }}" name="n_{{ l.m.pk }}" value="{{ l.valor|default_if_none:'' }}" size="6" autocomplete="off"></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="2" class="vazio">Nenhuma matrícula ativa na turma.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if linhas %}<p><button type="submit" class="primario">Salvar notas</button></p>{% endif %}
+</form>
+{% else %}
+  <p class="vazio">Escolha um período para lançar.</p>
+{% endif %}
+{% endblock %}

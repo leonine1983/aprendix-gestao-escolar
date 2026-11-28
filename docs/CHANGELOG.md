@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 3: lançamento de notas)
+- Tela `/disciplinas/<id>/notas/` (GET/POST, CSRF): escolha do período, uma nota por estudante (aceita vírgula), tudo ou nada (uma nota inválida desfaz as demais e preserva o digitado), campo vazio é ignorado (não apaga). Regras, travas de período/prazo e auditoria seguem em `lancar_nota`. Disciplina com modelo por critério mostra aviso e não aceita lançamento direto.
+- 15 testes (762 em PostgreSQL; 748 + 14 ignorados em SQLite).
+
 ### Adicionado (Fase 6, fatia 2: lançamento de frequência)
 - Tela `/disciplinas/<id>/frequencia/` (GET/POST, CSRF): data e número da aula, uma escolha por estudante ativo, mensagem de erro com `role="alert"` e de sucesso com `role="status"`, escolhas preservadas em caso de erro, recarrega o que já foi salvo. Toda regra e a auditoria continuam em `registrar_frequencia`; a tela só repassa. A página da turma lista as disciplinas que a pessoa pode lançar.
 - 12 testes (747 em PostgreSQL; 733 + 14 ignorados em SQLite).

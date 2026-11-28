@@ -74,3 +74,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 ## Fase 6, fatia 2
 - Frequência: sem teste em navegador real nem de usabilidade em celular; estudante sem escolha enviada é ignorado (o formulário vem com "presente" marcado).
 - Faltam telas de nota/avaliação, parecer, configuração e tutorial.
+
+## Fase 6, fatia 3
+- Notas: sem tela de avaliações por critério, de recuperação, de conselho nem de parecer; sem apagar nota pela tela; sem teste em navegador real.
