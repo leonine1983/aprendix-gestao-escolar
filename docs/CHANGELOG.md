@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 7: períodos)
+- Tela `/anos/<id>/periodos/` (GET/POST, CSRF), só administrador da rede (403; fora do escopo 404): aplicar divisão pronta (bimestral, trimestral, semestral; recusada se houver notas) e ajustar prazo de lançamento, janela de recuperação e fechamento previsto de cada período. Regras e auditoria seguem em `configurar_periodos` e `ajustar_periodo`. A página de configuração lista os anos letivos com o link.
+- 8 testes (798 em PostgreSQL, 1 ignorado por fim de semana).
+
 ### Adicionado (Fase 6, fatia 6: configuração da avaliação)
 - Tela `/redes/<id>/avaliacao/` (GET/POST, CSRF) para as chaves da rede: coordenador lança nota, escolas personalizam, parecer visível ao responsável e dependência com máximo de disciplinas. Só administrador da rede ou superusuário: 403 para quem tem vínculo na rede sem ser administrador, 404 para quem é de fora. Validação e auditoria no serviço `atualizar_configuracao`. Painel mostra o link só para administradores da rede.
 - Corrigido antes de mesclar: a leitura da tela estava aberta a qualquer usuário logado (achado pelos testes de acesso).

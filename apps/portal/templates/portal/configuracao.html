@@ -1,5 +1,11 @@
 {% extends "portal/base.html" %}
-{% block titulo %}Configuração da avaliação{% endblock %}
+{% block titulo %}Configuração da avaliação
+<h2>Períodos por ano letivo</h2>
+<ul class="cartoes">
+  {% for a in anos %}<li class="cartao"><strong>{{ a.ano }}</strong><a href="{% url 'portal:periodos' a.pk %}">Configurar períodos</a></li>
+  {% empty %}<li class="vazio">Nenhum ano letivo cadastrado.</li>{% endfor %}
+</ul>
+{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'portal:painel' %}">← Painel</a></p>
 <h1>Configuração da avaliação</h1>
