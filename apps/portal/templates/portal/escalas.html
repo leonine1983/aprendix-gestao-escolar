@@ -1,0 +1,41 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Escalas{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:configuracao_avaliacao' rede.pk %}">← Configuração da avaliação</a></p>
+<h1>Escalas de avaliação</h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Alteração salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+{% for item in escalas %}
+<form method="post" class="cartao">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="niveis">
+  <input type="hidden" name="escala" value="{{ item.escala.pk }}">
+  <h2>{{ item.escala.nome }} <span class="suave">({{ item.escala.get_tipo_display }})</span></h2>
+  {% if item.em_uso %}
+    <p class="suave">Usada por um modelo publicado: os níveis não podem mais mudar.</p>
+    <pre class="texto">{{ item.texto }}</pre>
+  {% else %}
+    <label for="niv{{ item.escala.pk }}">Níveis (uma linha por nível: SIGLA - descrição)</label>
+    <textarea id="niv{{ item.escala.pk }}" name="niveis" rows="5">{{ item.texto }}</textarea>
+    <button type="submit">Salvar níveis</button>
+  {% endif %}
+</form>
+{% empty %}
+<p class="vazio">Nenhuma escala criada.</p>
+{% endfor %}
+
+<h2>Nova escala</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="criar">
+  <label for="id_nome">Nome</label>
+  <input type="text" id="id_nome" name="nome" maxlength="60">
+  <label for="id_tipo">Tipo</label>
+  <select id="id_tipo" name="tipo">{% for v, r in tipos %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select>
+  <label for="id_niveis">Níveis (uma linha por nível: SIGLA - descrição; de 2 a 10)</label>
+  <textarea id="id_niveis" name="niveis" rows="5" placeholder="D - Desenvolvido&#10;E - Em desenvolvimento&#10;N - Ainda não"></textarea>
+  <p><button type="submit" class="primario">Criar escala</button></p>
+</form>
+{% endblock %}
