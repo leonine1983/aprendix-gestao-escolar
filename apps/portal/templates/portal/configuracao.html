@@ -1,5 +1,8 @@
 {% extends "portal/base.html" %}
 {% block titulo %}Configuração da avaliação
+<h2>Escalas</h2>
+<p><a href="{% url 'portal:escalas' rede.pk %}">Escalas de conceitos e habilidades</a></p>
+
 <h2>Períodos por ano letivo</h2>
 <ul class="cartoes">
   {% for a in anos %}<li class="cartao"><strong>{{ a.ano }}</strong><a href="{% url 'portal:periodos' a.pk %}">Configurar períodos</a></li>

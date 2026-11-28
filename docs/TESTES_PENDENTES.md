@@ -89,3 +89,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 7
 - Períodos personalizados (datas e nomes livres) ainda sem tela; escalas, modelos e regras sem tela; sem navegador real.
+
+## Fase 6, fatia 8
+- Escalas: mutantes equivalentes (checagem de escala da rede e do formato de linha repetem validações do serviço). Modelos e regras ainda sem tela.

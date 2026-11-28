@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 8: escalas)
+- Tela `/redes/<id>/escalas/` (GET/POST, CSRF), só administrador da rede (403 com vínculo na rede; 404 fora): criar escala de conceitos ou habilidades (níveis em linhas `SIGLA - descrição`) e substituir níveis; escala usada por modelo publicado aparece travada. Regras e auditoria em `criar_escala` e `substituir_niveis`. Autorização de rede extraída para `_rede_administrada`, usada também pela tela de chaves.
+- 13 testes (811 em PostgreSQL, 1 ignorado por fim de semana).
+
 ### Adicionado (Fase 6, fatia 7: períodos)
 - Tela `/anos/<id>/periodos/` (GET/POST, CSRF), só administrador da rede (403; fora do escopo 404): aplicar divisão pronta (bimestral, trimestral, semestral; recusada se houver notas) e ajustar prazo de lançamento, janela de recuperação e fechamento previsto de cada período. Regras e auditoria seguem em `configurar_periodos` e `ajustar_periodo`. A página de configuração lista os anos letivos com o link.
 - 8 testes (798 em PostgreSQL, 1 ignorado por fim de semana).

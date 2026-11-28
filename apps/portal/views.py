@@ -16,15 +16,19 @@ from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
 from apps.avaliacao.configuracao import (
     atualizar_configuracao,
     configuracao_da_rede,
+    criar_escala,
     modelo_aplicavel,
+    substituir_niveis,
 )
 from apps.avaliacao.lancamento import usa_criterios
 from apps.avaliacao.models import (
     CampoExperiencia,
     ConceitoLancado,
+    EscalaAvaliativa,
     Modalidade,
     Nota,
     SituacaoFinal,
+    TipoEscala,
 )
 from apps.avaliacao.registros import (
     lancar_conceito,
@@ -253,10 +257,8 @@ CHAVES = (
 )
 
 
-@_logado
-@require_http_methods(["GET", "POST"])
-def configuracao_avaliacao(request, pk):
-    """Chaves da rede para a avaliação (só administrador da rede; regras no serviço)."""
+def _rede_administrada(request, pk):
+    """Rede acessível só a administrador da rede ou superusuário (403 com vínculo, 404 fora)."""
     try:
         rede = Rede.objects.get(pk=int(pk))
     except (Rede.DoesNotExist, ValueError, TypeError) as exc:
@@ -265,6 +267,14 @@ def configuracao_avaliacao(request, pk):
         if policies.escolas_acessiveis(request.user).filter(rede=rede).exists():
             raise PermissionDenied
         raise Http404
+    return rede
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def configuracao_avaliacao(request, pk):
+    """Chaves da rede para a avaliação (só administrador da rede; regras no serviço)."""
+    rede = _rede_administrada(request, pk)
     erro = None
     if request.method == "POST":
         campos = {nome: nome in request.POST for nome in CHAVES}
@@ -294,6 +304,69 @@ def configuracao_avaliacao(request, pk):
             "rede": rede,
             "v": valores,
             "anos": AnoLetivo.objects.filter(rede=rede).order_by("-ano"),
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+def _niveis_do_texto(texto):
+    """Uma linha por nível, no formato `SIGLA - descrição`."""
+    niveis = []
+    for linha in (texto or "").splitlines():
+        if not linha.strip():
+            continue
+        sigla, separador, descricao = linha.partition(" - ")
+        if not separador:
+            raise ValidationError("Use uma linha por nível no formato: SIGLA - descrição.")
+        niveis.append({"sigla": sigla, "descricao": descricao})
+    return niveis
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def escalas(request, pk):
+    """Escalas de conceitos e habilidades da rede (regras e auditoria nos serviços)."""
+    rede = _rede_administrada(request, pk)
+    erro = None
+    if request.method == "POST":
+        try:
+            niveis = _niveis_do_texto(request.POST.get("niveis", ""))
+            if request.POST.get("acao") == "criar":
+                criar_escala(
+                    request.user,
+                    rede.pk,
+                    request.POST.get("nome", ""),
+                    request.POST.get("tipo", ""),
+                    niveis,
+                    request=request,
+                )
+            elif request.POST.get("acao") == "niveis":
+                escala_id = request.POST.get("escala", "")
+                if not EscalaAvaliativa.objects.filter(pk=escala_id or 0, rede=rede).exists():
+                    raise Http404
+                substituir_niveis(request.user, escala_id, niveis, request=request)
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    lista = [
+        {
+            "escala": e,
+            "texto": "\n".join(f"{n.sigla} - {n.descricao}" for n in e.niveis.order_by("ordem")),
+            "em_uso": e.modelos.exclude(estado="rascunho").exists(),
+        }
+        for e in EscalaAvaliativa.objects.filter(rede=rede).order_by("nome")
+    ]
+    return render(
+        request,
+        "portal/escalas.html",
+        {
+            "rede": rede,
+            "escalas": lista,
+            "tipos": TipoEscala.choices,
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
