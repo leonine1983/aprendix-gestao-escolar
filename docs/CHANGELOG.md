@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 12: auditoria de leitura do boletim)
+- `boletim_da_matricula` e `boletim_do_responsavel` gravam `boletim.consultado` (entidade Matricula, escola, contexto com `perfil` equipe/responsável e `estudante_id`; IP via `request` nas telas). Nunca grava nome, notas ou pareceres. Leitura negada (404/403) não gera registro. O relatório da turma ainda não audita leitura.
+- 3 testes novos; teste de "leitura não grava nada" ajustado para "só grava a trilha de consulta". 858 em PostgreSQL.
+
 ### Adicionado (Fase 6, fatia 11: avaliações por critério)
 - Telas `/disciplinas/<id>/avaliacoes/` (criar/excluir avaliação por critério e período) e `/avaliacoes/<id>/notas/` (notas em pontos, tudo ou nada, vírgula decimal, campo vazio não apaga). Só quem pode lançar (professor da disciplina ou coordenador autorizado); 403/404 fora do escopo; disciplina sem modelo de critérios mostra aviso. Regras e auditoria permanecem em `criar_avaliacao`, `excluir_avaliacao` e `lancar_notas_avaliacao`. Link "Avaliações" em cada disciplina da turma.
 - 15 testes novos (855 em PostgreSQL, 1 ignorado por fim de semana; 841 em SQLite).

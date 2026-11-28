@@ -8,6 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.http import Http404
 
+from apps.auditoria.services import registrar
 from apps.estrutura_academica.models import PeriodoLetivo, Turma
 from apps.instituicoes import policies
 from apps.matriculas.models import Matricula, Situacao
@@ -68,7 +69,7 @@ def _dados_comuns(matricula):
     }
 
 
-def boletim_da_matricula(usuario, matricula_id):
+def boletim_da_matricula(usuario, matricula_id, *, request=None):
     """Boletim completo para a equipe da escola (administração e professor da turma).
 
     Inclui conceitos, pareceres e desenvolvimento. Fora do escopo ou sem relação: 404.
@@ -81,10 +82,11 @@ def boletim_da_matricula(usuario, matricula_id):
         raise Http404
     dados = _dados_comuns(matricula)
     dados["registros"] = registros_da_matricula(usuario, matricula.pk)
+    _auditar_leitura(usuario, matricula, "equipe", request)
     return dados
 
 
-def boletim_do_responsavel(usuario, matricula_id):
+def boletim_do_responsavel(usuario, matricula_id, *, request=None):
     """Boletim para o responsável com vínculo vigente: notas, faltas e resultado.
 
     O parecer geral do período só aparece se a rede habilitou
@@ -99,7 +101,24 @@ def boletim_do_responsavel(usuario, matricula_id):
         raise Http404 from exc
     dados = _dados_comuns(matricula)
     dados["pareceres"] = _pareceres_visiveis(matricula)
+    _auditar_leitura(usuario, matricula, "responsavel", request)
     return dados
+
+
+def _auditar_leitura(usuario, matricula, perfil, request):
+    """Trilha de acesso a dado de estudante (LGPD): quem leu, qual matrícula, em qual perfil.
+
+    Grava só ids e o perfil; nunca nome, notas ou pareceres.
+    """
+    registrar(
+        "boletim.consultado",
+        "Matricula",
+        matricula.pk,
+        usuario=usuario,
+        escola_id=matricula.turma.escola_id,
+        contexto={"perfil": perfil, "estudante_id": matricula.estudante_id},
+        request=request,
+    )
 
 
 def _pareceres_visiveis(matricula):
