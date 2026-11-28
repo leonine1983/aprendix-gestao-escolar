@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 10: critérios e regra do modelo)
+- Tela `/modelos/<id>/` (GET/POST, CSRF), só administrador da rede (403/404): editar critérios (`nome - pontos`) e a regra de resultado (cálculo da média, pesos, média mínima, recuperação, percentual de faltas, conselho, dependência) de um rascunho; modelo publicado aparece somente leitura. Regras e auditoria em `definir_criterios` e `definir_regra`. A lista de modelos ganhou os links Editar/Ver.
+- 16 testes novos (840 em PostgreSQL, 1 ignorado por fim de semana).
+
 ### Adicionado (Fase 6, fatia 9: modelos de avaliação)
 - Tela `/anos/<id>/modelos/` (GET/POST, CSRF), só administrador da rede (403/404): listar modelos do ano, criar rascunho (nota numérica com critérios `nome - pontos`, conceito/habilidades com escala da rede, parecer), publicar e criar nova versão. Regras e auditoria em `criar_modelo`, `publicar_modelo` e `nova_versao`; modelo de outro ano é 404.
 - Corrigido: id não numérico enviado no formulário gerava erro 500 (modelos e escalas); agora vira 404.

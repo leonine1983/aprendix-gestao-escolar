@@ -1,0 +1,42 @@
+{% extends "portal/base.html" %}
+{% block titulo %}{{ m.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:modelos' m.ano_letivo_id %}">← Modelos de {{ m.ano_letivo.ano }}</a></p>
+<h1>{{ m.nome }} <span class="suave">v{{ m.versao }} · {{ m.get_estado_display }}</span></h1>
+
+{% if salvo %}<p class="aviso ok" role="status">Alteração salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+{% if not editavel %}<p class="aviso">Modelo publicado não pode ser alterado. Crie uma nova versão na lista de modelos.</p>{% endif %}
+
+{% if m.modalidade == "nota_numerica" %}
+<h2>Critérios (total {{ m.pontuacao_total }})</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="criterios">
+  <label for="id_criterios">Uma linha por critério: nome - pontos</label>
+  <textarea id="id_criterios" name="criterios" rows="5"{% if not editavel %} readonly{% endif %}>{{ criterios }}</textarea>
+  {% if editavel %}<button type="submit">Salvar critérios</button>{% endif %}
+</form>
+{% endif %}
+
+<h2>Regra de resultado</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="regra">
+  <fieldset{% if not editavel %} disabled{% endif %}>
+    <label for="id_formula">Cálculo da média</label>
+    <select id="id_formula" name="formula">{% for v, r in formulas %}<option value="{{ v }}"{% if regra.formula == v %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <label for="id_pesos">Pesos por período (só na média ponderada; números separados por espaço)</label>
+    <input type="text" id="id_pesos" name="pesos" value="{{ pesos }}">
+    <label for="id_media">Média mínima para aprovação</label>
+    <input type="text" inputmode="decimal" id="id_media" name="media_minima" value="{{ regra.media_minima|default:'5' }}" size="6">
+    <label for="id_rec">Recuperação</label>
+    <select id="id_rec" name="recuperacao">{% for v, r in recuperacoes %}<option value="{{ v }}"{% if regra.recuperacao == v %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <label for="id_faltas">Percentual de faltas que reprova</label>
+    <input type="text" inputmode="decimal" id="id_faltas" name="percentual_faltas" value="{{ regra.percentual_faltas|default:'25' }}" size="6">
+    <p><label><input type="checkbox" name="conselho_permitido"{% if not regra or regra.conselho_permitido %} checked{% endif %}> Conselho de classe pode alterar o resultado</label></p>
+    <p><label><input type="checkbox" name="permite_dependencia"{% if not regra or regra.permite_dependencia %} checked{% endif %}> Permite aprovação com dependência</label></p>
+  </fieldset>
+  {% if editavel %}<p><button type="submit" class="primario">Salvar regra</button></p>{% endif %}
+</form>
+{% endblock %}

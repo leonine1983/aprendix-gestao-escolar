@@ -18,6 +18,8 @@ from apps.avaliacao.configuracao import (
     configuracao_da_rede,
     criar_escala,
     criar_modelo,
+    definir_criterios,
+    definir_regra,
     modelo_aplicavel,
     nova_versao,
     publicar_modelo,
@@ -28,6 +30,7 @@ from apps.avaliacao.models import (
     CampoExperiencia,
     ConceitoLancado,
     EscalaAvaliativa,
+    EstadoModelo,
     Modalidade,
     ModeloAvaliacao,
     Nota,
@@ -455,6 +458,78 @@ def modelos(request, pk):
             "modalidades": Modalidade.choices,
             "etapas": Etapa.objects.filter(rede_id=ano.rede_id).order_by("nome"),
             "escalas": EscalaAvaliativa.objects.filter(rede_id=ano.rede_id).order_by("nome"),
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+def _numero(texto):
+    return (texto or "").strip().replace(",", ".")
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def modelo(request, pk):
+    """Critérios e regra de resultado de um rascunho (regras e auditoria nos serviços)."""
+    try:
+        alvo = ModeloAvaliacao.objects.select_related("ano_letivo").get(pk=_inteiro(pk))
+    except ModeloAvaliacao.DoesNotExist as exc:
+        raise Http404 from exc
+    _rede_administrada(request, alvo.rede_id)  # 404 fora, 403 sem ser administrador
+    erro = None
+    if request.method == "POST":
+        try:
+            if request.POST.get("acao") == "criterios":
+                definir_criterios(
+                    request.user,
+                    alvo.pk,
+                    _criterios_do_texto(request.POST.get("criterios", "")),
+                    request=request,
+                )
+            elif request.POST.get("acao") == "regra":
+                pesos = [
+                    _inteiro(p) for p in request.POST.get("pesos", "").replace(",", " ").split()
+                ]
+                definir_regra(
+                    request.user,
+                    alvo.pk,
+                    request=request,
+                    formula=request.POST.get("formula", ""),
+                    pesos=pesos,
+                    media_minima=_numero(request.POST.get("media_minima")),
+                    recuperacao=request.POST.get("recuperacao", ""),
+                    percentual_faltas=_numero(request.POST.get("percentual_faltas")),
+                    conselho_permitido="conselho_permitido" in request.POST,
+                    permite_dependencia="permite_dependencia" in request.POST,
+                )
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    regra = getattr(ModeloAvaliacao.objects.get(pk=alvo.pk), "regra", None)
+    criterios = "\n".join(f"{c.nome} - {c.pontuacao_maxima}" for c in alvo.criterios.all())
+    return render(
+        request,
+        "portal/modelo.html",
+        {
+            "m": alvo,
+            "regra": regra,
+            "pesos": " ".join(str(p) for p in (regra.pesos if regra else [])),
+            "criterios": criterios,
+            "editavel": alvo.estado == EstadoModelo.RASCUNHO,
+            "formulas": [
+                ("simples", "Média simples"),
+                ("ponderada", "Média ponderada"),
+                ("maior", "Maior nota"),
+            ],
+            "recuperacoes": [
+                ("nenhuma", "Nenhuma"),
+                ("substitui_se_maior", "Substitui a média se for maior"),
+                ("media_das_duas", "Média entre a média e a recuperação"),
+            ],
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
