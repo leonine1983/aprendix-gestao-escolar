@@ -104,3 +104,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 12
 - Mutações mortas: remover a auditoria em cada perfil. Pendente: auditar leitura de `relatorio_da_turma`; sem política de retenção/consulta dos registros de leitura; volume de registros por leitura não medido.
+
+## Fase 6, fatia 13
+- Mutações mortas: autorização, rejeição de NaN/Infinity, uso da regra do modelo, piso zero. Não verificado: navegador real; passos exibidos em formato técnico (sem texto amigável); conselho não simulado; tutorial pendente.
