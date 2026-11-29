@@ -10,6 +10,7 @@
   {% for g in grades %}<li class="cartao"><strong>{{ g.disciplina.nome }}</strong><a href="{% url 'portal:frequencia' g.pk %}">Frequência</a><a href="{% url 'portal:notas' g.pk %}">Notas</a><a href="{% url 'portal:conceitos' g.pk %}">Conceitos</a><a href="{% url 'portal:avaliacoes' g.pk %}">Avaliações</a></li>{% endfor %}
 </ul>
 {% endif %}
+{% if gestao %}<p><a href="{% url 'portal:fechamento' turma.pk %}">Fechamento de períodos</a></p>{% endif %}
 <table>
   <caption class="so-leitor">Matrículas da turma</caption>
   <thead><tr><th scope="col">Estudante</th><th scope="col">Situação</th><th scope="col"><span class="so-leitor">Boletim</span></th></tr></thead>
