@@ -16,7 +16,7 @@
     <tr>
       <th scope="row">{{ m.nome }}</th>
       <td>{{ m.get_modalidade_display }}</td>
-      <td>{% if m.escola %}{{ m.escola.nome }}{% else %}Rede{% endif %}{% if m.etapa %} · {{ m.etapa.nome }}{% endif %}</td>
+      <td>{% if m.escola %}{{ m.escola.nome }}{% else %}Rede{% endif %}{% if m.etapa %} · {{ m.etapa.nome }}{% endif %}{% if m.disciplina %} · {{ m.disciplina.nome }}{% endif %}</td>
       <td>{{ m.versao }}</td>
       <td>{{ m.get_estado_display }}</td>
       <td>
@@ -44,8 +44,12 @@
   <input type="text" id="id_nome" name="nome" maxlength="80">
   <label for="id_modalidade">Modalidade</label>
   <select id="id_modalidade" name="modalidade">{% for v, r in modalidades %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select>
+  <label for="id_escola">Escola (opcional; vazio vale para toda a rede)</label>
+  <select id="id_escola" name="escola"><option value="">Todas</option>{% for e in escolas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
   <label for="id_etapa">Etapa (opcional; vazio vale para toda a rede)</label>
   <select id="id_etapa" name="etapa"><option value="">Todas</option>{% for e in etapas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
+  <label for="id_disciplina">Disciplina (opcional; vazio vale para todas)</label>
+  <select id="id_disciplina" name="disciplina"><option value="">Todas</option>{% for d in disciplinas %}<option value="{{ d.pk }}">{{ d.nome }}</option>{% endfor %}</select>
   <label for="id_escala">Escala (conceitos e habilidades)</label>
   <select id="id_escala" name="escala"><option value="">—</option>{% for e in escalas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
   <label for="id_total">Pontuação total (nota numérica)</label>

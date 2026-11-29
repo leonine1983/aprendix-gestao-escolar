@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 15: escopo do modelo por escola e disciplina)
+- A tela `/anos/<id>/modelos/` ganhou os campos Escola e Disciplina ao criar um rascunho (vazio = toda a rede/todas as disciplinas) e mostra o escopo na lista. Listas limitadas à rede do ano; escola/disciplina de outra rede, inexistente ou id não numérico dão mensagem de erro (nunca 500). A nova versão mantém o escopo. Regras de escopo e autorização seguem em `criar_modelo`.
+- 8 testes novos (891 em PostgreSQL, 877 em SQLite). A personalização pelo gestor da escola (chave `escola_pode_personalizar`) ainda não tem tela: esta tela continua só para o administrador da rede.
 ### Adicionado (Fase 6, fatia 14: guia de configuração da avaliação)
 - Telas `/guia/` e `/guia/<n>/` (somente leitura) com as 7 lições do "Guia de configuração da avaliação escolar" (visão geral, períodos, escalas, modelos e critérios, regra de resultado, publicar/versionar, simular), conteúdo em `apps/portal/guia.py` (dados, sem HTML). Só administrador de rede ou superusuário (403 aos demais); lição inexistente 404; cada lição linka as telas reais da própria rede (sem expor anos de outras redes). Link no painel do administrador.
 - 10 testes novos (883 em PostgreSQL, 869 em SQLite). Texto escrito por mim a partir do comportamento atual: precisa de revisão do usuário.
