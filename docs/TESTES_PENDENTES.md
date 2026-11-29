@@ -113,3 +113,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 15
 - Mutações mortas: escola/disciplina ignoradas no POST; listas sem filtro de rede. Pendente: tela para o gestor da escola personalizar (chave `escola_pode_personalizar`); sem edição de escopo de rascunho existente (criar outro); navegador real.
+
+## Fase 6, fatia 16
+- Mutações mortas: confirmação de pendências, justificativa, autorização da turma, link só para gestão, trava do ano fechado. Pendente: telas de fechar/reabrir ano (com evadidos), recuperação e conselho; N+1 em `pendencias_do_periodo` por período (não medido); navegador real. A tela importa `_obter_turma` (privada) de `fechamento` para reutilizar a autorização.

@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 16: fechamento de períodos)
+- Tela `/turmas/<id>/fechamento/` (GET/POST, CSRF), só gestão da escola, administrador da rede ou superusuário (403 secretaria/professor; 404 fora do escopo): lista os períodos com situação e notas sem lançamento; fechar (pendências exigem a caixa "Fechar mesmo com pendências") e reabrir (justificativa de 10 a 500 caracteres). Regras, prazo, travas e auditoria permanecem em `fechar_periodo`/`reabrir_periodo`. Com o ano fechado a tela vira somente leitura. Link "Fechamento de períodos" na turma só para a gestão.
+- 8 testes novos (899 em PostgreSQL, 885 em SQLite). Fechar/reabrir o ano e recuperação/conselho ainda sem tela.
 ### Adicionado (Fase 6, fatia 15: escopo do modelo por escola e disciplina)
 - A tela `/anos/<id>/modelos/` ganhou os campos Escola e Disciplina ao criar um rascunho (vazio = toda a rede/todas as disciplinas) e mostra o escopo na lista. Listas limitadas à rede do ano; escola/disciplina de outra rede, inexistente ou id não numérico dão mensagem de erro (nunca 500). A nova versão mantém o escopo. Regras de escopo e autorização seguem em `criar_modelo`.
 - 8 testes novos (891 em PostgreSQL, 877 em SQLite). A personalização pelo gestor da escola (chave `escola_pode_personalizar`) ainda não tem tela: esta tela continua só para o administrador da rede.

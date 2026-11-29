@@ -1,0 +1,49 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Fechamento — {{ turma.nome }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' turma.pk %}">← {{ turma.nome }}</a></p>
+<h1>Fechamento de períodos</h1>
+<p class="suave">{{ turma.escola.nome }} · {{ turma.ano_letivo.ano }}</p>
+
+{% if salvo %}<p class="aviso ok" role="status">Alteração salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+{% if ano_fechado %}<p class="aviso">O ano desta turma já está fechado: períodos não podem ser fechados nem reabertos.</p>{% endif %}
+
+<div class="tabela-rolavel">
+<table>
+  <caption class="so-leitor">Períodos da turma</caption>
+  <thead><tr><th scope="col">Período</th><th scope="col">Situação</th><th scope="col">Notas sem lançamento</th><th scope="col">Ação</th></tr></thead>
+  <tbody>
+  {% for item in periodos %}
+    <tr>
+      <th scope="row">{{ item.periodo.nome }}</th>
+      <td>{% if item.fechado %}Fechado{% else %}Aberto{% endif %}</td>
+      <td>{{ item.pendencias }}</td>
+      <td>
+      {% if not ano_fechado %}
+        <form method="post" class="linha-form">
+          {% csrf_token %}
+          <input type="hidden" name="periodo" value="{{ item.periodo.pk }}">
+          {% if item.fechado %}
+            <input type="hidden" name="acao" value="reabrir">
+            <label for="just_{{ item.periodo.pk }}">Justificativa (10 a 500 caracteres)</label>
+            <input type="text" id="just_{{ item.periodo.pk }}" name="justificativa" maxlength="500">
+            <button type="submit">Reabrir</button>
+          {% else %}
+            <input type="hidden" name="acao" value="fechar">
+            {% if item.pendencias %}
+            <label><input type="checkbox" name="permitir_pendencias"> Fechar mesmo com pendências</label>
+            {% endif %}
+            <button type="submit" class="primario">Fechar período</button>
+          {% endif %}
+        </form>
+      {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4" class="vazio">Este ano não tem períodos configurados.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

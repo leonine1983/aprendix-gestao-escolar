@@ -27,6 +27,14 @@ from apps.avaliacao.configuracao import (
     publicar_modelo,
     substituir_niveis,
 )
+from apps.avaliacao.fechamento import (
+    _obter_turma as _turma_da_gestao,
+)
+from apps.avaliacao.fechamento import (
+    fechar_periodo,
+    pendencias_do_periodo,
+    reabrir_periodo,
+)
 from apps.avaliacao.lancamento import (
     criar_avaliacao,
     excluir_avaliacao,
@@ -38,11 +46,14 @@ from apps.avaliacao.models import (
     CampoExperiencia,
     ConceitoLancado,
     EscalaAvaliativa,
+    EstadoFechamento,
     EstadoModelo,
+    FechamentoPeriodo,
     Modalidade,
     ModeloAvaliacao,
     Nota,
     NotaAvaliacao,
+    ResultadoFinal,
     SituacaoFinal,
     TipoEscala,
 )
@@ -151,7 +162,17 @@ def turma(request, pk):
             continue
         grades.append(g)
     return render(
-        request, "portal/turma.html", {"turma": t, "matriculas": matriculas, "grades": grades}
+        request,
+        "portal/turma.html",
+        {
+            "turma": t,
+            "matriculas": matriculas,
+            "grades": grades,
+            "gestao": bool(
+                policies.papeis_na_escola(request.user, t.escola) & policies.PAPEIS_GESTAO
+            )
+            or request.user.is_superuser,
+        },
     )
 
 
@@ -985,5 +1006,62 @@ def guia_licao(request, numero):
             "redes": redes if licao["tela"][1] == "rede" else [],
             "anos": anos if licao["tela"][1] == "ano" else [],
             "tela": licao["tela"][0],
+        },
+    )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def fechamento(request, pk):
+    """Fechar/reabrir períodos da turma; regras, prazo e auditoria em `fechamento`."""
+    t = _turma_da_gestao(request.user, _inteiro(pk))  # 404 fora do escopo, 403 sem gestão
+    erro = None
+    if request.method == "POST":
+        periodo_id = _inteiro(request.POST.get("periodo"))
+        try:
+            if request.POST.get("acao") == "fechar":
+                fechar_periodo(
+                    request.user,
+                    t.pk,
+                    periodo_id,
+                    permitir_pendencias="permitir_pendencias" in request.POST,
+                    request=request,
+                )
+            elif request.POST.get("acao") == "reabrir":
+                reabrir_periodo(
+                    request.user,
+                    t.pk,
+                    periodo_id,
+                    request.POST.get("justificativa", ""),
+                    request=request,
+                )
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    fechados = set(
+        FechamentoPeriodo.objects.filter(turma=t, estado=EstadoFechamento.FECHADO).values_list(
+            "periodo_id", flat=True
+        )
+    )
+    periodos = [
+        {
+            "periodo": p,
+            "fechado": p.pk in fechados,
+            "pendencias": len(pendencias_do_periodo(t, p)),
+        }
+        for p in PeriodoLetivo.objects.filter(ano_letivo_id=t.ano_letivo_id).order_by("ordem")
+    ]
+    return render(
+        request,
+        "portal/fechamento.html",
+        {
+            "turma": t,
+            "periodos": periodos,
+            "ano_fechado": ResultadoFinal.objects.filter(turma=t).exists(),
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
     )
