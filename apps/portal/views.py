@@ -31,8 +31,10 @@ from apps.avaliacao.fechamento import (
     _obter_turma as _turma_da_gestao,
 )
 from apps.avaliacao.fechamento import (
+    fechar_ano,
     fechar_periodo,
     pendencias_do_periodo,
+    reabrir_ano,
     reabrir_periodo,
 )
 from apps.avaliacao.lancamento import (
@@ -1035,6 +1037,17 @@ def fechamento(request, pk):
                     request.POST.get("justificativa", ""),
                     request=request,
                 )
+            elif request.POST.get("acao") == "fechar_ano":
+                fechar_ano(
+                    request.user,
+                    t.pk,
+                    evadidos=[_inteiro(x) for x in request.POST.getlist("evadido")],
+                    request=request,
+                )
+            elif request.POST.get("acao") == "reabrir_ano":
+                reabrir_ano(
+                    request.user, t.pk, request.POST.get("justificativa", ""), request=request
+                )
             else:
                 raise ValidationError("Ação inválida.")
         except ValidationError as exc:
@@ -1045,6 +1058,11 @@ def fechamento(request, pk):
         FechamentoPeriodo.objects.filter(turma=t, estado=EstadoFechamento.FECHADO).values_list(
             "periodo_id", flat=True
         )
+    )
+    resultados = list(
+        ResultadoFinal.objects.filter(turma=t)
+        .select_related("matricula__estudante")
+        .order_by("matricula__estudante__nome_completo")
     )
     periodos = [
         {
@@ -1060,7 +1078,13 @@ def fechamento(request, pk):
         {
             "turma": t,
             "periodos": periodos,
-            "ano_fechado": ResultadoFinal.objects.filter(turma=t).exists(),
+            "ano_fechado": bool(resultados),
+            "resultados": resultados,
+            "canceladas": Matricula.objects.filter(turma=t, situacao="cancelada")
+            .select_related("estudante")
+            .order_by("estudante__nome_completo")
+            if not resultados
+            else [],
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },

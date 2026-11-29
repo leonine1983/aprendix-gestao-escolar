@@ -116,3 +116,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 16
 - Mutações mortas: confirmação de pendências, justificativa, autorização da turma, link só para gestão, trava do ano fechado. Pendente: telas de fechar/reabrir ano (com evadidos), recuperação e conselho; N+1 em `pendencias_do_periodo` por período (não medido); navegador real. A tela importa `_obter_turma` (privada) de `fechamento` para reutilizar a autorização.
+
+## Fase 6, fatia 17
+- Mutações mortas: evadidos ignorados, justificativa fixa, lista de canceladas, detecção do ano fechado. Não medido: consultas N+1 da lista de resultados; sem leitura auditada da lista de resultados (nomes aparecem na tela); matrícula continua ativa após fechar o ano (decisão aberta); navegador real. Pendente: recuperação e conselho nas telas.

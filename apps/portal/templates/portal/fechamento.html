@@ -46,4 +46,41 @@
   </tbody>
 </table>
 </div>
+
+<h2>Fechamento do ano</h2>
+{% if ano_fechado %}
+<div class="tabela-rolavel">
+<table>
+  <caption class="so-leitor">Resultados finais</caption>
+  <thead><tr><th scope="col">Estudante</th><th scope="col">Resultado</th></tr></thead>
+  <tbody>
+  {% for r in resultados %}
+    <tr><th scope="row">{{ r.matricula.estudante.nome_completo }}</th><td>{{ r.get_situacao_display }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="reabrir_ano">
+  <label for="just_ano">Justificativa para reabrir o ano (10 a 500 caracteres)</label>
+  <input type="text" id="just_ano" name="justificativa" maxlength="500">
+  <button type="submit">Reabrir o ano</button>
+</form>
+{% else %}
+<p>Grava o resultado final de todas as matrículas da turma. Todos os períodos precisam estar fechados e todas as disciplinas com nota.</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="fechar_ano">
+  {% if canceladas %}
+  <fieldset>
+    <legend>Matrículas canceladas: marque as que evadiram</legend>
+    {% for m in canceladas %}
+    <label><input type="checkbox" name="evadido" value="{{ m.pk }}"> {{ m.estudante.nome_completo }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <button type="submit" class="primario">Fechar o ano</button>
+</form>
+{% endif %}
 {% endblock %}

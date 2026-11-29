@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 17: fechamento do ano)
+- A tela `/turmas/<id>/fechamento/` ganhou **Fechar o ano** (com caixas para declarar evadidas as matrículas canceladas) e **Reabrir o ano** (justificativa de 10 a 500 caracteres), repassando a `fechar_ano`/`reabrir_ano`; com o ano fechado mostra os resultados finais por estudante. Só gestão (403/404 como antes); erros dos serviços (períodos abertos, disciplina sem nota, evadido inválido, id não numérico) aparecem como mensagem. Auditoria nos serviços.
+- 5 testes novos (904 em PostgreSQL, 890 em SQLite).
 ### Adicionado (Fase 6, fatia 16: fechamento de períodos)
 - Tela `/turmas/<id>/fechamento/` (GET/POST, CSRF), só gestão da escola, administrador da rede ou superusuário (403 secretaria/professor; 404 fora do escopo): lista os períodos com situação e notas sem lançamento; fechar (pendências exigem a caixa "Fechar mesmo com pendências") e reabrir (justificativa de 10 a 500 caracteres). Regras, prazo, travas e auditoria permanecem em `fechar_periodo`/`reabrir_periodo`. Com o ano fechado a tela vira somente leitura. Link "Fechamento de períodos" na turma só para a gestão.
 - 8 testes novos (899 em PostgreSQL, 885 em SQLite). Fechar/reabrir o ano e recuperação/conselho ainda sem tela.
