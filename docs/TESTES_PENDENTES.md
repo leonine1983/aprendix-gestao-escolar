@@ -107,3 +107,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 13
 - Mutações mortas: autorização, rejeição de NaN/Infinity, uso da regra do modelo, piso zero. Não verificado: navegador real; passos exibidos em formato técnico (sem texto amigável); conselho não simulado; tutorial pendente.
+
+## Fase 6, fatia 14
+- Guia só em texto: sem imagens, animações ou PDF (previstos no plano). Conteúdo das lições não revisado pelo usuário; as lições de 'ainda não disponível' devem ser atualizadas quando existirem períodos personalizados, escopo por escola/disciplina e simulação do conselho. Não verificado em navegador real.

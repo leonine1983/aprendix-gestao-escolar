@@ -1,0 +1,22 @@
+{% extends "portal/base.html" %}
+{% block titulo %}{{ licao.titulo }}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:guia' %}">← Guia de configuração</a></p>
+<h1>Lição {{ numero }} de {{ total }}: {{ licao.titulo }}</h1>
+{% for p in licao.paragrafos %}<p>{{ p }}</p>{% endfor %}
+<p class="aviso">Dica: {{ licao.dica }}</p>
+{% if redes or anos %}
+<h2>Abrir a tela</h2>
+<ul>
+  {% for r in redes %}
+    {% if tela == "escalas" %}<li><a href="{% url 'portal:escalas' r.pk %}">Escalas de {{ r.nome }}</a></li>
+    {% else %}<li><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configuração de {{ r.nome }}</a></li>{% endif %}
+  {% endfor %}
+  {% for a in anos %}<li><a href="{% url 'portal:modelos' a.pk %}">Modelos de {{ a.ano }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+<nav aria-label="Lições">
+  {% if anterior %}<a href="{% url 'portal:licao' anterior %}">← Anterior</a>{% endif %}
+  {% if proxima %}<a href="{% url 'portal:licao' proxima %}">Próxima →</a>{% endif %}
+</nav>
+{% endblock %}

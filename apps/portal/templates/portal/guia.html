@@ -1,0 +1,11 @@
+{% extends "portal/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<h1>{{ titulo }}</h1>
+<p class="suave">Sete lições curtas para configurar a avaliação da rede.</p>
+<ol>
+  {% for n, l in licoes %}
+  <li><a href="{% url 'portal:licao' n %}">{{ l.titulo }}</a> <span class="suave">— {{ l.resumo }}</span></li>
+  {% endfor %}
+</ol>
+{% endblock %}
