@@ -39,6 +39,7 @@
     <li class="cartao"><strong>{{ r.nome }}</strong><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configurar avaliação</a></li>
     {% endfor %}
   </ul>
+  <p><a href="{% url 'portal:guia' %}">Guia de configuração da avaliação</a></p>
 </section>
 {% endif %}
 

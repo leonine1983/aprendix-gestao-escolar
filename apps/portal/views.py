@@ -70,7 +70,7 @@ from apps.instituicoes import policies
 from apps.instituicoes.models import Rede
 from apps.matriculas.models import Matricula
 
-from . import acesso
+from . import acesso, guia
 
 
 def _logado(view):
@@ -931,5 +931,49 @@ def simulador(request, pk):
             "calculo": calculo,
             "rotulo": ROTULOS_DISCIPLINA.get(str(calculo.resultado)) if calculo else None,
             "erro": erro,
+        },
+    )
+
+
+def _pode_ver_guia(usuario):
+    return usuario.is_superuser or bool(acesso.redes_administradas(usuario))
+
+
+@_logado
+@require_GET
+def guia_indice(request):
+    """Guia de configuração da avaliação (só texto); para administradores de rede."""
+    if not _pode_ver_guia(request.user):
+        raise PermissionDenied
+    return render(
+        request,
+        "portal/guia.html",
+        {"titulo": guia.TITULO, "licoes": list(enumerate(guia.LICOES, start=1))},
+    )
+
+
+@_logado
+@require_GET
+def guia_licao(request, numero):
+    if not _pode_ver_guia(request.user):
+        raise PermissionDenied
+    if not 1 <= numero <= len(guia.LICOES):
+        raise Http404
+    licao = guia.LICOES[numero - 1]
+    anos, redes = [], acesso.redes_administradas(request.user)
+    if redes:
+        anos = list(AnoLetivo.objects.filter(rede__in=redes).order_by("-ano")[:3])
+    return render(
+        request,
+        "portal/licao.html",
+        {
+            "licao": licao,
+            "numero": numero,
+            "total": len(guia.LICOES),
+            "anterior": numero - 1 if numero > 1 else None,
+            "proxima": numero + 1 if numero < len(guia.LICOES) else None,
+            "redes": redes if licao["tela"][1] == "rede" else [],
+            "anos": anos if licao["tela"][1] == "ano" else [],
+            "tela": licao["tela"][0],
         },
     )

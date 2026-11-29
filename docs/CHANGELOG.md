@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 14: guia de configuração da avaliação)
+- Telas `/guia/` e `/guia/<n>/` (somente leitura) com as 7 lições do "Guia de configuração da avaliação escolar" (visão geral, períodos, escalas, modelos e critérios, regra de resultado, publicar/versionar, simular), conteúdo em `apps/portal/guia.py` (dados, sem HTML). Só administrador de rede ou superusuário (403 aos demais); lição inexistente 404; cada lição linka as telas reais da própria rede (sem expor anos de outras redes). Link no painel do administrador.
+- 10 testes novos (883 em PostgreSQL, 869 em SQLite). Texto escrito por mim a partir do comportamento atual: precisa de revisão do usuário.
 ### Adicionado (Fase 6, fatia 13: simulador de cálculo)
 - Tela `/modelos/<id>/simulador/` (GET/POST, CSRF), só administrador da rede (403/404): digita notas fictícias por período, recuperação, faltas e carga horária e vê resultado, médias e passo a passo calculados por `avaliar_disciplina` com a regra do modelo (ou o padrão). Não grava nada nem audita. Entradas validadas (0–10, finitas, limites); link "Simular" na lista de modelos.
 - 15 testes novos (873 em PostgreSQL, 859 em SQLite). O tutorial das 7 lições ainda não foi escrito.
