@@ -7,7 +7,7 @@
 {% if grades %}
 <h2>Lançamentos</h2>
 <ul class="cartoes">
-  {% for g in grades %}<li class="cartao"><strong>{{ g.disciplina.nome }}</strong><a href="{% url 'portal:frequencia' g.pk %}">Frequência</a><a href="{% url 'portal:notas' g.pk %}">Notas</a><a href="{% url 'portal:conceitos' g.pk %}">Conceitos</a><a href="{% url 'portal:avaliacoes' g.pk %}">Avaliações</a></li>{% endfor %}
+  {% for g in grades %}<li class="cartao"><strong>{{ g.disciplina.nome }}</strong><a href="{% url 'portal:frequencia' g.pk %}">Frequência</a><a href="{% url 'portal:notas' g.pk %}">Notas</a><a href="{% url 'portal:conceitos' g.pk %}">Conceitos</a><a href="{% url 'portal:avaliacoes' g.pk %}">Avaliações</a><a href="{% url 'portal:recuperacao' g.pk %}">Recuperação</a></li>{% endfor %}
 </ul>
 {% endif %}
 {% if gestao %}<p><a href="{% url 'portal:fechamento' turma.pk %}">Fechamento de períodos</a></p>{% endif %}

@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 18: recuperação e conselho)
+- Tela `/disciplinas/<id>/recuperacao/` (GET/POST, CSRF): quem pode lançar nota na disciplina vê média final e resultado de cada estudante ativo e lança a recuperação (tudo ou nada; campo vazio ignorado) via `lancar_recuperacao`; a gestão (e o superusuário) vê, só para estudantes sem aprovação por nota, o formulário de conselho (justificativa de 10 a 500 caracteres) via `decidir_conselho`. Professor que tenta decidir conselho recebe 403; ano fechado e regra sem conselho aparecem como erro. Link "Recuperação" em cada disciplina da turma.
+- 8 testes novos (912 em PostgreSQL, 898 em SQLite). A tela usa `exigir_pode_lancar` (como a tela de notas), então o coordenador com a chave da rede ainda não acessa; o serviço já o permitiria.
 ### Adicionado (Fase 6, fatia 17: fechamento do ano)
 - A tela `/turmas/<id>/fechamento/` ganhou **Fechar o ano** (com caixas para declarar evadidas as matrículas canceladas) e **Reabrir o ano** (justificativa de 10 a 500 caracteres), repassando a `fechar_ano`/`reabrir_ano`; com o ano fechado mostra os resultados finais por estudante. Só gestão (403/404 como antes); erros dos serviços (períodos abertos, disciplina sem nota, evadido inválido, id não numérico) aparecem como mensagem. Auditoria nos serviços.
 - 5 testes novos (904 em PostgreSQL, 890 em SQLite).

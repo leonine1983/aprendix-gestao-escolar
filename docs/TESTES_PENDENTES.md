@@ -119,3 +119,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 17
 - Mutações mortas: evadidos ignorados, justificativa fixa, lista de canceladas, detecção do ano fechado. Não medido: consultas N+1 da lista de resultados; sem leitura auditada da lista de resultados (nomes aparecem na tela); matrícula continua ativa após fechar o ano (decisão aberta); navegador real. Pendente: recuperação e conselho nas telas.
+
+## Fase 6, fatia 18
+- Mutações mortas: autorização, tudo-ou-nada, filtro do conselho por gestão e por resultado. Mutante equivalente: `_inteiro` no id do conselho (o serviço já converte com segurança). Pendente: acesso do coordenador (chave da rede) às telas de notas/recuperação; N+1 de `calcular_resultado` por estudante; navegador real.

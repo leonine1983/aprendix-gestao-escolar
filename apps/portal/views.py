@@ -55,6 +55,7 @@ from apps.avaliacao.models import (
     ModeloAvaliacao,
     Nota,
     NotaAvaliacao,
+    NotaRecuperacao,
     ResultadoFinal,
     SituacaoFinal,
     TipoEscala,
@@ -66,7 +67,12 @@ from apps.avaliacao.registros import (
     registros_da_matricula,
 )
 from apps.avaliacao.regras import avaliar_disciplina
-from apps.avaliacao.services import lancar_nota
+from apps.avaliacao.services import (
+    calcular_resultado,
+    decidir_conselho,
+    lancar_nota,
+    lancar_recuperacao,
+)
 from apps.estrutura_academica import policies as pol_ano
 from apps.estrutura_academica.models import (
     AnoLetivo,
@@ -1085,6 +1091,75 @@ def fechamento(request, pk):
             .order_by("estudante__nome_completo")
             if not resultados
             else [],
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+PENDENTES_DE_CONSELHO = ("abaixo_da_media", "reprovado_recuperacao", "reprovado_faltas")
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def recuperacao(request, pk):
+    """Recuperação (quem lança nota) e conselho (só gestão) de uma disciplina."""
+    grade = obter_grade(request.user, pk)
+    exigir_pode_lancar(request.user, grade)
+    papeis = policies.papeis_na_escola(request.user, grade.turma.escola)
+    gestao = bool(papeis & policies.PAPEIS_GESTAO) or request.user.is_superuser
+    matriculas = list(
+        Matricula.objects.filter(turma=grade.turma, situacao="ativa")
+        .select_related("estudante")
+        .order_by("estudante__nome_completo")
+    )
+    digitados, erro = {}, None
+    if request.method == "POST":
+        try:
+            if request.POST.get("acao") == "recuperacao":
+                digitados = {m.pk: request.POST.get(f"r_{m.pk}", "").strip() for m in matriculas}
+                with transaction.atomic():  # tudo ou nada
+                    for matricula_id, texto in digitados.items():
+                        if texto:
+                            lancar_recuperacao(
+                                request.user, grade.pk, matricula_id, texto, request=request
+                            )
+            elif request.POST.get("acao") == "conselho":
+                decidir_conselho(
+                    request.user,
+                    grade.pk,
+                    _inteiro(request.POST.get("matricula")),
+                    request.POST.get("justificativa", ""),
+                    request=request,
+                )
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?salvo=1")
+    atuais = {
+        r.matricula_id: r.valor for r in NotaRecuperacao.objects.filter(turma_disciplina=grade)
+    }
+    linhas = []
+    for m in matriculas:
+        calculo = calcular_resultado(m, grade)
+        resultado = str(calculo["resultado"])
+        linhas.append(
+            {
+                "m": m,
+                "media": calculo["media_final"],
+                "resultado": ROTULOS_DISCIPLINA.get(resultado, resultado),
+                "valor": digitados.get(m.pk) if erro and digitados else atuais.get(m.pk),
+                "conselho": gestao and resultado in PENDENTES_DE_CONSELHO,
+            }
+        )
+    return render(
+        request,
+        "portal/recuperacao.html",
+        {
+            "grade": grade,
+            "linhas": linhas,
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
