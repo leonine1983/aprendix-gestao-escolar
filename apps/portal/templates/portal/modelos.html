@@ -23,7 +23,7 @@
         <form method="post" class="linha-form">
           {% csrf_token %}
           <input type="hidden" name="modelo" value="{{ m.pk }}">
-          <a href="{% url 'portal:modelo' m.pk %}">{% if m.estado == "rascunho" %}Editar{% else %}Ver{% endif %}</a>
+          <a href="{% url 'portal:modelo' m.pk %}">{% if m.estado == "rascunho" %}Editar{% else %}Ver{% endif %}</a> · <a href="{% url 'portal:simulador' m.pk %}">Simular</a>
           {% if m.estado == "rascunho" %}<button type="submit" name="acao" value="publicar">Publicar</button>{% endif %}
           <button type="submit" name="acao" value="nova_versao">Nova versão</button>
         </form>

@@ -23,6 +23,7 @@ from apps.avaliacao.configuracao import (
     definir_regra,
     modelo_aplicavel,
     nova_versao,
+    parametros_da_regra,
     publicar_modelo,
     substituir_niveis,
 )
@@ -51,6 +52,7 @@ from apps.avaliacao.registros import (
     registrar_parecer,
     registros_da_matricula,
 )
+from apps.avaliacao.regras import avaliar_disciplina
 from apps.avaliacao.services import lancar_nota
 from apps.estrutura_academica import policies as pol_ano
 from apps.estrutura_academica.models import AnoLetivo, Etapa, PeriodoLetivo, Turma
@@ -865,4 +867,69 @@ def boletim_responsavel(request, pk):
         request,
         "portal/boletim.html",
         {"b": _linhas(boletim_do_responsavel(request.user, pk, request=request)), "externo": True},
+    )
+
+
+def _decimal_simulador(texto, rotulo, maximo=None):
+    """Número do formulário do simulador; vazio = None; inválido = ValidationError."""
+    from decimal import Decimal, InvalidOperation
+
+    texto = _numero(texto)
+    if not texto:
+        return None
+    try:
+        valor = Decimal(texto)
+    except InvalidOperation as exc:
+        raise ValidationError(f"{rotulo}: valor inválido.") from exc
+    if not valor.is_finite() or valor < 0 or (maximo is not None and valor > maximo):
+        raise ValidationError(f"{rotulo}: valor fora do limite.")
+    return valor
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def simulador(request, pk):
+    """Simula o cálculo de uma disciplina com a regra do modelo; não grava nada."""
+    from decimal import Decimal
+
+    try:
+        alvo = ModeloAvaliacao.objects.select_related("ano_letivo").get(pk=_inteiro(pk))
+    except ModeloAvaliacao.DoesNotExist as exc:
+        raise Http404 from exc
+    _rede_administrada(request, alvo.rede_id)  # 404 fora, 403 sem ser administrador
+    periodos = list(PeriodoLetivo.objects.filter(ano_letivo=alvo.ano_letivo).order_by("ordem"))
+    parametros = parametros_da_regra(getattr(alvo, "regra", None))
+    campos = {f"n_{p.ordem}": request.POST.get(f"n_{p.ordem}", "") for p in periodos}
+    for nome in ("recuperacao", "faltas", "carga_horaria"):
+        campos[nome] = request.POST.get(nome, "")
+    erro = calculo = None
+    if request.method == "POST":
+        try:
+            notas = [
+                (p.ordem, _decimal_simulador(campos[f"n_{p.ordem}"], p.nome, Decimal(10)))
+                for p in periodos
+            ]
+            faltas = _decimal_simulador(campos["faltas"], "Faltas", Decimal(100000)) or 0
+            carga = _decimal_simulador(campos["carga_horaria"], "Carga horária", Decimal(100000))
+            calculo = avaliar_disciplina(
+                notas,
+                recuperacao=_decimal_simulador(campos["recuperacao"], "Recuperação", Decimal(10)),
+                faltas=int(faltas),
+                carga_horaria=int(carga) if carga else None,
+                parametros=parametros,
+            )
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+    return render(
+        request,
+        "portal/simulador.html",
+        {
+            "m": alvo,
+            "periodos": [(p, campos[f"n_{p.ordem}"]) for p in periodos],
+            "campos": campos,
+            "p": parametros,
+            "calculo": calculo,
+            "rotulo": ROTULOS_DISCIPLINA.get(str(calculo.resultado)) if calculo else None,
+            "erro": erro,
+        },
     )

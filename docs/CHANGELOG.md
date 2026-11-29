@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 13: simulador de cálculo)
+- Tela `/modelos/<id>/simulador/` (GET/POST, CSRF), só administrador da rede (403/404): digita notas fictícias por período, recuperação, faltas e carga horária e vê resultado, médias e passo a passo calculados por `avaliar_disciplina` com a regra do modelo (ou o padrão). Não grava nada nem audita. Entradas validadas (0–10, finitas, limites); link "Simular" na lista de modelos.
+- 15 testes novos (873 em PostgreSQL, 859 em SQLite). O tutorial das 7 lições ainda não foi escrito.
+
 ### Adicionado (Fase 6, fatia 12: auditoria de leitura do boletim)
 - `boletim_da_matricula` e `boletim_do_responsavel` gravam `boletim.consultado` (entidade Matricula, escola, contexto com `perfil` equipe/responsável e `estudante_id`; IP via `request` nas telas). Nunca grava nome, notas ou pareceres. Leitura negada (404/403) não gera registro. O relatório da turma ainda não audita leitura.
 - 3 testes novos; teste de "leitura não grava nada" ajustado para "só grava a trilha de consulta". 858 em PostgreSQL.
