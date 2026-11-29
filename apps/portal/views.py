@@ -55,7 +55,13 @@ from apps.avaliacao.registros import (
 from apps.avaliacao.regras import avaliar_disciplina
 from apps.avaliacao.services import lancar_nota
 from apps.estrutura_academica import policies as pol_ano
-from apps.estrutura_academica.models import AnoLetivo, Etapa, PeriodoLetivo, Turma
+from apps.estrutura_academica.models import (
+    AnoLetivo,
+    Disciplina,
+    Etapa,
+    PeriodoLetivo,
+    Turma,
+)
 from apps.estrutura_academica.policies import e_admin_da_rede
 from apps.estrutura_academica.services import (
     CAMPOS_OPERACIONAIS,
@@ -67,7 +73,7 @@ from apps.frequencia.models import Frequencia, Presenca
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.identidade import mfa
 from apps.instituicoes import policies
-from apps.instituicoes.models import Rede
+from apps.instituicoes.models import Escola, Rede
 from apps.matriculas.models import Matricula
 
 from . import acesso, guia
@@ -437,7 +443,9 @@ def modelos(request, pk):
                     ano.pk,
                     nome=request.POST.get("nome", ""),
                     modalidade=modalidade,
+                    escola_id=_id_ou_none(request.POST.get("escola")),
                     etapa_id=_id_ou_none(request.POST.get("etapa")),
+                    disciplina_id=_id_ou_none(request.POST.get("disciplina")),
                     escala_id=_id_ou_none(request.POST.get("escala")),
                     pontuacao_total=request.POST.get("pontuacao_total", "10"),
                     criterios=criterios,
@@ -463,10 +471,12 @@ def modelos(request, pk):
         {
             "ano": ano,
             "modelos": ModeloAvaliacao.objects.filter(ano_letivo=ano)
-            .select_related("etapa", "escola", "escala")
+            .select_related("etapa", "escola", "escala", "disciplina")
             .order_by("nome", "-versao"),
             "modalidades": Modalidade.choices,
             "etapas": Etapa.objects.filter(rede_id=ano.rede_id).order_by("nome"),
+            "escolas": Escola.objects.filter(rede_id=ano.rede_id).order_by("nome"),
+            "disciplinas": Disciplina.objects.filter(rede_id=ano.rede_id).order_by("nome"),
             "escalas": EscalaAvaliativa.objects.filter(rede_id=ano.rede_id).order_by("nome"),
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",

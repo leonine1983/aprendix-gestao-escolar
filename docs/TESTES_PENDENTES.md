@@ -110,3 +110,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 14
 - Guia só em texto: sem imagens, animações ou PDF (previstos no plano). Conteúdo das lições não revisado pelo usuário; as lições de 'ainda não disponível' devem ser atualizadas quando existirem períodos personalizados, escopo por escola/disciplina e simulação do conselho. Não verificado em navegador real.
+
+## Fase 6, fatia 15
+- Mutações mortas: escola/disciplina ignoradas no POST; listas sem filtro de rede. Pendente: tela para o gestor da escola personalizar (chave `escola_pode_personalizar`); sem edição de escopo de rascunho existente (criar outro); navegador real.
