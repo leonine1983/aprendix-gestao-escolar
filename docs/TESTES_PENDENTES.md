@@ -122,3 +122,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 18
 - Mutações mortas: autorização, tudo-ou-nada, filtro do conselho por gestão e por resultado. Mutante equivalente: `_inteiro` no id do conselho (o serviço já converte com segurança). Pendente: acesso do coordenador (chave da rede) às telas de notas/recuperação; N+1 de `calcular_resultado` por estudante; navegador real.
+
+## Fase 6, fatia 19
+- Mutações mortas: coordenador na lista de turmas, checagem do papel e da chave, troca da checagem na recuperação, boletim só para secretaria/professor, link de frequência. Pendente: coordenador sem leitura do boletim da turma (decisão: só lança); painel do coordenador ainda lista turmas pela mesma regra; navegador real.

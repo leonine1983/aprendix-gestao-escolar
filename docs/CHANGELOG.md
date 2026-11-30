@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Alterado (Fase 6, fatia 19: coordenador no portal)
+- Com a chave `coordenador_pode_lancar` ligada na rede, o coordenador da escola passa a ver a turma e a usar as telas de notas, avaliações por critério, conceitos e recuperação (mesma checagem dos serviços, `_exigir_pode_lancar_nota`). Continua sem frequência, boletim, parecer, fechamento e conselho (403/404; links ocultos). Chave desligada, outra escola ou professor de outra disciplina: sem acesso. A turma mostra o link de frequência só a quem pode registrá-la.
+- 7 testes novos (920 em PostgreSQL, 906 em SQLite).
 ### Adicionado (Fase 6, fatia 18: recuperação e conselho)
 - Tela `/disciplinas/<id>/recuperacao/` (GET/POST, CSRF): quem pode lançar nota na disciplina vê média final e resultado de cada estudante ativo e lança a recuperação (tudo ou nada; campo vazio ignorado) via `lancar_recuperacao`; a gestão (e o superusuário) vê, só para estudantes sem aprovação por nota, o formulário de conselho (justificativa de 10 a 500 caracteres) via `decidir_conselho`. Professor que tenta decidir conselho recebe 403; ano fechado e regra sem conselho aparecem como erro. Link "Recuperação" em cada disciplina da turma.
 - 8 testes novos (912 em PostgreSQL, 898 em SQLite). A tela usa `exigir_pode_lancar` (como a tela de notas), então o coordenador com a chave da rede ainda não acessa; o serviço já o permitiria.

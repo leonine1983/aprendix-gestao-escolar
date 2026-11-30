@@ -7,7 +7,7 @@
 {% if grades %}
 <h2>Lançamentos</h2>
 <ul class="cartoes">
-  {% for g in grades %}<li class="cartao"><strong>{{ g.disciplina.nome }}</strong><a href="{% url 'portal:frequencia' g.pk %}">Frequência</a><a href="{% url 'portal:notas' g.pk %}">Notas</a><a href="{% url 'portal:conceitos' g.pk %}">Conceitos</a><a href="{% url 'portal:avaliacoes' g.pk %}">Avaliações</a><a href="{% url 'portal:recuperacao' g.pk %}">Recuperação</a></li>{% endfor %}
+  {% for g in grades %}<li class="cartao"><strong>{{ g.disciplina.nome }}</strong>{% if g.pode_frequencia %}<a href="{% url 'portal:frequencia' g.pk %}">Frequência</a>{% endif %}<a href="{% url 'portal:notas' g.pk %}">Notas</a><a href="{% url 'portal:conceitos' g.pk %}">Conceitos</a><a href="{% url 'portal:avaliacoes' g.pk %}">Avaliações</a><a href="{% url 'portal:recuperacao' g.pk %}">Recuperação</a></li>{% endfor %}
 </ul>
 {% endif %}
 {% if gestao %}<p><a href="{% url 'portal:fechamento' turma.pk %}">Fechamento de períodos</a></p>{% endif %}
@@ -19,7 +19,7 @@
     <tr>
       <th scope="row">{{ m.estudante.nome_completo }}</th>
       <td>{{ m.get_situacao_display }}</td>
-      <td><a href="{% url 'portal:boletim' m.pk %}">Boletim</a> · <a href="{% url 'portal:parecer' m.pk %}">Parecer</a></td>
+      <td>{% if ver_boletim %}<a href="{% url 'portal:boletim' m.pk %}">Boletim</a> · <a href="{% url 'portal:parecer' m.pk %}">Parecer</a>{% endif %}</td>
     </tr>
   {% empty %}
     <tr><td colspan="3" class="vazio">Nenhuma matrícula nesta turma.</td></tr>

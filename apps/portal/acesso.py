@@ -1,5 +1,6 @@
 """Seleção do que cada pessoa pode ver no painel. Só leitura; a autorização é das políticas."""
 
+from apps.avaliacao.configuracao import configuracao_da_rede
 from apps.estrutura_academica.models import Turma
 from apps.instituicoes import policies
 from apps.instituicoes.models import Papel
@@ -7,8 +8,17 @@ from apps.matriculas.models import Matricula, Situacao
 from apps.responsaveis.policies import estudantes_do_responsavel
 
 
+def _coordenador_com_chave(usuario, escola):
+    """Coordenador pedagógico só entra no lançamento se a rede ligou a chave."""
+    return (
+        Papel.COORDENADOR in policies.papeis_na_escola(usuario, escola)
+        and configuracao_da_rede(escola.rede_id).coordenador_pode_lancar
+    )
+
+
 def turmas_da_equipe(usuario):
-    """Turmas que o usuário lê: administração da escola ou professor de alguma disciplina."""
+    """Turmas que o usuário lê: administração, professor de alguma disciplina ou coordenador
+    (este só com a chave da rede que lhe permite lançar)."""
     turmas = Turma.objects.filter(escola__in=policies.escolas_acessiveis(usuario)).select_related(
         "escola", "ano_letivo"
     )
@@ -17,6 +27,7 @@ def turmas_da_equipe(usuario):
         for t in turmas.order_by("escola__nome", "nome")
         if policies.papeis_na_escola(usuario, t.escola) & policies.PAPEIS_SECRETARIA
         or t.grade.filter(professor=usuario).exists()
+        or _coordenador_com_chave(usuario, t.escola)
     ]
 
 
