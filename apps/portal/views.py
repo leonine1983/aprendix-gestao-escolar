@@ -68,6 +68,7 @@ from apps.avaliacao.registros import (
 )
 from apps.avaliacao.regras import avaliar_disciplina
 from apps.avaliacao.services import (
+    _exigir_pode_lancar_nota,
     calcular_resultado,
     decidir_conselho,
     lancar_nota,
@@ -162,12 +163,23 @@ def turma(request, pk):
         .select_related("estudante")
         .order_by("estudante__nome_completo")
     )
+    papeis = policies.papeis_na_escola(request.user, t.escola)
+    ver_boletim = (
+        bool(papeis & policies.PAPEIS_SECRETARIA)
+        or request.user.is_superuser
+        or t.grade.filter(professor=request.user).exists()
+    )
     grades = []
     for g in t.grade.select_related("disciplina").order_by("disciplina__nome"):
         try:
-            exigir_pode_lancar(request.user, g)
+            _exigir_pode_lancar_nota(request.user, g)
         except PermissionDenied:
             continue
+        try:
+            exigir_pode_lancar(request.user, g)
+            g.pode_frequencia = True
+        except PermissionDenied:
+            g.pode_frequencia = False
         grades.append(g)
     return render(
         request,
@@ -176,6 +188,7 @@ def turma(request, pk):
             "turma": t,
             "matriculas": matriculas,
             "grades": grades,
+            "ver_boletim": ver_boletim,
             "gestao": bool(
                 policies.papeis_na_escola(request.user, t.escola) & policies.PAPEIS_GESTAO
             )
@@ -246,7 +259,7 @@ def frequencia(request, pk):
 def notas(request, pk):
     """Lançamento direto de notas por período; regras e auditoria são do serviço `lancar_nota`."""
     grade = obter_grade(request.user, pk)
-    exigir_pode_lancar(request.user, grade)
+    _exigir_pode_lancar_nota(request.user, grade)
     periodos = list(
         PeriodoLetivo.objects.filter(ano_letivo_id=grade.turma.ano_letivo_id).order_by("ordem")
     )
@@ -633,7 +646,7 @@ def periodos(request, pk):
 def avaliacoes(request, pk):
     """Avaliações por critério de uma disciplina; regras e auditoria nos serviços."""
     grade = obter_grade(request.user, pk)
-    exigir_pode_lancar(request.user, grade)
+    _exigir_pode_lancar_nota(request.user, grade)
     modelo = usa_criterios(grade)
     periodos_ = list(
         PeriodoLetivo.objects.filter(ano_letivo_id=grade.turma.ano_letivo_id).order_by("ordem")
@@ -703,7 +716,7 @@ def notas_avaliacao(request, pk):
     except Avaliacao.DoesNotExist as exc:
         raise Http404 from exc
     grade = obter_grade(request.user, av.turma_disciplina_id)  # 404 fora do escopo
-    exigir_pode_lancar(request.user, grade)
+    _exigir_pode_lancar_nota(request.user, grade)
     matriculas = list(
         Matricula.objects.filter(turma=grade.turma, situacao="ativa")
         .select_related("estudante")
@@ -743,7 +756,7 @@ def notas_avaliacao(request, pk):
 def conceitos(request, pk):
     """Lançamento de conceito ou habilidade por período; regras e auditoria em `lancar_conceito`."""
     grade = obter_grade(request.user, pk)
-    exigir_pode_lancar(request.user, grade)
+    _exigir_pode_lancar_nota(request.user, grade)
     modelo = modelo_aplicavel(grade)
     if modelo is not None and modelo.modalidade not in (
         Modalidade.CONCEITO,
@@ -1105,7 +1118,7 @@ PENDENTES_DE_CONSELHO = ("abaixo_da_media", "reprovado_recuperacao", "reprovado_
 def recuperacao(request, pk):
     """Recuperação (quem lança nota) e conselho (só gestão) de uma disciplina."""
     grade = obter_grade(request.user, pk)
-    exigir_pode_lancar(request.user, grade)
+    _exigir_pode_lancar_nota(request.user, grade)
     papeis = policies.papeis_na_escola(request.user, grade.turma.escola)
     gestao = bool(papeis & policies.PAPEIS_GESTAO) or request.user.is_superuser
     matriculas = list(
