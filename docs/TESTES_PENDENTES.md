@@ -125,3 +125,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 19
 - Mutações mortas: coordenador na lista de turmas, checagem do papel e da chave, troca da checagem na recuperação, boletim só para secretaria/professor, link de frequência. Pendente: coordenador sem leitura do boletim da turma (decisão: só lança); painel do coordenador ainda lista turmas pela mesma regra; navegador real.
+
+## Fase 6, fatia 20
+- Mutações mortas: escola vinda do formulário, autorização da tela, filtro de escola na publicação, regra de escopo nas telas individuais, link. Pendente: sem aviso sobre qual modelo prevalece (precedência disciplina > etapa > escola > rede) na tela; gestor só vê modelos de escola (não os da rede, para comparar); navegador real.

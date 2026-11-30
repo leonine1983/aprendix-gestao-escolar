@@ -1,0 +1,70 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Modelos da escola{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:painel' %}">← Painel</a></p>
+<h1>Modelos de avaliação — {{ escola.nome }}</h1>
+<p class="suave">Modelos próprios desta escola. Valem no lugar dos da rede quando forem mais específicos.</p>
+
+{% if salvo %}<p class="aviso ok" role="status">Alteração salva.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+{% if not ano %}
+<p class="vazio">A rede ainda não tem ano letivo cadastrado.</p>
+{% else %}
+<nav aria-label="Ano letivo">
+  {% for a in anos %}{% if a.pk == ano.pk %}<strong>{{ a.ano }}</strong>{% else %}<a href="?ano={{ a.pk }}">{{ a.ano }}</a>{% endif %} {% endfor %}
+</nav>
+
+<div class="rolagem">
+<table>
+  <caption class="so-leitor">Modelos da escola em {{ ano.ano }}</caption>
+  <thead><tr><th scope="col">Nome</th><th scope="col">Modalidade</th><th scope="col">Escopo</th><th scope="col">Versão</th><th scope="col">Estado</th><th scope="col"><span class="so-leitor">Ações</span></th></tr></thead>
+  <tbody>
+  {% for m in modelos %}
+    <tr>
+      <th scope="row">{{ m.nome }}</th>
+      <td>{{ m.get_modalidade_display }}</td>
+      <td>Escola{% if m.etapa %} · {{ m.etapa.nome }}{% endif %}{% if m.disciplina %} · {{ m.disciplina.nome }}{% endif %}</td>
+      <td>{{ m.versao }}</td>
+      <td>{{ m.get_estado_display }}</td>
+      <td>
+        <form method="post" class="linha-form">
+          {% csrf_token %}
+          <input type="hidden" name="ano" value="{{ ano.pk }}">
+          <input type="hidden" name="modelo" value="{{ m.pk }}">
+          <a href="{% url 'portal:modelo' m.pk %}">{% if m.estado == "rascunho" %}Editar{% else %}Ver{% endif %}</a> · <a href="{% url 'portal:simulador' m.pk %}">Simular</a>
+          {% if m.estado == "rascunho" %}<button type="submit" name="acao" value="publicar">Publicar</button>{% endif %}
+          <button type="submit" name="acao" value="nova_versao">Nova versão</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="vazio">Nenhum modelo próprio da escola neste ano.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Novo modelo da escola (rascunho)</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="criar">
+  <input type="hidden" name="ano" value="{{ ano.pk }}">
+  <label for="id_nome">Nome</label>
+  <input type="text" id="id_nome" name="nome" maxlength="80">
+  <label for="id_modalidade">Modalidade</label>
+  <select id="id_modalidade" name="modalidade">{% for v, r in modalidades %}<option value="{{ v }}">{{ r }}</option>{% endfor %}</select>
+  <label for="id_etapa">Etapa (opcional)</label>
+  <select id="id_etapa" name="etapa"><option value="">Todas</option>{% for e in etapas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
+  <label for="id_disciplina">Disciplina (opcional)</label>
+  <select id="id_disciplina" name="disciplina"><option value="">Todas</option>{% for d in disciplinas %}<option value="{{ d.pk }}">{{ d.nome }}</option>{% endfor %}</select>
+  <label for="id_escala">Escala (conceitos e habilidades)</label>
+  <select id="id_escala" name="escala"><option value="">—</option>{% for e in escalas %}<option value="{{ e.pk }}">{{ e.nome }}</option>{% endfor %}</select>
+  <label for="id_total">Pontuação total (nota numérica)</label>
+  <input type="number" id="id_total" name="pontuacao_total" value="10" min="1" max="1000">
+  <label for="id_criterios">Critérios (nota numérica; uma linha por critério: nome - pontos)</label>
+  <textarea id="id_criterios" name="criterios" rows="5"></textarea>
+  <p><button type="submit" class="primario">Criar rascunho</button></p>
+</form>
+{% endif %}
+{% endblock %}

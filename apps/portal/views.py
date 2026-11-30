@@ -15,6 +15,9 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
 from apps.avaliacao.configuracao import (
+    _autorizar_escopo as _autorizar_escopo_modelo,
+)
+from apps.avaliacao.configuracao import (
     atualizar_configuracao,
     configuracao_da_rede,
     criar_escala,
@@ -163,6 +166,11 @@ def turma(request, pk):
         .select_related("estudante")
         .order_by("estudante__nome_completo")
     )
+    try:
+        _autorizar_escopo_modelo(request.user, t.escola.rede, t.escola)
+        personalizar = True
+    except PermissionDenied:
+        personalizar = False
     papeis = policies.papeis_na_escola(request.user, t.escola)
     ver_boletim = (
         bool(papeis & policies.PAPEIS_SECRETARIA)
@@ -189,6 +197,7 @@ def turma(request, pk):
             "matriculas": matriculas,
             "grades": grades,
             "ver_boletim": ver_boletim,
+            "personalizar": personalizar,
             "gestao": bool(
                 policies.papeis_na_escola(request.user, t.escola) & policies.PAPEIS_GESTAO
             )
@@ -535,10 +544,12 @@ def _numero(texto):
 def modelo(request, pk):
     """Critérios e regra de resultado de um rascunho (regras e auditoria nos serviços)."""
     try:
-        alvo = ModeloAvaliacao.objects.select_related("ano_letivo").get(pk=_inteiro(pk))
+        alvo = ModeloAvaliacao.objects.select_related("ano_letivo", "rede", "escola").get(
+            pk=_inteiro(pk)
+        )
     except ModeloAvaliacao.DoesNotExist as exc:
         raise Http404 from exc
-    _rede_administrada(request, alvo.rede_id)  # 404 fora, 403 sem ser administrador
+    _autorizar_modelo(request, alvo)
     erro = None
     if request.method == "POST":
         try:
@@ -922,6 +933,15 @@ def boletim_responsavel(request, pk):
     )
 
 
+def _autorizar_modelo(request, alvo):
+    """Modelo da rede: administrador da rede. Modelo de escola: administrador da rede ou gestor
+    da escola quando a rede permite personalizar. 404 fora do escopo, 403 sem papel."""
+    if alvo.escola_id is None:
+        return _rede_administrada(request, alvo.rede_id)
+    policies.obter_escola(request.user, alvo.escola_id)
+    return _autorizar_escopo_modelo(request.user, alvo.rede, alvo.escola)
+
+
 def _decimal_simulador(texto, rotulo, maximo=None):
     """Número do formulário do simulador; vazio = None; inválido = ValidationError."""
     from decimal import Decimal, InvalidOperation
@@ -945,10 +965,12 @@ def simulador(request, pk):
     from decimal import Decimal
 
     try:
-        alvo = ModeloAvaliacao.objects.select_related("ano_letivo").get(pk=_inteiro(pk))
+        alvo = ModeloAvaliacao.objects.select_related("ano_letivo", "rede", "escola").get(
+            pk=_inteiro(pk)
+        )
     except ModeloAvaliacao.DoesNotExist as exc:
         raise Http404 from exc
-    _rede_administrada(request, alvo.rede_id)  # 404 fora, 403 sem ser administrador
+    _autorizar_modelo(request, alvo)
     periodos = list(PeriodoLetivo.objects.filter(ano_letivo=alvo.ano_letivo).order_by("ordem"))
     parametros = parametros_da_regra(getattr(alvo, "regra", None))
     campos = {f"n_{p.ordem}": request.POST.get(f"n_{p.ordem}", "") for p in periodos}
@@ -1173,6 +1195,74 @@ def recuperacao(request, pk):
         {
             "grade": grade,
             "linhas": linhas,
+            "erro": erro,
+            "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
+        },
+    )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def escola_modelos(request, pk):
+    """Modelos de avaliação próprios da escola (personalização); regras nos serviços."""
+    escola = policies.obter_escola(request.user, _inteiro(pk))  # 404 fora do escopo
+    _autorizar_escopo_modelo(request.user, escola.rede, escola)  # 403 sem papel/chave
+    anos = list(AnoLetivo.objects.filter(rede_id=escola.rede_id).order_by("-ano"))
+    dados = request.POST if request.method == "POST" else request.GET
+    ano = next((a for a in anos if str(a.pk) == dados.get("ano")), anos[0] if anos else None)
+    erro = None
+    if request.method == "POST" and ano is not None:
+        acao = request.POST.get("acao")
+        try:
+            if acao == "criar":
+                modalidade = request.POST.get("modalidade", "")
+                criar_modelo(
+                    request.user,
+                    ano.pk,
+                    nome=request.POST.get("nome", ""),
+                    modalidade=modalidade,
+                    escola_id=escola.pk,
+                    etapa_id=_id_ou_none(request.POST.get("etapa")),
+                    disciplina_id=_id_ou_none(request.POST.get("disciplina")),
+                    escala_id=_id_ou_none(request.POST.get("escala")),
+                    pontuacao_total=request.POST.get("pontuacao_total", "10"),
+                    criterios=(
+                        _criterios_do_texto(request.POST.get("criterios", ""))
+                        if modalidade == Modalidade.NOTA_NUMERICA
+                        else None
+                    ),
+                    request=request,
+                )
+            elif acao in ("publicar", "nova_versao"):
+                alvo = ModeloAvaliacao.objects.filter(
+                    pk=_inteiro(request.POST.get("modelo")), ano_letivo=ano, escola=escola
+                ).first()
+                if alvo is None:
+                    raise Http404
+                servico = publicar_modelo if acao == "publicar" else nova_versao
+                servico(request.user, alvo.pk, request=request)
+            else:
+                raise ValidationError("Ação inválida.")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        else:
+            return redirect(f"{request.path}?ano={ano.pk}&salvo=1")
+    return render(
+        request,
+        "portal/escola_modelos.html",
+        {
+            "escola": escola,
+            "anos": anos,
+            "ano": ano,
+            "modelos": ModeloAvaliacao.objects.filter(ano_letivo=ano, escola=escola)
+            .select_related("etapa", "disciplina")
+            .order_by("nome", "-versao")
+            if ano
+            else [],
+            "modalidades": Modalidade.choices,
+            "etapas": Etapa.objects.filter(rede_id=escola.rede_id).order_by("nome"),
+            "disciplinas": Disciplina.objects.filter(rede_id=escola.rede_id).order_by("nome"),
+            "escalas": EscalaAvaliativa.objects.filter(rede_id=escola.rede_id).order_by("nome"),
             "erro": erro,
             "salvo": request.method == "GET" and request.GET.get("salvo") == "1",
         },
