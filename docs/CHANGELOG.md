@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 20: personalização pela escola)
+- Tela `/escolas/<id>/modelos/?ano=` (GET/POST, CSRF): administrador da rede, superusuário ou **gestor da escola quando a rede ligou `escola_pode_personalizar`** criam, publicam e versionam modelos de avaliação próprios da escola (escola fixada no servidor; etapa/disciplina opcionais). Chave desligada, secretaria, professor: 403; outra escola/rede: 404. As telas `/modelos/<id>/` e `/modelos/<id>/simulador/` passam a aceitar o gestor para modelos da própria escola (modelo da rede continua só do administrador da rede). Link "Modelos de avaliação da escola" na turma, só para quem pode.
+- 9 testes novos (929 em PostgreSQL, 915 em SQLite).
 ### Alterado (Fase 6, fatia 19: coordenador no portal)
 - Com a chave `coordenador_pode_lancar` ligada na rede, o coordenador da escola passa a ver a turma e a usar as telas de notas, avaliações por critério, conceitos e recuperação (mesma checagem dos serviços, `_exigir_pode_lancar_nota`). Continua sem frequência, boletim, parecer, fechamento e conselho (403/404; links ocultos). Chave desligada, outra escola ou professor de outra disciplina: sem acesso. A turma mostra o link de frequência só a quem pode registrá-la.
 - 7 testes novos (920 em PostgreSQL, 906 em SQLite).
