@@ -131,3 +131,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 21 (navegador)
 - Verificado no Chromium: console/CSP, rótulos, overflow e alvos de toque nas 16 telas (só como administrador, dados de teste). NÃO verificado: leitor de tela real, navegação só por teclado, zoom 200%, Safari/Firefox, telas como professor/responsável/aluno, estados de erro, contraste medido em pixels (só pelos tokens), tabela de fechamento no celular ainda exige rolagem lateral na coluna Ação. A verificação foi feita com script descartável (não está no repositório).
+
+## Fase 6, fatia 22 (teclado e zoom)
+- Verificado no Chromium: ordem de Tab e contorno no painel/turma (professor) e painel (responsável), salto para o conteúdo, reflow a 200% em 320 px nesses dois. NÃO verificado: leitor de tela real (NVDA/VoiceOver/TalkBack), teclado em todas as telas e formulários, reflow nas demais telas com texto a 200%, Firefox/Safari, aluno (não existe tela). A verificação foi por script descartável.

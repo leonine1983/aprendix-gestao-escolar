@@ -22,7 +22,8 @@
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="periodo" value="{{ periodo.pk }}">
-  <table>
+  <div class="rolagem">
+<table>
     <caption class="so-leitor">Notas do período {{ periodo.nome }}</caption>
     <thead><tr><th scope="col">Estudante</th><th scope="col">Nota (0 a 10)</th></tr></thead>
     <tbody>
@@ -36,6 +37,7 @@
     {% endfor %}
     </tbody>
   </table>
+</div>
   {% if linhas %}<p><button type="submit" class="primario">Salvar notas</button></p>{% endif %}
 </form>
 {% else %}

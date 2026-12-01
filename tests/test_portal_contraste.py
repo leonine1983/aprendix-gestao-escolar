@@ -64,3 +64,20 @@ def test_campos_e_botoes_usam_a_borda_de_campo():
     for seletor in ("input[type=text]", "textarea {", "button, .primario"):
         i = css.index(seletor)
         assert "var(--borda-campo)" in css[i : css.index("}", i)], seletor
+
+
+TEMPLATES = CSS.parent.parent.parent / "templates/portal"
+
+
+@pytest.mark.parametrize("arquivo", sorted(p.name for p in TEMPLATES.glob("*.html")))
+def test_toda_tabela_fica_num_conteiner_de_rolagem(arquivo):
+    """Reflow (WCAG 1.4.10): tabela larga rola dentro do contêiner, não a página inteira."""
+    html = (TEMPLATES / arquivo).read_text()
+    assert html.count("<table") == html.count('class="rolagem"'), arquivo
+    assert "tabela-rolavel" not in html, arquivo  # classe que não existe no CSS
+
+
+def test_css_do_conteiner_de_rolagem_e_da_grade_de_cartoes():
+    css = CSS.read_text()
+    assert ".rolagem { overflow-x: auto; position: relative; }" in css  # prende o texto oculto
+    assert "minmax(min(15rem, 100%), 1fr)" in css  # coluna nunca maior que a tela
