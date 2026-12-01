@@ -384,6 +384,39 @@ def configuracao_avaliacao(request, pk):
     )
 
 
+def _data_do_texto(texto):
+    """Aceita dd/mm/aaaa ou aaaa-mm-dd; qualquer outra coisa vira erro de validação."""
+    texto = texto.strip()
+    try:
+        if "/" in texto:
+            dia, mes, ano = texto.split("/")
+            return date(int(ano), int(mes), int(dia))
+        return date.fromisoformat(texto)
+    except (ValueError, TypeError) as exc:
+        raise ValidationError(f"Data inválida: {texto[:20]}.") from exc
+
+
+def _periodos_do_texto(texto, maximo=24):
+    """Uma linha por período: `Nome - início - fim`. Datas operacionais ficam em branco."""
+    periodos = []
+    for numero, linha in enumerate((texto or "").splitlines(), start=1):
+        if not linha.strip():
+            continue
+        if len(periodos) >= maximo:
+            raise ValidationError("Linhas demais.")
+        partes = linha.rsplit(" - ", 2)
+        if len(partes) != 3:
+            raise ValidationError(f"Linha {numero}: use Nome - início - fim.")
+        periodos.append(
+            {
+                "nome": partes[0],
+                "inicio": _data_do_texto(partes[1]),
+                "fim": _data_do_texto(partes[2]),
+            }
+        )
+    return periodos
+
+
 def _niveis_do_texto(texto):
     """Uma linha por nível, no formato `SIGLA - descrição`."""
     niveis = []
@@ -621,6 +654,14 @@ def periodos(request, pk):
             if request.POST.get("acao") == "modelo":
                 configurar_periodos(
                     request.user, ano.pk, request.POST.get("modelo", ""), request=request
+                )
+            elif request.POST.get("acao") == "personalizado":
+                configurar_periodos(
+                    request.user,
+                    ano.pk,
+                    "personalizado",
+                    _periodos_do_texto(request.POST.get("periodos", "")),
+                    request=request,
                 )
             elif request.POST.get("acao") == "ajustar":
                 campos = {c: request.POST.get(c, "").strip() or None for c in CAMPOS_OPERACIONAIS}

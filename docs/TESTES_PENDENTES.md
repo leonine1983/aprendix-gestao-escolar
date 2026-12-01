@@ -134,3 +134,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 22 (teclado e zoom)
 - Verificado no Chromium: ordem de Tab e contorno no painel/turma (professor) e painel (responsável), salto para o conteúdo, reflow a 200% em 320 px nesses dois. NÃO verificado: leitor de tela real (NVDA/VoiceOver/TalkBack), teclado em todas as telas e formulários, reflow nas demais telas com texto a 200%, Firefox/Safari, aluno (não existe tela). A verificação foi por script descartável.
+
+## Fase 6, fatia 23
+- Mutações mortas: separador do nome, ordem dia/mês, ação enviada ao serviço. Mutante equivalente: limite de linhas na tela (o serviço já limita a quantidade de períodos); serve só para não processar entradas enormes. Pendente: a suíte completa em PostgreSQL já passa de 2 minutos (rodar em segundo plano); navegador real não verificado para esta seção.

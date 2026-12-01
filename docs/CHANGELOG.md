@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 23: períodos personalizados)
+- A tela `/anos/<id>/periodos/` ganhou "Períodos personalizados": uma linha por período no formato `Nome - início - fim` (datas dd/mm/aaaa ou aaaa-mm-dd; nome pode conter hífens), repassada a `configurar_periodos(..., "personalizado", ...)`. Ordem, sobreposição, limites do ano letivo, máximo de períodos e recusa com notas lançadas continuam no serviço; erros aparecem como mensagem sem alterar nada. Prazos e recuperação são ajustados depois pelos formulários existentes. Só administrador da rede.
+- 15 testes novos (989 em PostgreSQL, 975 + 14 ignorados em SQLite).
 ### Corrigido (Fase 6, fatia 22: teclado, zoom e outros perfis)
 - Verificação no Chromium como **professor** (9 telas) e como **responsável** (painel e boletim), em 375 px e 1280 px: sem erros de console/CSP, rótulos ou overflow. Teclado: o primeiro Tab vai ao "Pular para o conteúdo" (com contorno visível), Enter leva o foco ao `main`, todos os elementos focados têm contorno de pelo menos 2 px e o foco volta ao início depois do último (sem armadilha). Com `prefers-reduced-motion` ativo o CSS responde.
 - Reflow com texto a 200% em 320 px: achado e corrigido (grade de cartões com coluna mínima de 15 rem; seis telas com tabela sem contêiner de rolagem). Agora a página não rola de lado no painel nem na turma.
