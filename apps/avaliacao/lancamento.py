@@ -279,6 +279,55 @@ def excluir_avaliacao(usuario, avaliacao_id, *, request=None):
     av.delete()
 
 
+@transaction.atomic
+def editar_avaliacao(usuario, avaliacao_id, *, descricao=None, pontuacao_maxima=None, request=None):
+    """Muda a descrição; a pontuação só muda sem notas (senão alteraria notas já feitas)."""
+    av, grade = _obter_avaliacao(usuario, avaliacao_id)
+    prazos.exigir_lancamento_aberto(usuario, grade, av.periodo)
+    TurmaDisciplina.objects.select_for_update().get(pk=grade.pk)
+    av = Avaliacao.objects.select_related("criterio").get(pk=av.pk)
+    nova_descricao, novos_pontos = av.descricao, av.pontuacao_maxima
+    if descricao is not None:
+        nova_descricao = " ".join(str(descricao).split())
+        if not nova_descricao or len(nova_descricao) > 120:
+            raise ValidationError("Descrição inválida (até 120 caracteres).")
+    outras = Avaliacao.objects.filter(
+        turma_disciplina=grade, periodo=av.periodo, criterio=av.criterio
+    ).exclude(pk=av.pk)
+    if outras.filter(descricao__iexact=nova_descricao).exists():
+        raise ValidationError("Já existe avaliação com esta descrição neste critério.")
+    if pontuacao_maxima is not None:
+        novos_pontos = _pontos(pontuacao_maxima)
+        if novos_pontos <= 0:
+            raise ValidationError("A pontuação da avaliação deve ser positiva.")
+        if novos_pontos != av.pontuacao_maxima:
+            if av.notas.exists():
+                raise ValidationError("A avaliação já tem notas: só a descrição pode ser alterada.")
+            usado = outras.aggregate(t=Sum("pontuacao_maxima"))["t"] or 0
+            if usado + novos_pontos > av.criterio.pontuacao_maxima:
+                raise ValidationError(
+                    f"O critério '{av.criterio.nome}' tem {av.criterio.pontuacao_maxima} pontos; "
+                    f"já distribuídos {usado} nas outras avaliações."
+                )
+    if (nova_descricao, novos_pontos) == (av.descricao, av.pontuacao_maxima):
+        return av  # nada mudou: sem escrita e sem auditoria
+    antes = {"descricao": av.descricao, "pontuacao_maxima": str(av.pontuacao_maxima)}
+    av.descricao, av.pontuacao_maxima = nova_descricao, novos_pontos
+    av.save(update_fields=["descricao", "pontuacao_maxima"])
+    registrar(
+        "avaliacao.editada",
+        "Avaliacao",
+        av.pk,
+        usuario=usuario,
+        escola_id=grade.turma.escola_id,
+        antes=antes,
+        depois={"descricao": nova_descricao, "pontuacao_maxima": str(novos_pontos)},
+        contexto=_contexto(usuario, grade.turma.escola, {"turma_disciplina_id": grade.pk}),
+        request=request,
+    )
+    return av
+
+
 def exigir_lancamento_direto(grade):
     """Recusa o lançamento direto quando a disciplina usa critérios."""
     if usa_criterios(grade) is not None:

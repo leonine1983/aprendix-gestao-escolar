@@ -42,6 +42,7 @@ from apps.avaliacao.fechamento import (
 )
 from apps.avaliacao.lancamento import (
     criar_avaliacao,
+    editar_avaliacao,
     excluir_avaliacao,
     lancar_notas_avaliacao,
     usa_criterios,
@@ -727,6 +728,22 @@ def avaliacoes(request, pk):
                 if alvo is None:
                     raise Http404
                 excluir_avaliacao(request.user, alvo.pk, request=request)
+            elif request.POST.get("acao") == "editar":
+                alvo = Avaliacao.objects.filter(
+                    pk=_inteiro(request.POST.get("avaliacao")),
+                    turma_disciplina=grade,
+                    periodo=escolhido,
+                ).first()
+                if alvo is None:
+                    raise Http404
+                pontos = request.POST.get("pontuacao_maxima")
+                editar_avaliacao(
+                    request.user,
+                    alvo.pk,
+                    descricao=request.POST.get("descricao"),  # ausente = não muda
+                    pontuacao_maxima=_numero(pontos) if pontos else None,
+                    request=request,
+                )
             else:
                 raise ValidationError("Ação inválida.")
         except ValidationError as exc:

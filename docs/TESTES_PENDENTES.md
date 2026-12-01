@@ -137,3 +137,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 23
 - Mutações mortas: separador do nome, ordem dia/mês, ação enviada ao serviço. Mutante equivalente: limite de linhas na tela (o serviço já limita a quantidade de períodos); serve só para não processar entradas enormes. Pendente: a suíte completa em PostgreSQL já passa de 2 minutos (rodar em segundo plano); navegador real não verificado para esta seção.
+
+## Fase 6, fatia 24
+- Mutações mortas: trava de notas, limite do critério, prazo/período fechado, retorno sem mudança, soma só das outras avaliações. Não coberto: corrida de duas edições simultâneas (a trava é `select_for_update` na disciplina, sem teste de concorrência); navegador real; troca de critério da avaliação (não permitida: excluir e recriar).
