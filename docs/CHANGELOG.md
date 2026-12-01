@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Corrigido (Fase 6, fatia 21: verificação em navegador real)
+- Primeira verificação no Chromium (Playwright, servidor de teste, 16 telas do portal em 375 px e 1280 px, logado como administrador): sem erros de console nem violações de CSP, sem campos sem rótulo, 1 `h1` e `main` em todas. Problemas achados e corrigidos: (1) rolagem horizontal da página no celular em fechamento, recuperação e modelos (classe CSS inexistente `tabela-rolavel`; célula `so-leitor` absoluta escapava do contêiner de rolagem); (2) alvos de toque menores que 24 px em links de tabela/lista/navegação e em caixas de seleção encolhidas; (3) campos sem `type` sem o estilo de campo; (4) borda de campos e botões com contraste 1,35:1 (mínimo 3:1, WCAG 1.4.11): novo token `--borda-campo` (≥ 4,3:1 nos dois temas); (5) simulador mostrava nomes internos da regra (`substitui_se_maior`) e rótulos ao lado dos campos.
+- 23 testes de contraste (texto 4,5:1 e borda de campo 3:1, tema claro e escuro) sobre os tokens do CSS (952 em PostgreSQL, 938 em SQLite).
 ### Adicionado (Fase 6, fatia 20: personalização pela escola)
 - Tela `/escolas/<id>/modelos/?ano=` (GET/POST, CSRF): administrador da rede, superusuário ou **gestor da escola quando a rede ligou `escola_pode_personalizar`** criam, publicam e versionam modelos de avaliação próprios da escola (escola fixada no servidor; etapa/disciplina opcionais). Chave desligada, secretaria, professor: 403; outra escola/rede: 404. As telas `/modelos/<id>/` e `/modelos/<id>/simulador/` passam a aceitar o gestor para modelos da própria escola (modelo da rede continua só do administrador da rede). Link "Modelos de avaliação da escola" na turma, só para quem pode.
 - 9 testes novos (929 em PostgreSQL, 915 em SQLite).

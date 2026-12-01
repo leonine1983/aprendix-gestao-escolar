@@ -128,3 +128,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 20
 - Mutações mortas: escola vinda do formulário, autorização da tela, filtro de escola na publicação, regra de escopo nas telas individuais, link. Pendente: sem aviso sobre qual modelo prevalece (precedência disciplina > etapa > escola > rede) na tela; gestor só vê modelos de escola (não os da rede, para comparar); navegador real.
+
+## Fase 6, fatia 21 (navegador)
+- Verificado no Chromium: console/CSP, rótulos, overflow e alvos de toque nas 16 telas (só como administrador, dados de teste). NÃO verificado: leitor de tela real, navegação só por teclado, zoom 200%, Safari/Firefox, telas como professor/responsável/aluno, estados de erro, contraste medido em pixels (só pelos tokens), tabela de fechamento no celular ainda exige rolagem lateral na coluna Ação. A verificação foi feita com script descartável (não está no repositório).

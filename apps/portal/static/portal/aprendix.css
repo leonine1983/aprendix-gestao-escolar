@@ -1,13 +1,13 @@
 /* Design system Aprendix (v0): tokens, tema claro/escuro, foco visível, movimento reduzido. */
 :root {
   --fundo: #f6f7fb; --superficie: #ffffff; --texto: #1b2236; --suave: #5a6379;
-  --primaria: #2447b8; --primaria-texto: #ffffff; --borda: #d9deea; --ok: #1d7a46; --alerta: #9a5b00;
+  --primaria: #2447b8; --primaria-texto: #ffffff; --borda: #d9deea; --borda-campo: #6b7488; --ok: #1d7a46; --alerta: #9a5b00;
   --raio: 12px; --espaco: 1rem; --foco: #ffb000;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --fundo: #12151f; --superficie: #1b2030; --texto: #eef1f8; --suave: #a7b0c6;
-    --primaria: #8fa8ff; --primaria-texto: #0d1330; --borda: #2f3750; --ok: #6fd39a; --alerta: #f0b45a;
+    --primaria: #8fa8ff; --primaria-texto: #0d1330; --borda: #2f3750; --borda-campo: #7f8aa8; --ok: #6fd39a; --alerta: #f0b45a;
   }
 }
 * { box-sizing: border-box; }
@@ -32,7 +32,7 @@ button.link { background: none; border: 0; color: var(--primaria); font: inherit
 .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
   padding: var(--espaco); display: flex; flex-direction: column; gap: .25rem; }
 .cartao a { min-height: 44px; display: inline-flex; align-items: center; }
-.rolagem { overflow-x: auto; }
+.rolagem { overflow-x: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; background: var(--superficie);
   border: 1px solid var(--borda); border-radius: var(--raio); }
 th, td { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid var(--borda); }
@@ -53,16 +53,21 @@ thead th { font-size: .85rem; color: var(--suave); }
 .aviso.ok { border-color: var(--ok); color: var(--ok); }
 .aviso.erro { border-color: var(--alerta); color: var(--alerta); }
 .linha-form { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 1rem 0; }
-input[type=date], input[type=number] { min-height: 44px; padding: 0 .5rem; border: 1px solid var(--borda);
+input[type=date], input[type=number] { min-height: 44px; padding: 0 .5rem; border: 1px solid var(--borda-campo);
   border-radius: 8px; background: var(--superficie); color: var(--texto); font: inherit; }
-button, .primario { min-height: 44px; padding: 0 1rem; border-radius: 8px; border: 1px solid var(--borda);
+button, .primario { min-height: 44px; padding: 0 1rem; border-radius: 8px; border: 1px solid var(--borda-campo);
   background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
 button.primario { background: var(--primaria); color: var(--primaria-texto); border-color: var(--primaria); }
 .opcoes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .opcoes label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
-input[type=text], select { min-height: 44px; padding: 0 .5rem; border: 1px solid var(--borda);
+input[type=text], input:not([type]), input[inputmode], select { min-height: 44px; padding: 0 .5rem; border: 1px solid var(--borda-campo);
   border-radius: 8px; background: var(--superficie); color: var(--texto); font: inherit; }
-textarea { display: block; width: 100%; margin: .25rem 0 1rem; padding: .5rem; border: 1px solid var(--borda);
+textarea { display: block; width: 100%; margin: .25rem 0 1rem; padding: .5rem; border: 1px solid var(--borda-campo);
   border-radius: 8px; background: var(--superficie); color: var(--texto); font: inherit; }
 .chaves { border: 1px solid var(--borda); border-radius: var(--raio); padding: var(--espaco); background: var(--superficie); }
 .chaves label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
+/* Alvos de toque de pelo menos 44 px em links de tabelas, navegação e voltar (WCAG 2.2, 2.5.8) */
+table a, nav a, main > p > a, section > p > a, li > a { display: inline-flex; align-items: center; min-height: 44px; }
+nav a { margin-right: 1rem; }
+input[type=checkbox] { width: 24px; height: 24px; flex-shrink: 0; }
+form > p > label { display: block; margin-bottom: .25rem; }
