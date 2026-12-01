@@ -28,7 +28,8 @@
   {% csrf_token %}
   <input type="hidden" name="periodo" value="{{ periodo.pk }}">
   {% if habilidade %}<input type="hidden" name="descritor" value="{{ descritor }}">{% endif %}
-  <table>
+  <div class="rolagem">
+<table>
     <caption class="so-leitor">Lançamento do período {{ periodo.nome }}</caption>
     <thead><tr><th scope="col">Estudante</th><th scope="col">Nível</th></tr></thead>
     <tbody>
@@ -47,6 +48,7 @@
     {% endfor %}
     </tbody>
   </table>
+</div>
   {% if linhas %}<p><button type="submit" class="primario">Salvar</button></p>{% endif %}
 </form>
 {% else %}

@@ -10,7 +10,8 @@
 
 <form method="post">
   {% csrf_token %}
-  <table>
+  <div class="rolagem">
+<table>
     <caption class="so-leitor">Notas da avaliação</caption>
     <thead><tr><th scope="col">Estudante</th><th scope="col">Pontos (0 a {{ av.pontuacao_maxima }})</th></tr></thead>
     <tbody>
@@ -24,6 +25,7 @@
     {% endfor %}
     </tbody>
   </table>
+</div>
   {% if linhas %}<p><button type="submit" class="primario">Salvar notas</button></p>{% endif %}
 </form>
 {% endblock %}

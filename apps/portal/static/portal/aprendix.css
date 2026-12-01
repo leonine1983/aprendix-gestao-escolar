@@ -28,8 +28,8 @@ button.link { background: none; border: 0; color: var(--primaria); font: inherit
   min-height: 44px; padding: 0 .5rem; text-decoration: underline; }
 .suave { color: var(--suave); }
 .cartoes { list-style: none; padding: 0; display: grid; gap: var(--espaco);
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.cartao { overflow-wrap: anywhere; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
   padding: var(--espaco); display: flex; flex-direction: column; gap: .25rem; }
 .cartao a { min-height: 44px; display: inline-flex; align-items: center; }
 .rolagem { overflow-x: auto; position: relative; }

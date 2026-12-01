@@ -20,6 +20,7 @@
 </form>
 
 {% if periodo %}
+<div class="rolagem">
 <table>
   <caption class="so-leitor">Avaliações do período {{ periodo.nome }}</caption>
   <thead><tr><th scope="col">Avaliação</th><th scope="col">Critério</th><th scope="col">Pontos</th><th scope="col">Notas</th><th scope="col"><span class="so-leitor">Ações</span></th></tr></thead>
@@ -46,6 +47,7 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 
 <h2>Nova avaliação</h2>
 <form method="post">

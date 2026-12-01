@@ -19,7 +19,8 @@
   {% csrf_token %}
   <input type="hidden" name="data" value="{{ data|date:'Y-m-d' }}">
   <input type="hidden" name="numero" value="{{ numero }}">
-  <table>
+  <div class="rolagem">
+<table>
     <caption class="so-leitor">Frequência de {{ data|date:"d/m/Y" }}, aula {{ numero }}</caption>
     <thead><tr><th scope="col">Estudante</th><th scope="col">Situação</th></tr></thead>
     <tbody>
@@ -40,6 +41,7 @@
     {% endfor %}
     </tbody>
   </table>
+</div>
   {% if linhas %}<p><button type="submit" class="primario">Salvar frequência</button></p>{% endif %}
 </form>
 {% endblock %}
