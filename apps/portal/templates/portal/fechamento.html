@@ -9,7 +9,7 @@
 {% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
 {% if ano_fechado %}<p class="aviso">O ano desta turma já está fechado: períodos não podem ser fechados nem reabertos.</p>{% endif %}
 
-<div class="tabela-rolavel">
+<div class="rolagem">
 <table>
   <caption class="so-leitor">Períodos da turma</caption>
   <thead><tr><th scope="col">Período</th><th scope="col">Situação</th><th scope="col">Notas sem lançamento</th><th scope="col">Ação</th></tr></thead>
@@ -49,7 +49,7 @@
 
 <h2>Fechamento do ano</h2>
 {% if ano_fechado %}
-<div class="tabela-rolavel">
+<div class="rolagem">
 <table>
   <caption class="so-leitor">Resultados finais</caption>
   <thead><tr><th scope="col">Estudante</th><th scope="col">Resultado</th></tr></thead>
