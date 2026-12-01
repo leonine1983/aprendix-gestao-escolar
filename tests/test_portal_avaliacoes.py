@@ -179,3 +179,98 @@ def test_periodo_invalido_na_url_e_acao_invalida(client, pa):
     assert client.get(url(pa), {"periodo": "lixo"}).status_code == 200
     r = client.post(url(pa), {"periodo": pa.p1.pk, "acao": "x"})
     assert r.status_code == 200 and "Ação inválida" in r.content.decode()
+
+
+def editar(client, pa, av, periodo=None, **campos):
+    return client.post(
+        url(pa),
+        {"periodo": (periodo or pa.p1).pk, "acao": "editar", "avaliacao": av, **campos},
+    )
+
+
+def test_edita_descricao_e_pontos_e_audita(client, pa):
+    from apps.auditoria.models import RegistroAuditoria
+
+    logar(client, pa.u.prof_a1)
+    criar(client, pa)
+    a = Avaliacao.objects.get()
+    r = editar(client, pa, a.pk, descricao="  Prova  final ", pontuacao_maxima="5,5")
+    assert r.status_code == 302 and "salvo=1" in r["Location"]
+    a.refresh_from_db()
+    assert a.descricao == "Prova final" and a.pontuacao_maxima == Decimal("5.50")
+    reg = RegistroAuditoria.objects.get(acao="avaliacao.editada")
+    assert reg.antes["descricao"] == "Prova 1" and reg.depois["pontuacao_maxima"] == "5.50"
+    editar(client, pa, a.pk, descricao="Prova final", pontuacao_maxima="5,5")  # nada mudou
+    assert RegistroAuditoria.objects.filter(acao="avaliacao.editada").count() == 1
+
+
+def test_com_notas_so_a_descricao_muda(client, pa):
+    logar(client, pa.u.prof_a1)
+    criar(client, pa)
+    a = Avaliacao.objects.get()
+    client.post(reverse("portal:notas_avaliacao", args=[a.pk]), {f"n_{pa.m_joao.pk}": "3"})
+    r = editar(client, pa, a.pk, descricao="Renomeada", pontuacao_maxima="5")
+    assert r.status_code == 200 and "já tem notas" in r.content.decode()
+    a.refresh_from_db()
+    assert a.descricao == "Prova 1" and a.pontuacao_maxima == Decimal("4.50")
+    assert editar(client, pa, a.pk, descricao="Renomeada").status_code == 302  # sem pontos
+    a.refresh_from_db()
+    assert a.descricao == "Renomeada"
+    html = client.get(url(pa), {"periodo": pa.p1.pk}).content.decode()
+    assert f'id="ep{a.pk}"' not in html and f'id="ed{a.pk}"' in html
+
+
+def test_nao_estoura_o_criterio_nem_repete_descricao(client, pa):
+    logar(client, pa.u.prof_a1)
+    criar(client, pa, descricao="A", pontos="4")
+    criar(client, pa, descricao="B", pontos="2")
+    a, b = Avaliacao.objects.order_by("id")
+    r = editar(client, pa, a.pk, pontuacao_maxima="4,5")  # 4,5 + 2 > 6
+    assert r.status_code == 200 and "nas outras avaliações" in r.content.decode()
+    assert editar(client, pa, a.pk, pontuacao_maxima="4").status_code == 302  # igual: ok
+    r = editar(client, pa, b.pk, descricao="a")
+    assert r.status_code == 200 and "Já existe" in r.content.decode()
+    assert editar(client, pa, a.pk, pontuacao_maxima="3").status_code == 302  # diminuir cabe
+    a.refresh_from_db()
+    assert a.pontuacao_maxima == Decimal("3.00")
+
+
+@pytest.mark.parametrize(
+    "campos",
+    [
+        {"descricao": ""},
+        {"descricao": "x" * 121},
+        {"pontuacao_maxima": "0"},
+        {"pontuacao_maxima": "abc"},
+        {"pontuacao_maxima": "-1"},
+    ],
+)
+def test_edicao_invalida_nao_altera(client, pa, campos):
+    logar(client, pa.u.prof_a1)
+    criar(client, pa)
+    a = Avaliacao.objects.get()
+    r = editar(client, pa, a.pk, **campos)
+    assert r.status_code == 200 and 'role="alert"' in r.content.decode()
+    a.refresh_from_db()
+    assert a.descricao == "Prova 1" and a.pontuacao_maxima == Decimal("4.50")
+
+
+def test_edicao_bloqueada_por_periodo_fechado_acesso_e_ids(client, pa):
+    logar(client, pa.u.prof_a1)
+    criar(client, pa)
+    a = Avaliacao.objects.get()
+    for ruim in ("lixo", "999999", ""):
+        assert editar(client, pa, ruim, descricao="X").status_code == 404
+    logar(client, pa.prof2)
+    assert editar(client, pa, a.pk, descricao="X").status_code == 403
+    logar(client, pa.u.gestor_b1)
+    assert editar(client, pa, a.pk, descricao="X").status_code == 404
+    logar(client, pa.u.prof_a1)
+    assert (
+        editar(client, pa, a.pk, periodo=pa.p2, descricao="X").status_code == 404
+    )  # outro período
+    fechar_periodo(pa.u.gestor_a1, pa.t_a1.pk, pa.p1.pk, permitir_pendencias=True)
+    r = editar(client, pa, a.pk, descricao="X")
+    assert r.status_code == 200 and "fechado" in r.content.decode()
+    a.refresh_from_db()
+    assert a.descricao == "Prova 1"

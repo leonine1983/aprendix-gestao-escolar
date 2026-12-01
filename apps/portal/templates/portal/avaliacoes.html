@@ -32,6 +32,18 @@
       <td>{{ a.pontuacao_maxima }}</td>
       <td>{{ a.total_notas }}</td>
       <td>
+        <form method="post" class="linha-form">{% csrf_token %}
+          <input type="hidden" name="periodo" value="{{ periodo.pk }}">
+          <input type="hidden" name="acao" value="editar">
+          <input type="hidden" name="avaliacao" value="{{ a.pk }}">
+          <label class="so-leitor" for="ed{{ a.pk }}">Descrição de {{ a.descricao }}</label>
+          <input type="text" id="ed{{ a.pk }}" name="descricao" value="{{ a.descricao }}" maxlength="120">
+          {% if not a.total_notas %}
+          <label class="so-leitor" for="ep{{ a.pk }}">Pontos de {{ a.descricao }}</label>
+          <input id="ep{{ a.pk }}" name="pontuacao_maxima" inputmode="decimal" value="{{ a.pontuacao_maxima }}">
+          {% endif %}
+          <button type="submit">Salvar</button>
+        </form>
         {% if not a.total_notas %}
         <form method="post">{% csrf_token %}
           <input type="hidden" name="periodo" value="{{ periodo.pk }}">

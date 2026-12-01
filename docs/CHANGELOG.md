@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 6, fatia 24: edição de avaliação por critério)
+- Novo serviço `editar_avaliacao` (lancamento.py): muda a descrição (1–120 caracteres, sem repetir no critério) e, **somente enquanto a avaliação não tem notas**, a pontuação (positiva; soma das avaliações do critério não pode passar dos pontos do critério). Mesma autorização, prazo/período fechado e trava por disciplina de criar/excluir. Sem mudança = sem escrita nem auditoria; com mudança grava `avaliacao.editada` (antes/depois com descrição e pontos).
+- Tela `/disciplinas/<id>/avaliacoes/`: formulário "Salvar" em cada avaliação (campo de pontos só aparece sem notas); ação ausente de descrição no POST significa "não mudar".
+- 9 testes novos (998 em PostgreSQL, 984 + 14 ignorados em SQLite).
 ### Adicionado (Fase 6, fatia 23: períodos personalizados)
 - A tela `/anos/<id>/periodos/` ganhou "Períodos personalizados": uma linha por período no formato `Nome - início - fim` (datas dd/mm/aaaa ou aaaa-mm-dd; nome pode conter hífens), repassada a `configurar_periodos(..., "personalizado", ...)`. Ordem, sobreposição, limites do ano letivo, máximo de períodos e recusa com notas lançadas continuam no serviço; erros aparecem como mensagem sem alterar nada. Prazos e recuperação são ajustados depois pelos formulários existentes. Só administrador da rede.
 - 15 testes novos (989 em PostgreSQL, 975 + 14 ignorados em SQLite).
