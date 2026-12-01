@@ -109,3 +109,82 @@ def test_pagina_de_configuracao_lista_os_anos(client, pp):
         reverse("portal:configuracao_avaliacao", args=[pp.rede_a.pk])
     ).content.decode()
     assert url(pp) in html
+
+
+def personalizar(client, pp, texto):
+    return client.post(url(pp), {"acao": "personalizado", "periodos": texto})
+
+
+def test_periodos_personalizados_substituem_a_configuracao(client, pp):
+    logar(client, pp.u.admin_a)
+    r = personalizar(
+        client,
+        pp,
+        "1ª etapa - 02/02/2026 - 30/06/2026\n2ª etapa - 2026-07-20 - 2026-12-10\n\n",
+    )
+    assert r.status_code == 302 and "salvo=1" in r["Location"]
+    lista = list(PeriodoLetivo.objects.filter(ano_letivo=pp.ano).order_by("ordem"))
+    assert [(p.nome, p.inicio, p.fim) for p in lista] == [
+        ("1ª etapa", date(2026, 2, 2), date(2026, 6, 30)),
+        ("2ª etapa", date(2026, 7, 20), date(2026, 12, 10)),
+    ]
+    assert "1ª etapa" in client.get(r["Location"]).content.decode()
+
+
+def test_nome_com_hifen_e_tres_periodos(client, pp):
+    logar(client, pp.u.admin_a)
+    texto = "Etapa A - inicial - 02/02/2026 - 30/04/2026\nB - 04/05/2026 - 31/08/2026\nC - 01/09/2026 - 10/12/2026"
+    assert personalizar(client, pp, texto).status_code == 302
+    assert PeriodoLetivo.objects.filter(ano_letivo=pp.ano).count() == 3
+    assert PeriodoLetivo.objects.filter(nome="Etapa A - inicial").exists()
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "",
+        "sem separador",
+        "A - 02/02/2026",
+        "A - 31/02/2026 - 30/06/2026",
+        "A - xx - yy",
+        "A - 30/06/2026 - 02/02/2026",  # fim antes do início
+        "A - 01/01/2026 - 30/06/2026",  # antes do ano letivo
+        "A - 02/02/2026 - 30/06/2026\nB - 15/06/2026 - 10/12/2026",  # sobreposição
+        "B - 15/06/2026 - 10/12/2026\nA - 02/02/2026 - 30/06/2026",  # fora de ordem
+        "A - 02/02/2026 - 30/06/2026 - 01/01/2027",
+        "\n".join(f"P{i} - 02/02/2026 - 03/02/2026" for i in range(30)),
+    ],
+)
+def test_entradas_invalidas_nao_alteram_nada(client, pp, texto):
+    antes = list(PeriodoLetivo.objects.filter(ano_letivo=pp.ano).values_list("nome", "pk"))
+    logar(client, pp.u.admin_a)
+    r = personalizar(client, pp, texto)
+    assert r.status_code == 200 and 'role="alert"' in r.content.decode()
+    assert list(PeriodoLetivo.objects.filter(ano_letivo=pp.ano).values_list("nome", "pk")) == antes
+
+
+def test_recusa_com_notas_lancadas_e_so_admin(client, pp):
+    lancar_nota(pp.u.prof_a1, pp.g_mat.pk, pp.m_joao.pk, pp.p1.pk, 7)
+    logar(client, pp.u.admin_a)
+    r = personalizar(client, pp, "A - 02/02/2026 - 30/06/2026")
+    assert r.status_code == 200 and "notas" in r.content.decode()
+    assert PeriodoLetivo.objects.filter(ano_letivo=pp.ano).count() == 2
+    logar(client, pp.u.gestor_a1)
+    assert personalizar(client, pp, "A - 02/02/2026 - 30/06/2026").status_code == 403
+    logar(client, pp.u.gestor_b1)
+    assert personalizar(client, pp, "A - 02/02/2026 - 30/06/2026").status_code == 404
+
+
+def test_csrf_e_formulario_na_tela(pp):
+    c = Client(enforce_csrf_checks=True)
+    logar(c, pp.u.admin_a)
+    assert (
+        c.post(
+            url(pp), {"acao": "personalizado", "periodos": "A - 02/02/2026 - 30/06/2026"}
+        ).status_code
+        == 403
+    )
+    c2 = Client()
+    logar(c2, pp.u.admin_a)
+    html = c2.get(url(pp)).content.decode()
+    assert 'value="personalizado"' in html and "Nome - início - fim" in html

@@ -18,6 +18,16 @@
   <span class="suave">Recusado se algum período já tiver notas.</span>
 </form>
 
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="personalizado">
+  <h2>Períodos personalizados</h2>
+  <p class="suave">Uma linha por período, no formato <code>Nome - início - fim</code> (datas como 02/02/2026). Os períodos precisam estar em ordem, sem sobreposição e dentro do ano letivo ({{ ano.inicio|date:"d/m/Y" }} a {{ ano.fim|date:"d/m/Y" }}). Os prazos podem ser ajustados depois. Recusado se algum período já tiver notas.</p>
+  <label for="id_periodos">Períodos</label>
+  <textarea id="id_periodos" name="periodos" rows="5"></textarea>
+  <p><button type="submit">Aplicar períodos personalizados</button></p>
+</form>
+
 {% for p in periodos %}
 <form method="post" class="cartao">
   {% csrf_token %}
