@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autorizar aplicativo — Aprendix</title>
+  <link rel="stylesheet" href="{% static 'identidade/entrar.css' %}">
+</head>
+<body>
+  <main>
+    {% if error %}
+      <h1>Não foi possível autorizar</h1>
+      <p class="erro" role="alert">{{ error.description }}</p>
+    {% else %}
+      <h1>Autorizar {{ application.name }}?</h1>
+      <p>O aplicativo pede permissão para:</p>
+      <ul>
+        {% for descricao in scopes_descriptions %}<li>{{ descricao }}</li>{% endfor %}
+      </ul>
+      <p>Você continua vendo apenas o que já pode ver no Aprendix. Pode revogar depois.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form %}{% if campo.is_hidden %}{{ campo }}{% endif %}{% endfor %}
+        {% if form.errors %}<p class="erro" role="alert">Pedido inválido. Volte ao aplicativo e tente de novo.</p>{% endif %}
+        <button type="submit" name="allow" value="Authorize">Autorizar</button>
+        <button type="submit">Cancelar</button>
+      </form>
+    {% endif %}
+  </main>
+</body>
+</html>

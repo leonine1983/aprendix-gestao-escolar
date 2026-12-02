@@ -12,6 +12,8 @@ paths:
       tags:
       - perfil
       security:
+      - oauth2:
+        - perfil
       - sessao: []
       responses:
         '200':
@@ -143,6 +145,18 @@ components:
       - papel_rotulo
       - rede
   securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: /api/oauth/authorize/
+          tokenUrl: /api/oauth/token/
+          refreshUrl: /api/oauth/token/
+          scopes:
+            perfil: Ver nome, e-mail e vínculos escolares.
+            professor: Atuar como professor(a).
+            responsavel: Acompanhar estudantes sob sua responsabilidade.
+      description: Authorization Code com PKCE (S256), cliente público.
     sessao:
       type: apiKey
       in: cookie

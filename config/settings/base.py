@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "django_otp.plugins.otp_static",
     "rest_framework",
     "drf_spectacular",
+    "oauth2_provider",
     # Domínio, na ordem de dependência (cada módulo só importa os anteriores).
     "apps.auditoria",
     "apps.identidade",
@@ -150,7 +151,10 @@ ADMIN_URL = env("ADMIN_URL", "admin/")
 
 # API v1 (ADR 010). Autenticação e permissão padrão fecham o acesso; cada view relaxa por escolha.
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.api.autenticacao.SessaoApi"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.api.autenticacao.TokenOAuth",
+        "apps.api.autenticacao.SessaoApi",
+    ],
     "DEFAULT_PERMISSION_CLASSES": ["apps.api.permissions.AutenticadoComMfa"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
@@ -179,4 +183,36 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SORT_OPERATIONS": True,
+}
+
+# OAuth 2.0 para aplicativos (ADR 010): PKCE obrigatório (só S256), token de acesso curto,
+# refresh com rotação e detecção de reuso (reuso revoga a família), sem concessão de senha.
+OAUTH2_PROVIDER = {
+    "OAUTH2_VALIDATOR_CLASS": "apps.api.oauth.Validador",
+    "SCOPES": {
+        "perfil": "Ver seu nome, e-mail e vínculos escolares.",
+        "professor": "Atuar como professor(a): turmas, frequência, avaliações e notas.",
+        "responsavel": "Acompanhar os estudantes sob sua responsabilidade.",
+    },
+    "DEFAULT_SCOPES": ["perfil"],
+    "PKCE_REQUIRED": True,
+    "ACCESS_TOKEN_EXPIRE_SECONDS": env_int("OAUTH_ACCESS_TOKEN_SEGUNDOS", 900),
+    "REFRESH_TOKEN_EXPIRE_SECONDS": env_int("OAUTH_REFRESH_TOKEN_SEGUNDOS", 60 * 60 * 24 * 30),
+    "ROTATE_REFRESH_TOKEN": True,
+    "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "REFRESH_TOKEN_GRACE_PERIOD_SECONDS": 0,
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https", "aprendix"],
+    "ALLOW_URI_WILDCARDS": False,
+    "AUTHORIZATION_CODE_EXPIRE_SECONDS": 60,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
+    "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_SCHEME": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING": True,
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT": True,
+    # Tokens só guardados como hash no banco; `iss` na resposta de autorização (RFC 9207).
+    "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
+    "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
 }

@@ -30,6 +30,8 @@ def _rotulo(obj):
 class Perfil(ApiView):
     """Quem sou eu: conta e vínculos vigentes. Só o necessário (minimização)."""
 
+    escopo_oauth = "perfil"
+
     @extend_schema(responses={200: PerfilSerializer, **ERROS_PADRAO}, tags=["perfil"])
     def get(self, request):
         u = request.user
