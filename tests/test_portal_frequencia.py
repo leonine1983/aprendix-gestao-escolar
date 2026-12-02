@@ -6,7 +6,6 @@ from types import SimpleNamespace
 import pytest
 from django.test import Client
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.auditoria.models import RegistroAuditoria
 from apps.frequencia.models import Frequencia
@@ -70,9 +69,14 @@ def test_salva_e_corrige_a_frequencia(client, pf):
     assert RegistroAuditoria.objects.filter(acao="frequencia.registrada").count() == 2
 
 
-def test_erros_aparecem_e_nada_e_gravado(client, pf):
+def test_erros_aparecem_e_nada_e_gravado(client, pf, monkeypatch):
     logar(client, pf.u.prof_a1)
-    futuro = timezone.localdate() + timedelta(days=3)
+    # Data "de hoje" fixa: antes dependia do dia da semana em que a suíte rodava
+    # (hoje+3 caía em fim de semana e acusava "dia letivo" em vez de "futura").
+    monkeypatch.setattr(
+        "apps.frequencia.services.timezone", SimpleNamespace(localdate=lambda: SEGUNDA)
+    )
+    futuro = SEGUNDA + timedelta(days=2)  # quarta-feira, dia letivo
     for data, trecho in [(futuro, "futura"), (date(2026, 3, 1), "dia letivo")]:
         r = client.post(url(pf), corpo(pf, data=data))
         assert (

@@ -146,17 +146,17 @@ def test_data_fora_do_ano_letivo_ou_futura(fq, data):
         lancar(fq.u.prof_a1, fq.g_mat, {fq.m_joao.pk: "presente"}, data=data)
 
 
-def test_data_de_hoje_e_aceita_e_amanha_nao(fq):
-    from django.utils import timezone
-
-    hoje = timezone.localdate()
-    if hoje.weekday() >= 5:
-        pytest.skip("hoje é fim de semana: não é dia letivo")
-    ano = fq.ano
-    if ano.inicio <= hoje <= ano.fim:
-        lancar(fq.u.prof_a1, fq.g_mat, {fq.m_joao.pk: "presente"}, data=hoje)
-        with pytest.raises(ValidationError):
-            lancar(fq.u.prof_a1, fq.g_mat, {fq.m_joao.pk: "presente"}, data=hoje + timedelta(1))
+def test_data_de_hoje_e_aceita_e_amanha_nao(fq, monkeypatch):
+    # "Hoje" fixo (segunda-feira, dentro do ano letivo): o teste não depende
+    # do dia em que a suíte roda nem pode virar um teste que não verifica nada.
+    hoje = date(2026, 3, 2)
+    monkeypatch.setattr(
+        "apps.frequencia.services.timezone", SimpleNamespace(localdate=lambda: hoje)
+    )
+    assert fq.ano.inicio <= hoje <= fq.ano.fim
+    lancar(fq.u.prof_a1, fq.g_mat, {fq.m_joao.pk: "presente"}, data=hoje)
+    with pytest.raises(ValidationError, match="futura"):
+        lancar(fq.u.prof_a1, fq.g_mat, {fq.m_joao.pk: "presente"}, data=hoje + timedelta(1))
 
 
 @pytest.mark.parametrize("numero", [0, 21, -1, "1", None, True])
