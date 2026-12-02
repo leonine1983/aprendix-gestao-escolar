@@ -140,3 +140,7 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 6, fatia 24
 - Mutações mortas: trava de notas, limite do critério, prazo/período fechado, retorno sem mudança, soma só das outras avaliações. Não coberto: corrida de duas edições simultâneas (a trava é `select_for_update` na disciplina, sem teste de concorrência); navegador real; troca de critério da avaliação (não permitida: excluir e recriar).
+
+## Fase 7, passo 1 (infraestrutura da API)
+- Mutações mortas: ver CHANGELOG. Mutante equivalente: checagem `is_active` na permissão (o backend de sessão já recusa usuário inativo); mantida como defesa para o token do passo 2, onde precisa de teste próprio.
+- NÃO verificado: limite de requisições com vários processos (o cache padrão é por processo; em produção exige cache compartilhado — Fase 10); CSRF em escrita (ainda não há endpoint de escrita); fluxo OAuth/PKCE e sua integração com o MFA (passo 2); desempenho.
