@@ -22,6 +22,8 @@ INSTALLED_APPS = [
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
+    "rest_framework",
+    "drf_spectacular",
     # Domínio, na ordem de dependência (cada módulo só importa os anteriores).
     "apps.auditoria",
     "apps.identidade",
@@ -33,6 +35,7 @@ INSTALLED_APPS = [
     "apps.frequencia",
     "apps.avaliacao",
     "apps.portal",
+    "apps.api",  # interface para aplicativos; depende de todos os anteriores
 ]
 
 AUTH_USER_MODEL = "identidade.Usuario"
@@ -144,3 +147,36 @@ LOGGING = {
 }
 
 ADMIN_URL = env("ADMIN_URL", "admin/")
+
+# API v1 (ADR 010). Autenticação e permissão padrão fecham o acesso; cada view relaxa por escolha.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.api.autenticacao.SessaoApi"],
+    "DEFAULT_PERMISSION_CLASSES": ["apps.api.permissions.AutenticadoComMfa"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_PAGINATION_CLASS": "apps.api.paginacao.Paginacao",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "apps.api.erros.tratar_excecao",
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": env("API_LIMITE_ANONIMO", "30/min"),
+        "user": env("API_LIMITE_USUARIO", "120/min"),
+    },
+    # Sem proxy confiável o IP é REMOTE_ADDR; com valor maior, DRF lê X-Forwarded-For.
+    # Nunca deixar None: o cabeçalho inteiro viraria identidade e o limite seria burlável.
+    "NUM_PROXIES": env_int("API_NUM_PROXIES", 0),
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Aprendix — API v1",
+    "DESCRIPTION": (
+        "Interface para aplicativos de professores e responsáveis. Contrato em evolução (ADR 010)."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SORT_OPERATIONS": True,
+}

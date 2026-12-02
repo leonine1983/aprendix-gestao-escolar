@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Aprendix — API v1
+  version: 1.0.0
+  description: Interface para aplicativos de professores e responsáveis. Contrato
+    em evolução (ADR 010).
+paths:
+  /api/v1/perfil/:
+    get:
+      operationId: perfil_retrieve
+      description: 'Quem sou eu: conta e vínculos vigentes. Só o necessário (minimização).'
+      tags:
+      - perfil
+      security:
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/saude/:
+    get:
+      operationId: saude_retrieve
+      description: Verificação de disponibilidade. Pública, sem dado algum do sistema.
+      tags:
+      - infra
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Saude'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+components:
+  schemas:
+    Erro:
+      type: object
+      description: Corpo de todo erro da API.
+      properties:
+        codigo:
+          type: string
+          description: Código estável, para o app decidir o que fazer.
+        mensagem:
+          type: string
+          description: Texto para pessoas; pode mudar.
+        detalhes:
+          nullable: true
+          description: Erros por campo, se houver.
+      required:
+      - codigo
+      - detalhes
+      - mensagem
+    Perfil:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        vinculos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vinculo'
+      required:
+      - email
+      - id
+      - nome
+      - vinculos
+    RotuloId:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+      required:
+      - id
+      - nome
+    Saude:
+      type: object
+      properties:
+        status:
+          type: string
+        versao:
+          type: string
+      required:
+      - status
+      - versao
+    Vinculo:
+      type: object
+      properties:
+        papel:
+          type: string
+        papel_rotulo:
+          type: string
+        rede:
+          $ref: '#/components/schemas/RotuloId'
+        escola:
+          allOf:
+          - $ref: '#/components/schemas/RotuloId'
+          nullable: true
+        inicio:
+          type: string
+          format: date
+        fim:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - escola
+      - fim
+      - inicio
+      - papel
+      - papel_rotulo
+      - rede
+  securitySchemes:
+    sessao:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Sessão do navegador (com MFA verificado). Escrita exige o cabeçalho
+        X-CSRFToken.

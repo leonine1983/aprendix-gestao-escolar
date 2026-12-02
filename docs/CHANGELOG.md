@@ -2,6 +2,14 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 1: infraestrutura da API v1)
+- ADR 010 (proposto): DRF + drf-spectacular, OAuth2 Authorization Code + PKCE, autorização igual à do portal. Dependências novas fixadas em `requirements/base.txt` (DRF 3.18.3, drf-spectacular 0.30.0 e transitivas). **Confirmado:** carregam e geram esquema válido com Django 6.1.3.
+- App `apps.api` (sem modelos): `/api/v1/saude/` (pública) e `/api/v1/perfil/` (conta e vínculos vigentes), `/api/v1/esquema/` (OpenAPI, só autenticado). Autenticação de sessão por ora (token OAuth no passo 2); permissão padrão fecha o acesso: sem login 401 com `WWW-Authenticate`, MFA pendente 403 `mfa_pendente`. Erro padrão `{codigo, mensagem, detalhes}` (erros inesperados não vazam detalhe), paginação (`pagina`, `tamanho` máx. 100), `Cache-Control: no-store`, limite de requisições (anônimo 30/min por IP, usuário 120/min; `NUM_PROXIES=0` para o cabeçalho X-Forwarded-For não burlar o limite).
+- Contrato versionado em `docs/api/openapi-v1.yaml`; um teste falha se o código mudar o contrato sem atualizar o arquivo.
+- 17 testes novos (mutações mortas: proxies, no-store, MFA, vínculos vigentes, 401, tratamento de erro, limite de página, limite de usuário, esquema protegido).
+### Corrigido
+- Teste de frequência dependia do dia da semana (hoje+3 caía no fim de semana; falhou no CI em 02/12/2026) e outro pulava sozinho em fins de semana: agora usam "hoje" fixo.
+
 ### Adicionado (Fase 6, fatia 24: edição de avaliação por critério)
 - Novo serviço `editar_avaliacao` (lancamento.py): muda a descrição (1–120 caracteres, sem repetir no critério) e, **somente enquanto a avaliação não tem notas**, a pontuação (positiva; soma das avaliações do critério não pode passar dos pontos do critério). Mesma autorização, prazo/período fechado e trava por disciplina de criar/excluir. Sem mudança = sem escrita nem auditoria; com mudança grava `avaliacao.editada` (antes/depois com descrição e pontos).
 - Tela `/disciplinas/<id>/avaliacoes/`: formulário "Salvar" em cada avaliação (campo de pontos só aparece sem notas); ação ausente de descrição no POST significa "não mudar".
