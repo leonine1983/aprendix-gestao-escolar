@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3b: API do responsável — só leitura)
+- `GET /api/v1/responsavel/estudantes/` (matrículas ativas dos estudantes sob responsabilidade vigente) e `GET /api/v1/responsavel/matriculas/<id>/boletim/` (notas por período, média, faltas, resultado, resultado final; parecer geral só com a chave da rede e período fechado; sem desenvolvimento nem parecer por disciplina). Escopo OAuth `responsavel`. Usa `estudantes_do_responsavel` e `boletim_do_responsavel` do portal: 404 para outro estudante, inexistente ou quem não é responsável; leitura auditada (`perfil: responsavel`, ip, sem nome).
+- 13 testes (IDOR/BOLA, escopo, 401, conta desativada, vínculo encerrado, somente leitura 405, parecer, auditoria). Mutações: 6 mortas, 1 no-op (campo extra opcional). Contrato OpenAPI atualizado.
+
 ### Adicionado (Fase 7, passo 3a: API do professor — frequência)
 - `GET /api/v1/professor/disciplinas/` (só onde sou o professor atribuído **e** tenho vínculo de professor vigente), `GET .../disciplinas/<id>/estudantes/` (matrículas ativas da turma; só id da matrícula e nome), `GET|PUT .../disciplinas/<id>/frequencia/` (lê / lança ou corrige, tudo ou nada). Escopo OAuth `professor`. Chamam `obter_grade`/`exigir_pode_lancar`/`registrar_frequencia` do portal: 404 fora da escola, 403 professor de outra disciplina, auditoria com ip. Entrada validada por serializer (data, número 1–20, 1–200 marcações sem repetição).
 - 39 testes (IDOR/BOLA, escopos, 401, CSRF na sessão, JSON malformado 400/415, 405, vazamento entre disciplinas e turmas). Mutações: 10 mortas após reforço; 1 equivalente (`max_length=200` do serializer — o serviço repete o limite).
