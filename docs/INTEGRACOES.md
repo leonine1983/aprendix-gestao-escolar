@@ -14,4 +14,7 @@ RH e Merenda Escolar são sistemas **independentes**. Não há tabelas compartil
 
 API versionada (`/api/v1/`); autenticação entre serviços com credenciais rotacionáveis; TLS; timeout e retry limitado; idempotência por chave; log com id de requisição; validação de payload; tratamento de indisponibilidade. A falha de um sistema externo não pode derrubar o núcleo acadêmico: dados externos entram por fila ou cache com política de atualização explícita, nunca dentro de uma operação crítica.
 
-Contratos detalhados irão para `docs/integracoes/rh/` e `docs/integracoes/merenda/` na Fase 7.
+Contratos (propostas): `docs/integracoes/rh/CONTRATO.md` e `docs/integracoes/merenda/CONTRATO.md`.
+
+## Implementação (Fase 7, passo 4)
+`apps/integracoes/` (sem modelos): `common/transporte.py` (HTTPS, credencial só no cabeçalho, tempo limite, tentativas limitadas, idempotência, sem redirecionamento, limite de tamanho, id de requisição), `rh/` (contrato com lista fechada de campos, cliente, mock), `merenda/` (agregados por turno só com contagens, cliente idempotente, mock). **Nenhuma chamada real é feita**: os sistemas externos não têm API. Falta: circuito aberto/cache com política de atualização, agendamento do envio, configuração por rede das credenciais, telas de conferência.

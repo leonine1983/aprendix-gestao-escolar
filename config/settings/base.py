@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.frequencia",
     "apps.avaliacao",
     "apps.portal",
+    "apps.integracoes",  # RH e Merenda por API; sem modelos
     "apps.api",  # interface para aplicativos; depende de todos os anteriores
 ]
 
