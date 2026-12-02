@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 4: interfaces de integração RH e Merenda)
+- `apps/integracoes` (sem modelos): transporte HTTP seguro (HTTPS, credencial só no cabeçalho e fora de log/repr, tempo limite, até 3 tentativas só para GET ou escrita com chave de idempotência, sem redirecionamento, resposta limitada a 1 MB e JSON, `X-Request-Id`); contrato de lotação do RH com lista fechada de campos (salário/CPF derrubam a resposta); agregados de estudantes por turno para a Merenda (só contagens, exige gestão, escopo por escola/rede); clientes e mocks.
+- Contratos em `docs/integracoes/rh|merenda/CONTRATO.md` marcados como **proposta** (nenhum endpoint externo existe). O envio ao RH/Merenda não ocorre em lugar algum do núcleo.
+- 43 testes (servidor HTTP local programável). Mutações: 19 mortas; 2 equivalentes documentadas (espera entre tentativas; limite de tamanho coberto também pela leitura truncada).
+
 ### Adicionado (Fase 7, passo 3b: API do responsável — só leitura)
 - `GET /api/v1/responsavel/estudantes/` (matrículas ativas dos estudantes sob responsabilidade vigente) e `GET /api/v1/responsavel/matriculas/<id>/boletim/` (notas por período, média, faltas, resultado, resultado final; parecer geral só com a chave da rede e período fechado; sem desenvolvimento nem parecer por disciplina). Escopo OAuth `responsavel`. Usa `estudantes_do_responsavel` e `boletim_do_responsavel` do portal: 404 para outro estudante, inexistente ou quem não é responsável; leitura auditada (`perfil: responsavel`, ip, sem nome).
 - 13 testes (IDOR/BOLA, escopo, 401, conta desativada, vínculo encerrado, somente leitura 405, parecer, auditoria). Mutações: 6 mortas, 1 no-op (campo extra opcional). Contrato OpenAPI atualizado.
