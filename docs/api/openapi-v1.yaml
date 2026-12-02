@@ -249,6 +249,100 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/responsavel/estudantes/:
+    get:
+      operationId: responsavel_estudantes_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Matrículas ativas dos estudantes sob minha responsabilidade
+      tags:
+      - responsavel
+      security:
+      - oauth2:
+        - responsavel
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MatriculaDoResponsavel'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/responsavel/matriculas/{id}/boletim/:
+    get:
+      operationId: responsavel_matriculas_boletim_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Boletim da matrícula (notas, faltas, resultado)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - responsavel
+      security:
+      - oauth2:
+        - responsavel
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Boletim'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/saude/:
     get:
       operationId: saude_retrieve
@@ -270,6 +364,77 @@ paths:
           description: ''
 components:
   schemas:
+    Boletim:
+      type: object
+      properties:
+        matricula:
+          type: integer
+        estudante:
+          type: string
+        turma:
+          type: string
+        ano_letivo:
+          type: integer
+        situacao_matricula:
+          type: string
+        periodos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Periodo'
+        disciplinas:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisciplinaBoletim'
+        resultado_final:
+          allOf:
+          - $ref: '#/components/schemas/ResultadoFinal'
+          nullable: true
+        pareceres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Parecer'
+          description: Vazio se a rede não habilitou.
+      required:
+      - ano_letivo
+      - disciplinas
+      - estudante
+      - matricula
+      - pareceres
+      - periodos
+      - resultado_final
+      - situacao_matricula
+      - turma
+    DisciplinaBoletim:
+      type: object
+      properties:
+        disciplina:
+          type: string
+        notas:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotaDoPeriodo'
+        media_final:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        resultado:
+          type: string
+        faltas:
+          type: integer
+        explicacao:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          description: Passos do cálculo; formato livre, só para exibir.
+      required:
+      - disciplina
+      - explicacao
+      - faltas
+      - media_final
+      - notas
+      - resultado
     DisciplinaDoProfessor:
       type: object
       properties:
@@ -374,6 +539,52 @@ components:
       required:
       - matricula
       - situacao
+    MatriculaDoResponsavel:
+      type: object
+      properties:
+        matricula:
+          type: integer
+          description: Id a usar no boletim.
+        estudante:
+          type: string
+        turma:
+          type: string
+        escola:
+          $ref: '#/components/schemas/RotuloId'
+        ano_letivo:
+          type: integer
+      required:
+      - ano_letivo
+      - escola
+      - estudante
+      - matricula
+      - turma
+    NotaDoPeriodo:
+      type: object
+      properties:
+        periodo:
+          type: integer
+          description: Ordem do período.
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - periodo
+      - valor
+    Parecer:
+      type: object
+      properties:
+        periodo:
+          type: string
+        ordem:
+          type: integer
+        texto:
+          type: string
+      required:
+      - ordem
+      - periodo
+      - texto
     Perfil:
       type: object
       properties:
@@ -393,6 +604,25 @@ components:
       - id
       - nome
       - vinculos
+    Periodo:
+      type: object
+      properties:
+        ordem:
+          type: integer
+        nome:
+          type: string
+      required:
+      - nome
+      - ordem
+    ResultadoFinal:
+      type: object
+      properties:
+        situacao:
+          type: string
+        explicacao: {}
+      required:
+      - explicacao
+      - situacao
     RotuloId:
       type: object
       properties:

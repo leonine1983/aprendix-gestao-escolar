@@ -69,3 +69,57 @@ class FrequenciaSerializer(serializers.Serializer):
     data = serializers.DateField()
     numero = serializers.IntegerField()
     marcacoes = MarcacaoSerializer(many=True)
+
+
+class MatriculaDoResponsavelSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField(source="pk", help_text="Id a usar no boletim.")
+    estudante = serializers.CharField(source="estudante.nome_completo")
+    turma = serializers.CharField(source="turma.nome")
+    escola = RotuloIdSerializer(source="turma.escola")
+    ano_letivo = serializers.IntegerField(source="ano_letivo.ano")
+
+
+class PeriodoSerializer(serializers.Serializer):
+    ordem = serializers.IntegerField()
+    nome = serializers.CharField()
+
+
+class NotaDoPeriodoSerializer(serializers.Serializer):
+    periodo = serializers.IntegerField(help_text="Ordem do período.")
+    valor = serializers.DecimalField(max_digits=5, decimal_places=2, coerce_to_string=True)
+
+
+class DisciplinaBoletimSerializer(serializers.Serializer):
+    disciplina = serializers.CharField()
+    notas = NotaDoPeriodoSerializer(many=True)
+    media_final = serializers.DecimalField(
+        max_digits=5, decimal_places=2, allow_null=True, coerce_to_string=True
+    )
+    resultado = serializers.CharField()
+    faltas = serializers.IntegerField()
+    explicacao = serializers.ListField(
+        child=serializers.DictField(), help_text="Passos do cálculo; formato livre, só para exibir."
+    )
+
+
+class ResultadoFinalSerializer(serializers.Serializer):
+    situacao = serializers.CharField()
+    explicacao = serializers.JSONField()
+
+
+class ParecerSerializer(serializers.Serializer):
+    periodo = serializers.CharField()
+    ordem = serializers.IntegerField()
+    texto = serializers.CharField()
+
+
+class BoletimSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField()
+    estudante = serializers.CharField()
+    turma = serializers.CharField()
+    ano_letivo = serializers.IntegerField()
+    situacao_matricula = serializers.CharField()
+    periodos = PeriodoSerializer(many=True)
+    disciplinas = DisciplinaBoletimSerializer(many=True)
+    resultado_final = ResultadoFinalSerializer(allow_null=True)
+    pareceres = ParecerSerializer(many=True, help_text="Vazio se a rede não habilitou.")
