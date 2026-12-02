@@ -13,5 +13,6 @@ Estado: **propostos**, aguardando aprovação do responsável pelo projeto. Cada
 | 007 | Migrations versionadas desde o primeiro commit | `migrations/` no `.gitignore`, como no sistema antigo |
 | 008 | Segredos só por ambiente; falha ao iniciar se ausentes | Valor padrão no código |
 | 009 | IA com revisão humana e sem dados pessoais de alunos em serviços externos sem base legal | Chamada direta e livre a provedores |
+| 010 | API v1: DRF + drf-spectacular, OAuth2 Authorization Code + PKCE, autorização reaproveitada do portal (detalhes em `ADR-010-api-v1.md`) | Views puras com serialização manual |
 
 **Pendente de confirmação:** ADR 003 assume várias redes por instalação.
