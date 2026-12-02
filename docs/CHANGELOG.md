@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3a: API do professor — frequência)
+- `GET /api/v1/professor/disciplinas/` (só onde sou o professor atribuído **e** tenho vínculo de professor vigente), `GET .../disciplinas/<id>/estudantes/` (matrículas ativas da turma; só id da matrícula e nome), `GET|PUT .../disciplinas/<id>/frequencia/` (lê / lança ou corrige, tudo ou nada). Escopo OAuth `professor`. Chamam `obter_grade`/`exigir_pode_lancar`/`registrar_frequencia` do portal: 404 fora da escola, 403 professor de outra disciplina, auditoria com ip. Entrada validada por serializer (data, número 1–20, 1–200 marcações sem repetição).
+- 39 testes (IDOR/BOLA, escopos, 401, CSRF na sessão, JSON malformado 400/415, 405, vazamento entre disciplinas e turmas). Mutações: 10 mortas após reforço; 1 equivalente (`max_length=200` do serializer — o serviço repete o limite).
+- Contrato `docs/api/openapi-v1.yaml` atualizado. Pendente: avaliações/notas, planejamento, calendário, pendências do professor.
+
 ### Adicionado (Fase 7, passo 2: OAuth 2.0 Authorization Code + PKCE)
 - `django-oauth-toolkit` 3.4.1 (e transitivas) fixado. Endpoints só `/api/oauth/authorize/`, `/token/`, `/revoke_token/` (introspecção, dispositivo, metadados e telas de aplicativo **não** expostos). Cliente público, PKCE obrigatório e só S256, sem senha/implícito, código 60 s, access token 15 min, refresh 30 dias com rotação e revogação da cadeia no reuso, tokens guardados só como hash, `iss` na resposta (RFC 9207), `redirect_uri` exato (`https`/`aprendix`).
 - Tela de autorização em português; **sem MFA verificado não emite código** (redireciona ao MFA). `TokenOAuth` autentica a API; escopos `perfil`/`professor`/`responsavel` restringem (view sem escopo declarado nunca aceita token); conta inativa → 401. Achado e corrigido: as políticas falham fechado sem `is_verified`, então o usuário do token é marcado verificado (MFA exigido na emissão); quem passa a exigir MFA sem dispositivo é barrado no refresh.
