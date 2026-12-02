@@ -1,6 +1,7 @@
 # ADR 010 — API v1: framework, autenticação e autorização
 
 Estado: **Proposto** (aguarda revisão do responsável). Detalha o ADR 004.
+Implementação: passo 1 (infraestrutura) e passo 2 (OAuth/PKCE com django-oauth-toolkit 3.4.1, ver `docs/api/OAUTH.md`) feitos e testados.
 Data: 2026-12-02.
 
 ## Contexto
@@ -49,11 +50,11 @@ regras: precisa chamar os mesmos serviços (`apps/*/services`, `selectors`).
 
 ## Riscos e pontos não verificados
 
-- Compatibilidade runtime de DRF 3.18, drf-spectacular 0.30 e
-  django-oauth-toolkit 3.4 com Django 6.1.3: o pip resolve sem conflito
-  (confirmado), mas o funcionamento **não foi verificado** — será a primeira
-  tarefa do passo 1, com a suíte atual rodando.
-- Integração do fluxo OAuth com o MFA existente (django-otp) **não verificada**.
+- Compatibilidade de DRF 3.18, drf-spectacular 0.30 e django-oauth-toolkit 3.4.1 com
+  Django 6.1.3: **confirmada** pela suíte (fluxo completo, esquema OpenAPI válido, migrations).
+- Integração OAuth + MFA: **confirmada em teste** (sem MFA verificado não há código; token de
+  administrador funciona sem sessão). Achado: as políticas falham fechado sem `is_verified`, então
+  o usuário autenticado por token é marcado como verificado (MFA exigido na emissão).
 - Apps móveis reais não existem; fluxo PKCE só testável por testes automatizados.
 
 ## Consequências

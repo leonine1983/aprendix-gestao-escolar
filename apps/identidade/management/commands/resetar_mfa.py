@@ -1,14 +1,15 @@
 """Remove os dispositivos de MFA de um usuário (perda de celular e de códigos).
 
 Operação de suporte, feita só por quem tem acesso ao servidor. Exige motivo e é auditada.
-As sessões abertas do usuário são encerradas; no próximo login ele cadastra um novo
-autenticador.
+As sessões abertas e os tokens de aplicativos (OAuth) do usuário são encerrados;
+no próximo login ele cadastra um novo autenticador.
 """
 
 from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.models import Session
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 from django_otp.plugins.otp_static.models import StaticDevice
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
@@ -35,6 +36,7 @@ class Command(BaseCommand):
             removidos = TOTPDevice.objects.filter(user=usuario).delete()[0]
             removidos += StaticDevice.objects.filter(user=usuario).delete()[0]
             sessoes = self._encerrar_sessoes(usuario)
+            credenciais = self._revogar_tokens(usuario)
             registrar(
                 "mfa.resetado",
                 "Usuario",
@@ -43,6 +45,7 @@ class Command(BaseCommand):
                     "motivo": motivo[:300],
                     "dispositivos_removidos": removidos,
                     "sessoes_encerradas": sessoes,
+                    "credenciais_de_apps_revogadas": credenciais,
                 },
             )
         self.stdout.write(f"MFA de {usuario.email} removido. Novo cadastro no próximo login.")
@@ -58,3 +61,16 @@ class Command(BaseCommand):
         ]
         Session.objects.filter(pk__in=ids).delete()
         return len(ids)
+
+    @staticmethod
+    def _revogar_tokens(usuario):
+        """Revoga tokens de acesso e de renovação dos aplicativos (celular perdido)."""
+        from oauth2_provider.models import get_access_token_model, get_refresh_token_model
+
+        agora = timezone.now()
+        acessos = get_access_token_model().objects.filter(user=usuario)
+        renovacoes = get_refresh_token_model().objects.filter(user=usuario, revoked__isnull=True)
+        total = renovacoes.update(revoked=agora)
+        total += acessos.count()
+        acessos.delete()
+        return total

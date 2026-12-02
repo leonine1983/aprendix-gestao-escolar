@@ -144,3 +144,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 ## Fase 7, passo 1 (infraestrutura da API)
 - Mutações mortas: ver CHANGELOG. Mutante equivalente: checagem `is_active` na permissão (o backend de sessão já recusa usuário inativo); mantida como defesa para o token do passo 2, onde precisa de teste próprio.
 - NÃO verificado: limite de requisições com vários processos (o cache padrão é por processo; em produção exige cache compartilhado — Fase 10); CSRF em escrita (ainda não há endpoint de escrita); fluxo OAuth/PKCE e sua integração com o MFA (passo 2); desempenho.
+
+## Fase 7, passo 2 (OAuth)
+- NÃO verificado: app móvel real; navegador do sistema no celular; relógio/expiração em produção; concorrência de refresh simultâneo (dois pedidos com o mesmo refresh: o segundo é tratado como reuso e derruba a cadeia — risco de deslogar o usuário em rede ruim; avaliar `REFRESH_TOKEN_GRACE_PERIOD_SECONDS` pequeno). Pendente: limite de tentativas no endpoint de token; tela para a pessoa revogar aplicativos; `cleartokens` agendado (Fase 10); `iss` depende do host correto atrás do proxy.

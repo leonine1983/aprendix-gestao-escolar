@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 2: OAuth 2.0 Authorization Code + PKCE)
+- `django-oauth-toolkit` 3.4.1 (e transitivas) fixado. Endpoints só `/api/oauth/authorize/`, `/token/`, `/revoke_token/` (introspecção, dispositivo, metadados e telas de aplicativo **não** expostos). Cliente público, PKCE obrigatório e só S256, sem senha/implícito, código 60 s, access token 15 min, refresh 30 dias com rotação e revogação da cadeia no reuso, tokens guardados só como hash, `iss` na resposta (RFC 9207), `redirect_uri` exato (`https`/`aprendix`).
+- Tela de autorização em português; **sem MFA verificado não emite código** (redireciona ao MFA). `TokenOAuth` autentica a API; escopos `perfil`/`professor`/`responsavel` restringem (view sem escopo declarado nunca aceita token); conta inativa → 401. Achado e corrigido: as políticas falham fechado sem `is_verified`, então o usuário do token é marcado verificado (MFA exigido na emissão); quem passa a exigir MFA sem dispositivo é barrado no refresh.
+- `resetar_mfa` agora também revoga os tokens de aplicativos do usuário (auditoria: `credenciais_de_apps_revogadas`). Comando `registrar_app_movel` (recusa http, curinga e esquemas perigosos). `docs/api/OAUTH.md`. CI `check --deploy` continua limpo.
+- 33 testes novos (fluxo, PKCE, MFA, escopos, expiração, revogação, rotação, reuso, hash, comando). Mutações: 19 mortas; 1 equivalente (gate `COMPLIANT_BCP_RFC9700_PKCE_REQUIRED` só muda a severidade do `check --deploy`).
+
 ### Adicionado (Fase 7, passo 1: infraestrutura da API v1)
 - ADR 010 (proposto): DRF + drf-spectacular, OAuth2 Authorization Code + PKCE, autorização igual à do portal. Dependências novas fixadas em `requirements/base.txt` (DRF 3.18.3, drf-spectacular 0.30.0 e transitivas). **Confirmado:** carregam e geram esquema válido com Django 6.1.3.
 - App `apps.api` (sem modelos): `/api/v1/saude/` (pública) e `/api/v1/perfil/` (conta e vínculos vigentes), `/api/v1/esquema/` (OpenAPI, só autenticado). Autenticação de sessão por ora (token OAuth no passo 2); permissão padrão fecha o acesso: sem login 401 com `WWW-Authenticate`, MFA pendente 403 `mfa_pendente`. Erro padrão `{codigo, mensagem, detalhes}` (erros inesperados não vazam detalhe), paginação (`pagina`, `tamanho` máx. 100), `Cache-Control: no-store`, limite de requisições (anônimo 30/min por IP, usuário 120/min; `NUM_PROXIES=0` para o cabeçalho X-Forwarded-For não burlar o limite).
