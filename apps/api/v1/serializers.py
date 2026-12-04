@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.avaliacao.models import CampoExperiencia
+
 
 class SaudeSerializer(serializers.Serializer):
     status = serializers.CharField()
@@ -263,3 +265,77 @@ class RecuperacaoSerializer(serializers.Serializer):
 class ConselhoEntradaSerializer(serializers.Serializer):
     matricula = serializers.IntegerField(min_value=1)
     justificativa = serializers.CharField(max_length=500)
+
+
+CAMPOS_DE_EXPERIENCIA = [valor for valor, _rotulo in CampoExperiencia.choices]
+
+
+class TextoEstrito(serializers.CharField):
+    """Só aceita texto de verdade: número, lista ou booleano não viram texto."""
+
+    def to_internal_value(self, data):
+        if not isinstance(data, str):
+            self.fail("invalid")
+        return super().to_internal_value(data)
+
+
+class DesenvolvimentoSerializer(serializers.Serializer):
+    campo = serializers.ChoiceField(choices=CAMPOS_DE_EXPERIENCIA)
+    texto = serializers.CharField()
+
+
+class ParecerDaMatriculaSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField()
+    periodo = serializers.IntegerField()
+    parecer = serializers.CharField(allow_null=True, help_text="Parecer geral; null se não há.")
+    desenvolvimento = DesenvolvimentoSerializer(many=True)
+
+
+class ParecerEntradaSerializer(serializers.Serializer):
+    periodo = serializers.IntegerField(min_value=1)
+    parecer = TextoEstrito(max_length=4000, required=False)
+    desenvolvimento = serializers.DictField(
+        child=TextoEstrito(max_length=2000), required=False, allow_empty=False
+    )
+
+    def validate_desenvolvimento(self, valor):
+        invalidos = sorted(set(valor) - set(CAMPOS_DE_EXPERIENCIA))
+        if invalidos:
+            raise serializers.ValidationError("Campo de experiência inválido.")
+        return valor
+
+    def validate(self, dados):
+        if "parecer" not in dados and "desenvolvimento" not in dados:
+            raise serializers.ValidationError("Informe parecer e/ou desenvolvimento.")
+        return dados
+
+
+class NivelEscalaSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    sigla = serializers.CharField()
+    descricao = serializers.CharField()
+
+
+class ConceitoDoEstudanteSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField(min_value=1)
+    nivel = serializers.IntegerField(min_value=1)
+
+
+class ConceitosSerializer(serializers.Serializer):
+    modalidade = serializers.CharField(help_text="conceito ou habilidades.")
+    periodo = serializers.IntegerField()
+    descritor = serializers.CharField(allow_blank=True)
+    niveis = NivelEscalaSerializer(many=True)
+    conceitos = ConceitoDoEstudanteSerializer(many=True)
+
+
+class ConceitosEntradaSerializer(serializers.Serializer):
+    periodo = serializers.IntegerField(min_value=1)
+    descritor = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
+    conceitos = ConceitoDoEstudanteSerializer(many=True, allow_empty=False, max_length=200)
+
+    def validate_conceitos(self, valor):
+        ids = [c["matricula"] for c in valor]
+        if len(ids) != len(set(ids)):
+            raise serializers.ValidationError("Matrícula repetida.")
+        return valor
