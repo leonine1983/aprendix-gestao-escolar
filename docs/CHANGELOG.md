@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3c: API do professor — notas diretas)
+- `GET .../professor/disciplinas/<id>/lancamento/` (direto ou por critérios, períodos com `fechado`, critérios), `GET|PUT .../disciplinas/<id>/notas/` (notas do período, lote tudo-ou-nada em `transaction.atomic` chamando `lancar_nota`). Mesma autorização do portal (`_exigir_pode_lancar_nota`: professor atribuído, administração, coordenador só com a chave da rede), período fechado bloqueia até a gestão, disciplina por critério recusa lançamento direto, auditoria com ip. Decimais saem como texto (`"8.00"`).
+- 30 testes; mutações: 13 mortas; 1 equivalente (limites 0–10 do serializer, repetidos pelo serviço). Contrato OpenAPI atualizado. Falta: avaliações por critério e notas por avaliação, recuperação, parecer/conceitos, planejamento, calendário.
+
 ### Adicionado (Fase 7, passo 4: interfaces de integração RH e Merenda)
 - `apps/integracoes` (sem modelos): transporte HTTP seguro (HTTPS, credencial só no cabeçalho e fora de log/repr, tempo limite, até 3 tentativas só para GET ou escrita com chave de idempotência, sem redirecionamento, resposta limitada a 1 MB e JSON, `X-Request-Id`); contrato de lotação do RH com lista fechada de campos (salário/CPF derrubam a resposta); agregados de estudantes por turno para a Merenda (só contagens, exige gestão, escopo por escola/rede); clientes e mocks.
 - Contratos em `docs/integracoes/rh|merenda/CONTRATO.md` marcados como **proposta** (nenhum endpoint externo existe). O envio ao RH/Merenda não ocorre em lugar algum do núcleo.
