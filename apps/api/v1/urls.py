@@ -38,6 +38,21 @@ urlpatterns = [
         name="prof_notas",
     ),
     path(
+        "professor/disciplinas/<int:pk>/avaliacoes/",
+        professor.AvaliacoesDaDisciplina.as_view(),
+        name="prof_avaliacoes",
+    ),
+    path(
+        "professor/avaliacoes/<int:pk>/",
+        professor.AvaliacaoDetalhe.as_view(),
+        name="prof_avaliacao",
+    ),
+    path(
+        "professor/avaliacoes/<int:pk>/notas/",
+        professor.NotasDaAvaliacao.as_view(),
+        name="prof_avaliacao_notas",
+    ),
+    path(
         "esquema/",
         SpectacularAPIView.as_view(permission_classes=[AutenticadoComMfa]),
         name="esquema",
