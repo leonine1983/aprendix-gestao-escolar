@@ -11,6 +11,7 @@ from rest_framework.response import Response
 
 from apps.api.base import ApiView
 from apps.api.paginacao import Paginacao
+from apps.avaliacao.configuracao import modelo_aplicavel
 from apps.avaliacao.lancamento import (
     _obter_avaliacao,
     criar_avaliacao,
@@ -22,11 +23,23 @@ from apps.avaliacao.lancamento import (
 )
 from apps.avaliacao.models import (
     Avaliacao,
+    ConceitoLancado,
     EstadoFechamento,
     FechamentoPeriodo,
+    Modalidade,
     Nota,
     NotaAvaliacao,
     NotaRecuperacao,
+    ParecerDescritivo,
+    RegistroDesenvolvimento,
+)
+from apps.avaliacao.registros import (
+    _exigir_pode_registrar,
+    _matricula,
+    lancar_conceito,
+    registrar_desenvolvimento,
+    registrar_parecer,
+    registros_da_matricula,
 )
 from apps.avaliacao.services import (
     _exigir_pode_lancar_nota,
@@ -46,6 +59,8 @@ from .serializers import (
     AvaliacaoEdicaoSerializer,
     AvaliacaoEntradaSerializer,
     AvaliacaoSerializer,
+    ConceitosEntradaSerializer,
+    ConceitosSerializer,
     ConselhoEntradaSerializer,
     DisciplinaDoProfessorSerializer,
     ErroSerializer,
@@ -57,6 +72,8 @@ from .serializers import (
     NotasDeAvaliacaoSerializer,
     NotasEntradaSerializer,
     NotasSerializer,
+    ParecerDaMatriculaSerializer,
+    ParecerEntradaSerializer,
     RecuperacaoEntradaSerializer,
     RecuperacaoSerializer,
 )
@@ -468,3 +485,142 @@ class ConselhoDaDisciplina(ProfessorView):
             request.user, grade.pk, d["matricula"], d["justificativa"], request=request._request
         )
         return Response(RecuperacaoSerializer(_linhas_de_recuperacao(request.user, grade)).data)
+
+
+def _periodo_da_turma(turma, bruto):
+    try:
+        return PeriodoLetivo.objects.get(pk=int(bruto), ano_letivo_id=turma.ano_letivo_id)
+    except (PeriodoLetivo.DoesNotExist, ValueError, TypeError):
+        raise ValidationError({"periodo": ["Período inválido para esta turma."]}) from None
+
+
+def _dados_do_parecer(matricula, periodo):
+    geral = ParecerDescritivo.objects.filter(
+        matricula=matricula, periodo=periodo, turma_disciplina=None
+    ).first()
+    campos = RegistroDesenvolvimento.objects.filter(matricula=matricula, periodo=periodo).order_by(
+        "campo"
+    )
+    return {
+        "matricula": matricula.pk,
+        "periodo": periodo.pk,
+        "parecer": geral.texto if geral else None,
+        "desenvolvimento": [{"campo": r.campo, "texto": r.texto} for r in campos],
+    }
+
+
+class ParecerDaMatricula(ProfessorView):
+    @extend_schema(
+        parameters=[OpenApiParameter("periodo", int, description="Id do período (obrigatório).")],
+        responses={200: ParecerDaMatriculaSerializer, **ERROS},
+        tags=["professor"],
+        summary="Parecer geral e desenvolvimento por campo de experiência",
+    )
+    def get(self, request, pk):
+        matricula = _matricula(request.user, pk)
+        registros_da_matricula(request.user, matricula.pk)  # 404 sem relação com a turma
+        periodo = _periodo_da_turma(matricula.turma, request.query_params.get("periodo"))
+        return Response(ParecerDaMatriculaSerializer(_dados_do_parecer(matricula, periodo)).data)
+
+    @extend_schema(
+        request=ParecerEntradaSerializer,
+        responses={200: ParecerDaMatriculaSerializer, **ERROS},
+        tags=["professor"],
+        summary="Registrar parecer e/ou desenvolvimento (tudo ou nada; campo omitido não muda)",
+    )
+    def put(self, request, pk):
+        matricula = _matricula(request.user, pk)  # 404 fora do escopo
+        _exigir_pode_registrar(request.user, matricula.turma)  # 403 sem papel
+        entrada = ParecerEntradaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        d = entrada.validated_data
+        periodo = _periodo_da_turma(matricula.turma, d["periodo"])
+        with transaction.atomic():  # um registro recusado desfaz o lote inteiro
+            if "parecer" in d:
+                registrar_parecer(
+                    request.user, matricula.pk, periodo.pk, d["parecer"], request=request._request
+                )
+            for campo, texto in d.get("desenvolvimento", {}).items():
+                registrar_desenvolvimento(
+                    request.user, matricula.pk, periodo.pk, campo, texto, request=request._request
+                )
+        return Response(ParecerDaMatriculaSerializer(_dados_do_parecer(matricula, periodo)).data)
+
+
+def _modelo_de_conceitos(grade):
+    modelo = modelo_aplicavel(grade)
+    if modelo is None or modelo.modalidade not in (Modalidade.CONCEITO, Modalidade.HABILIDADES):
+        raise ValidationError("Esta disciplina não usa conceitos nem habilidades.")
+    return modelo
+
+
+def _descritor(modelo, bruto):
+    if modelo.modalidade != Modalidade.HABILIDADES:
+        return ""
+    return " ".join(str(bruto or "").split())
+
+
+def _dados_dos_conceitos(grade, modelo, periodo, descritor):
+    atuais = ConceitoLancado.objects.filter(
+        turma_disciplina=grade, periodo=periodo, descritor=descritor
+    ).order_by("matricula_id")
+    return {
+        "modalidade": modelo.modalidade,
+        "periodo": periodo.pk,
+        "descritor": descritor,
+        "niveis": list(modelo.escala.niveis.order_by("ordem")),
+        "conceitos": [{"matricula": c.matricula_id, "nivel": c.nivel_id} for c in atuais],
+    }
+
+
+class ConceitosDaDisciplina(ProfessorView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("periodo", int, description="Id do período (obrigatório)."),
+            OpenApiParameter(
+                "descritor", str, description="Habilidade (só modelo de habilidades)."
+            ),
+        ],
+        responses={200: ConceitosSerializer, **ERROS},
+        tags=["professor"],
+        summary="Conceitos ou níveis de habilidade lançados no período",
+    )
+    def get(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        modelo = _modelo_de_conceitos(grade)
+        periodo = _periodo_da_grade(grade, request.query_params.get("periodo"))
+        descritor = _descritor(modelo, request.query_params.get("descritor"))
+        return Response(
+            ConceitosSerializer(_dados_dos_conceitos(grade, modelo, periodo, descritor)).data
+        )
+
+    @extend_schema(
+        request=ConceitosEntradaSerializer,
+        responses={200: ConceitosSerializer, **ERROS},
+        tags=["professor"],
+        summary="Lançar ou corrigir conceitos/habilidades (tudo ou nada; sem exclusão)",
+    )
+    def put(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        entrada = ConceitosEntradaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        d = entrada.validated_data
+        modelo = _modelo_de_conceitos(grade)
+        periodo = _periodo_da_grade(grade, d["periodo"])
+        descritor = _descritor(modelo, d["descritor"])
+        if modelo.modalidade == Modalidade.CONCEITO and d["descritor"].strip():
+            raise ValidationError({"descritor": ["Modelo de conceito não usa habilidade."]})
+        with transaction.atomic():  # um conceito recusado desfaz o lote inteiro
+            for c in d["conceitos"]:
+                lancar_conceito(
+                    request.user,
+                    grade.pk,
+                    c["matricula"],
+                    periodo.pk,
+                    c["nivel"],
+                    descritor=descritor,
+                    request=request._request,
+                )
+        return Response(
+            ConceitosSerializer(_dados_dos_conceitos(grade, modelo, periodo, descritor)).data
+        )

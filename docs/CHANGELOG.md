@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3f: API do professor — parecer, desenvolvimento e conceitos)
+- `GET|PUT .../professor/matriculas/<id>/parecer/?periodo=` (parecer geral e desenvolvimento por campo de experiência; campo omitido não muda, texto vazio é recusado; lote tudo-ou-nada chamando `registrar_parecer`/`registrar_desenvolvimento`) e `GET|PUT .../professor/disciplinas/<id>/conceitos/?periodo=&descritor=` (níveis da escala do modelo e conceitos/habilidades lançados; `lancar_conceito`, sem exclusão). Mesmas regras do portal (turma de parecer, período fechado, ano fechado, coordenador só com a chave da rede). Texto só aceita string (número não vira texto). A auditoria continua sem guardar texto, só tamanhos e ids.
+- 31 testes (IDOR/BOLA, escopo, 401, CSRF, 405, tudo-ou-nada, texto HTML como dado, coordenador). Mutações: 6 mortas. Contrato OpenAPI atualizado. Falta: planejamento, calendário, pendências; leitura de parecer pelo responsável (decisão da rede).
+- Achado: o parecer devolvido pela API é dado pessoal de criança; a resposta sai com `Cache-Control: no-store` e só para administração da escola ou professor da turma (coordenador escreve com a chave, mas não lê).
+
 ### Adicionado (Fase 7, passo 3e: API do professor — recuperação e conselho)
 - `GET|PUT .../professor/disciplinas/<id>/recuperacao/` (média, resultado calculado, recuperação e `pode_decidir_conselho` por estudante com matrícula ativa; PUT em lote tudo-ou-nada chamando `lancar_recuperacao`, sem exclusão) e `POST .../professor/disciplinas/<id>/conselho/` (`decidir_conselho`: só gestão, justificativa 10–500, uma vez, só sem aprovação por nota). Mesmas regras do portal (ano fechado bloqueia, matrícula da turma). Violação de regra = 400 `validacao`; fora do escopo 404; papel insuficiente 403.
 - 20 testes (IDOR/BOLA, escopo, 401, CSRF, 405, tudo-ou-nada, ano fechado, só ativas, faltas no conselho). Mutações: 5 mortas. Contrato OpenAPI atualizado. A justificativa do conselho nunca vai para a auditoria (só ids). Falta: parecer/conceitos, planejamento, calendário, pendências.

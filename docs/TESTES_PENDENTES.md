@@ -157,3 +157,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 7 passo 3e (API professor: recuperação e conselho)
 - Mutações mortas: conselho só para gestão, lote atômico, faltas pendentes de conselho, recuperação lida, só matrículas ativas. Não verificado: concorrência entre lançamento de recuperação e decisão de conselho (trava de turma do serviço, sem teste de concorrência), N+1 de `calcular_resultado` por estudante (uma consulta por linha; turmas grandes podem precisar de paginação ou cálculo em lote), app móvel real.
+
+## Fase 7 passo 3f (API professor: parecer, desenvolvimento, conceitos)
+- Mutações mortas: leitura restrita a administração/professor, lote atômico (parecer e conceitos), período do mesmo ano, texto estrito. Equivalente: recusa de descritor em modelo de conceito (o serviço repete). Não verificado: concorrência entre dois professores gravando o mesmo parecer, app móvel real, retenção/minimização de texto de parecer (LGPD) — decisão de política pendente.
