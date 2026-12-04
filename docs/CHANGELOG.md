@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3d: API do professor — avaliações por critério)
+- `GET|POST .../professor/disciplinas/<id>/avaliacoes/?periodo=` (lista paginada / cria), `PATCH|DELETE .../professor/avaliacoes/<id>/` (edita; só descrição se já há notas / exclui sem notas), `GET|PUT .../professor/avaliacoes/<id>/notas/` (lote tudo-ou-nada; `valor: null` apaga). Chamam `criar_avaliacao`, `editar_avaliacao`, `excluir_avaliacao` e `lancar_notas_avaliacao` (as mesmas regras do portal: limite de pontos do critério, período fechado, matrícula da turma, chave do coordenador). Regras de negócio violadas voltam como 400 `validacao`; fora do escopo, 404/403. Decimais como texto.
+- 30 testes (IDOR/BOLA entre professores e redes, escopo, 401, CSRF, sem cache). Mutações: 4 mortas; 1 equivalente (checagem de acesso repetida em `_grade_de_notas` e no serviço). Contrato OpenAPI atualizado. Falta: recuperação, parecer/conceitos, planejamento, calendário, pendências.
+
 ### Adicionado (Fase 7, passo 3c: API do professor — notas diretas)
 - `GET .../professor/disciplinas/<id>/lancamento/` (direto ou por critérios, períodos com `fechado`, critérios), `GET|PUT .../disciplinas/<id>/notas/` (notas do período, lote tudo-ou-nada em `transaction.atomic` chamando `lancar_nota`). Mesma autorização do portal (`_exigir_pode_lancar_nota`: professor atribuído, administração, coordenador só com a chave da rede), período fechado bloqueia até a gestão, disciplina por critério recusa lançamento direto, auditoria com ip. Decimais saem como texto (`"8.00"`).
 - 30 testes; mutações: 13 mortas; 1 equivalente (limites 0–10 do serializer, repetidos pelo serviço). Contrato OpenAPI atualizado. Falta: avaliações por critério e notas por avaliação, recuperação, parecer/conceitos, planejamento, calendário.

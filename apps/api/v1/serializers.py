@@ -170,3 +170,60 @@ class NotasEntradaSerializer(serializers.Serializer):
 class NotasSerializer(serializers.Serializer):
     periodo = serializers.IntegerField()
     notas = NotaDiretaSerializer(many=True)
+
+
+class AvaliacaoSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    periodo = serializers.IntegerField(source="periodo_id")
+    criterio = serializers.IntegerField(source="criterio_id")
+    criterio_nome = serializers.CharField(source="criterio.nome")
+    descricao = serializers.CharField()
+    pontuacao_maxima = serializers.DecimalField(
+        max_digits=5, decimal_places=2, coerce_to_string=True
+    )
+    notas_lancadas = serializers.IntegerField(source="total_notas")
+
+
+class AvaliacaoEntradaSerializer(serializers.Serializer):
+    periodo = serializers.IntegerField(min_value=1)
+    criterio = serializers.IntegerField(min_value=1)
+    descricao = serializers.CharField(max_length=120)
+    pontuacao_maxima = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0)
+
+
+class AvaliacaoEdicaoSerializer(serializers.Serializer):
+    descricao = serializers.CharField(max_length=120, required=False)
+    pontuacao_maxima = serializers.DecimalField(
+        max_digits=5, decimal_places=2, min_value=0, required=False
+    )
+
+    def validate(self, dados):
+        if not dados:
+            raise serializers.ValidationError("Informe descricao e/ou pontuacao_maxima.")
+        return dados
+
+
+class NotaDeAvaliacaoSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField(min_value=1)
+    valor = serializers.DecimalField(
+        max_digits=5, decimal_places=2, min_value=0, allow_null=True, coerce_to_string=True,
+        help_text="Pontos de 0 até a pontuação da avaliação; null apaga a nota.",
+    )  # fmt: skip
+
+
+class NotasDeAvaliacaoEntradaSerializer(serializers.Serializer):
+    notas = NotaDeAvaliacaoSerializer(many=True, allow_empty=False, max_length=200)
+
+    def validate_notas(self, valor):
+        ids = [n["matricula"] for n in valor]
+        if len(ids) != len(set(ids)):
+            raise serializers.ValidationError("Matrícula repetida.")
+        return valor
+
+
+class NotasDeAvaliacaoSerializer(serializers.Serializer):
+    avaliacao = serializers.IntegerField()
+    pontuacao_maxima = serializers.DecimalField(
+        max_digits=5, decimal_places=2, coerce_to_string=True
+    )
+    notas = NotaDeAvaliacaoSerializer(many=True)

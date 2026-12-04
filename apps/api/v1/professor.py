@@ -3,6 +3,7 @@
 from datetime import date
 
 from django.db import transaction
+from django.db.models import Count
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -10,8 +11,22 @@ from rest_framework.response import Response
 
 from apps.api.base import ApiView
 from apps.api.paginacao import Paginacao
-from apps.avaliacao.lancamento import exigir_lancamento_direto, usa_criterios
-from apps.avaliacao.models import EstadoFechamento, FechamentoPeriodo, Nota
+from apps.avaliacao.lancamento import (
+    _obter_avaliacao,
+    criar_avaliacao,
+    editar_avaliacao,
+    excluir_avaliacao,
+    exigir_lancamento_direto,
+    lancar_notas_avaliacao,
+    usa_criterios,
+)
+from apps.avaliacao.models import (
+    Avaliacao,
+    EstadoFechamento,
+    FechamentoPeriodo,
+    Nota,
+    NotaAvaliacao,
+)
 from apps.avaliacao.services import _exigir_pode_lancar_nota, lancar_nota
 from apps.estrutura_academica.models import PeriodoLetivo, TurmaDisciplina
 from apps.frequencia.models import Frequencia
@@ -21,12 +36,17 @@ from apps.instituicoes.models import Papel
 from apps.matriculas.models import Matricula
 
 from .serializers import (
+    AvaliacaoEdicaoSerializer,
+    AvaliacaoEntradaSerializer,
+    AvaliacaoSerializer,
     DisciplinaDoProfessorSerializer,
     ErroSerializer,
     EstudanteDaTurmaSerializer,
     FrequenciaEntradaSerializer,
     FrequenciaSerializer,
     ModoDeLancamentoSerializer,
+    NotasDeAvaliacaoEntradaSerializer,
+    NotasDeAvaliacaoSerializer,
     NotasEntradaSerializer,
     NotasSerializer,
 )
@@ -231,3 +251,129 @@ class NotasDiretas(ProfessorView):
                     request=request._request,
                 )
         return Response(NotasSerializer({"periodo": periodo.pk, "notas": d["notas"]}).data)
+
+
+def _avaliacoes_da(grade, **filtros):
+    return (
+        Avaliacao.objects.filter(turma_disciplina=grade, **filtros)
+        .select_related("criterio")
+        .annotate(total_notas=Count("notas"))
+        .order_by("criterio__ordem", "id")
+    )
+
+
+def _avaliacao_atual(pk):
+    return (
+        Avaliacao.objects.filter(pk=pk)
+        .select_related("criterio")
+        .annotate(total_notas=Count("notas"))
+        .get()
+    )
+
+
+class AvaliacoesDaDisciplina(ProfessorView):
+    @extend_schema(
+        parameters=[OpenApiParameter("periodo", int, description="Id do período (obrigatório).")],
+        responses={200: AvaliacaoSerializer(many=True), **ERROS},
+        tags=["professor"],
+        summary="Avaliações por critério do período",
+    )
+    def get(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        periodo = _periodo_da_grade(grade, request.query_params.get("periodo"))
+        paginador = Paginacao()
+        pagina = paginador.paginate_queryset(
+            _avaliacoes_da(grade, periodo=periodo), request, view=self
+        )
+        return paginador.get_paginated_response(AvaliacaoSerializer(pagina, many=True).data)
+
+    @extend_schema(
+        request=AvaliacaoEntradaSerializer,
+        responses={201: AvaliacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Criar avaliação num critério (soma limitada pelos pontos do critério)",
+    )
+    def post(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        entrada = AvaliacaoEntradaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        d = entrada.validated_data
+        criada = criar_avaliacao(
+            request.user,
+            grade.pk,
+            d["periodo"],
+            d["criterio"],
+            d["descricao"],
+            d["pontuacao_maxima"],
+            request=request._request,
+        )
+        return Response(
+            AvaliacaoSerializer(_avaliacao_atual(criada.pk)).data, status=status.HTTP_201_CREATED
+        )
+
+
+class AvaliacaoDetalhe(ProfessorView):
+    @extend_schema(
+        request=AvaliacaoEdicaoSerializer,
+        responses={200: AvaliacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Editar descrição; pontuação só enquanto não há notas",
+    )
+    def patch(self, request, pk):
+        entrada = AvaliacaoEdicaoSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        d = entrada.validated_data
+        av = editar_avaliacao(
+            request.user,
+            pk,
+            descricao=d.get("descricao"),
+            pontuacao_maxima=d.get("pontuacao_maxima"),
+            request=request._request,
+        )
+        return Response(AvaliacaoSerializer(_avaliacao_atual(av.pk)).data)
+
+    @extend_schema(
+        responses={204: None, **ERROS},
+        tags=["professor"],
+        summary="Excluir avaliação sem notas",
+    )
+    def delete(self, request, pk):
+        excluir_avaliacao(request.user, pk, request=request._request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class NotasDaAvaliacao(ProfessorView):
+    @extend_schema(
+        responses={200: NotasDeAvaliacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Notas lançadas numa avaliação",
+    )
+    def get(self, request, pk):
+        av, _grade = _obter_avaliacao(request.user, pk)
+        return Response(NotasDeAvaliacaoSerializer(_dados_das_notas(av)).data)
+
+    @extend_schema(
+        request=NotasDeAvaliacaoEntradaSerializer,
+        responses={200: NotasDeAvaliacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Lançar, corrigir ou apagar (null) notas da avaliação (tudo ou nada)",
+    )
+    def put(self, request, pk):
+        entrada = NotasDeAvaliacaoEntradaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        av = lancar_notas_avaliacao(
+            request.user,
+            pk,
+            {n["matricula"]: n["valor"] for n in entrada.validated_data["notas"]},
+            request=request._request,
+        )
+        return Response(NotasDeAvaliacaoSerializer(_dados_das_notas(av)).data)
+
+
+def _dados_das_notas(av):
+    notas = NotaAvaliacao.objects.filter(avaliacao=av).order_by("matricula_id")
+    return {
+        "avaliacao": av.pk,
+        "pontuacao_maxima": av.pontuacao_maxima,
+        "notas": [{"matricula": n.matricula_id, "valor": n.valor} for n in notas],
+    }

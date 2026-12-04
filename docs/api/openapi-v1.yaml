@@ -40,6 +40,207 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/professor/avaliacoes/{id}/:
+    patch:
+      operationId: professor_avaliacoes_partial_update
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Editar descrição; pontuação só enquanto não há notas
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAvaliacaoEdicaoRequest'
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Avaliacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+    delete:
+      operationId: professor_avaliacoes_destroy
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Excluir avaliação sem notas
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/professor/avaliacoes/{id}/notas/:
+    get:
+      operationId: professor_avaliacoes_notas_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Notas lançadas numa avaliação
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotasDeAvaliacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+    put:
+      operationId: professor_avaliacoes_notas_update
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Lançar, corrigir ou apagar (null) notas da avaliação (tudo ou nada)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotasDeAvaliacaoEntradaRequest'
+        required: true
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotasDeAvaliacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/professor/disciplinas/:
     get:
       operationId: professor_disciplinas_list
@@ -60,6 +261,116 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DisciplinaDoProfessor'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/professor/disciplinas/{id}/avaliacoes/:
+    get:
+      operationId: professor_disciplinas_avaliacoes_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Avaliações por critério do período
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: periodo
+        schema:
+          type: integer
+        description: Id do período (obrigatório).
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Avaliacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+    post:
+      operationId: professor_disciplinas_avaliacoes_create
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Criar avaliação num critério (soma limitada pelos pontos do critério)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvaliacaoEntradaRequest'
+        required: true
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Avaliacao'
           description: ''
         '400':
           content:
@@ -521,6 +832,55 @@ paths:
           description: ''
 components:
   schemas:
+    Avaliacao:
+      type: object
+      properties:
+        id:
+          type: integer
+        periodo:
+          type: integer
+        criterio:
+          type: integer
+        criterio_nome:
+          type: string
+        descricao:
+          type: string
+        pontuacao_maxima:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        notas_lancadas:
+          type: integer
+      required:
+      - criterio
+      - criterio_nome
+      - descricao
+      - id
+      - notas_lancadas
+      - periodo
+      - pontuacao_maxima
+    AvaliacaoEntradaRequest:
+      type: object
+      properties:
+        periodo:
+          type: integer
+          minimum: 1
+        criterio:
+          type: integer
+          minimum: 1
+        descricao:
+          type: string
+          minLength: 1
+          maxLength: 120
+        pontuacao_maxima:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - criterio
+      - descricao
+      - periodo
+      - pontuacao_maxima
     Boletim:
       type: object
       properties:
@@ -763,6 +1123,36 @@ components:
       - criterios
       - lancamento
       - periodos
+    NotaDeAvaliacao:
+      type: object
+      properties:
+        matricula:
+          type: integer
+          minimum: 1
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Pontos de 0 até a pontuação da avaliação; null apaga a nota.
+      required:
+      - matricula
+      - valor
+    NotaDeAvaliacaoRequest:
+      type: object
+      properties:
+        matricula:
+          type: integer
+          minimum: 1
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Pontos de 0 até a pontuação da avaliação; null apaga a nota.
+      required:
+      - matricula
+      - valor
     NotaDireta:
       type: object
       properties:
@@ -814,6 +1204,32 @@ components:
       required:
       - notas
       - periodo
+    NotasDeAvaliacao:
+      type: object
+      properties:
+        avaliacao:
+          type: integer
+        pontuacao_maxima:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        notas:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotaDeAvaliacao'
+      required:
+      - avaliacao
+      - notas
+      - pontuacao_maxima
+    NotasDeAvaliacaoEntradaRequest:
+      type: object
+      properties:
+        notas:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotaDeAvaliacaoRequest'
+      required:
+      - notas
     NotasEntradaRequest:
       type: object
       properties:
@@ -840,6 +1256,17 @@ components:
       - ordem
       - periodo
       - texto
+    PatchedAvaliacaoEdicaoRequest:
+      type: object
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+          maxLength: 120
+        pontuacao_maxima:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
     Perfil:
       type: object
       properties:
