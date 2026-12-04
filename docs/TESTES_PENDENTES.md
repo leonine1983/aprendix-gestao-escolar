@@ -163,3 +163,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 7 passo 3g (API professor: calendário e pendências)
 - Mutações mortas: filtro de escola e de rede dos eventos, limite de 400 dias, período fechado, período futuro, só minhas disciplinas, só a disciplina da pendência. Não verificado: desempenho de `pendencias_do_periodo` para professor com muitas turmas (3 consultas por turma e período, sem paginação), pendência de frequência (não definida), parecer da Educação Infantil.
+
+## Fase 7 passo 3h (API responsável: frequência e calendário)
+- Mutações mortas: vínculo na frequência e no calendário, auditoria, filtros de data, ordem, filtro de escola e de rede, intervalo obrigatório e limite de dias. Não verificado: desempenho da lista de frequência em anos longos (paginada, índice só pela unicidade aula+matrícula), retenção dos registros `frequencia.consultada` (LGPD), app móvel real.

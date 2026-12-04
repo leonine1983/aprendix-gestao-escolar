@@ -79,6 +79,16 @@ urlpatterns = [
     ),
     path("professor/pendencias/", professor.MinhasPendencias.as_view(), name="prof_pendencias"),
     path(
+        "responsavel/matriculas/<int:pk>/frequencia/",
+        responsavel.Frequencia.as_view(),
+        name="resp_frequencia",
+    ),
+    path(
+        "responsavel/matriculas/<int:pk>/calendario/",
+        responsavel.Calendario.as_view(),
+        name="resp_calendario",
+    ),
+    path(
         "esquema/",
         SpectacularAPIView.as_view(permission_classes=[AutenticadoComMfa]),
         name="esquema",
