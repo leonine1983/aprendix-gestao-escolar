@@ -123,3 +123,50 @@ class BoletimSerializer(serializers.Serializer):
     disciplinas = DisciplinaBoletimSerializer(many=True)
     resultado_final = ResultadoFinalSerializer(allow_null=True)
     pareceres = ParecerSerializer(many=True, help_text="Vazio se a rede não habilitou.")
+
+
+class PeriodoLancamentoSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    ordem = serializers.IntegerField()
+    nome = serializers.CharField()
+    fechado = serializers.BooleanField(help_text="Período fechado para a turma: sem lançamentos.")
+
+
+class CriterioSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    nome = serializers.CharField()
+    pontuacao_maxima = serializers.DecimalField(
+        max_digits=5, decimal_places=2, coerce_to_string=True
+    )
+
+
+class ModoDeLancamentoSerializer(serializers.Serializer):
+    lancamento = serializers.ChoiceField(
+        choices=["direto", "criterios"],
+        help_text="`direto`: nota do período por estudante. `criterios`: por avaliação.",
+    )
+    periodos = PeriodoLancamentoSerializer(many=True)
+    criterios = CriterioSerializer(many=True, help_text="Vazio no lançamento direto.")
+
+
+class NotaDiretaSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField(min_value=1)
+    valor = serializers.DecimalField(
+        max_digits=4, decimal_places=2, min_value=0, max_value=10, coerce_to_string=True
+    )
+
+
+class NotasEntradaSerializer(serializers.Serializer):
+    periodo = serializers.IntegerField(min_value=1)
+    notas = NotaDiretaSerializer(many=True, allow_empty=False, max_length=200)
+
+    def validate_notas(self, valor):
+        ids = [n["matricula"] for n in valor]
+        if len(ids) != len(set(ids)):
+            raise serializers.ValidationError("Matrícula repetida.")
+        return valor
+
+
+class NotasSerializer(serializers.Serializer):
+    periodo = serializers.IntegerField()
+    notas = NotaDiretaSerializer(many=True)

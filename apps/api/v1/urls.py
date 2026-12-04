@@ -28,6 +28,16 @@ urlpatterns = [
         name="resp_boletim",
     ),
     path(
+        "professor/disciplinas/<int:pk>/lancamento/",
+        professor.ModoDeLancamento.as_view(),
+        name="prof_lancamento",
+    ),
+    path(
+        "professor/disciplinas/<int:pk>/notas/",
+        professor.NotasDiretas.as_view(),
+        name="prof_notas",
+    ),
+    path(
         "esquema/",
         SpectacularAPIView.as_view(permission_classes=[AutenticadoComMfa]),
         name="esquema",
