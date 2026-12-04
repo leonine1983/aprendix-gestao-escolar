@@ -373,3 +373,10 @@ class PendenciaSerializer(serializers.Serializer):
     notas_pendentes = serializers.IntegerField(
         help_text="Estudantes ativos sem nota do período nesta disciplina."
     )
+
+
+class RegistroDeFrequenciaSerializer(serializers.Serializer):
+    data = serializers.DateField(source="aula.data")
+    aula = serializers.IntegerField(source="aula.numero", help_text="Número da aula no dia.")
+    disciplina = serializers.CharField(source="aula.turma_disciplina.disciplina.nome")
+    situacao = serializers.CharField(help_text="presente, falta ou justificada.")

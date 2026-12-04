@@ -126,3 +126,36 @@ def registrar_frequencia(usuario, turma_disciplina_id, data, marcacoes, *, numer
             request=request,
         )
     return aula
+
+
+def frequencia_do_responsavel(usuario, matricula_id, *, de=None, ate=None, request=None):
+    """Registros de frequência de uma matrícula, para o responsável com vínculo vigente.
+
+    Fora do vínculo (ou inexistente) = 404. Leitura auditada com ids e perfil, sem nomes.
+    Devolve (matrícula, consulta); a consulta vem da mais recente para a mais antiga.
+    """
+    from apps.responsaveis.policies import estudantes_do_responsavel  # evita ciclo
+
+    try:
+        matricula = Matricula.objects.select_related("turma__escola", "estudante").get(
+            pk=int(matricula_id), estudante__in=estudantes_do_responsavel(usuario)
+        )
+    except (Matricula.DoesNotExist, ValueError, TypeError) as exc:
+        raise Http404 from exc
+    consulta = Frequencia.objects.filter(matricula=matricula).select_related(
+        "aula__turma_disciplina__disciplina"
+    )
+    if de is not None:
+        consulta = consulta.filter(aula__data__gte=de)
+    if ate is not None:
+        consulta = consulta.filter(aula__data__lte=ate)
+    registrar(
+        "frequencia.consultada",
+        "Matricula",
+        matricula.pk,
+        usuario=usuario,
+        escola_id=matricula.turma.escola_id,
+        contexto={"perfil": "responsavel", "estudante_id": matricula.estudante_id},
+        request=request,
+    )
+    return matricula, consulta.order_by("-aula__data", "-aula__numero", "pk")

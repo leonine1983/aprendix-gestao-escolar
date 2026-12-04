@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3h: API do responsável — frequência e calendário)
+- `GET .../responsavel/matriculas/<id>/frequencia/?de=&ate=` (registros aula a aula: data, número da aula, disciplina, situação; paginado, mais recente primeiro; filtros de data opcionais) e `GET .../responsavel/matriculas/<id>/calendario/?de=&ate=` (períodos e exceções da rede e da escola da matrícula; intervalo obrigatório de até 400 dias). Só leitura, escopo OAuth `responsavel`, 404 para matrícula de outro estudante, inexistente, vínculo encerrado ou quem não é responsável.
+- Nova função `frequencia.services.frequencia_do_responsavel` (autorização por vínculo vigente + auditoria `frequencia.consultada` com ids e perfil, sem nome nem situação). A leitura de frequência por responsável passa a ser rastreável como a do boletim.
+- 18 testes; mutações: 10 mortas. Contrato OpenAPI atualizado. Limite: não há totalizador de faltas (o boletim traz as faltas por disciplina); calendário de feriados é só exceção (a regra seg–sex fica em `e_dia_letivo`).
+
 ### Adicionado (Fase 7, passo 3g: API do professor — calendário e pendências)
 - `GET .../professor/disciplinas/<id>/calendario/?de=&ate=` (períodos do ano letivo e exceções do calendário da rede e da escola da turma no intervalo; datas ISO, no máximo 400 dias; só leitura) e `GET .../professor/pendencias/` (por disciplina onde sou o professor atribuído com vínculo vigente: estudantes ativos sem nota em cada período já iniciado e ainda não fechado, via `pendencias_do_periodo`). A regra de dia letivo (seg–sex, exceto feriado/recesso; dia letivo extra reabre) segue em `e_dia_letivo`; a API devolve só as exceções.
 - 15 testes (isolamento por rede e escola, intervalo inválido, fechamento, só minhas disciplinas, só ativos, escopo, 401, 405). Mutações: 7 mortas (uma lacuna de isolamento entre redes achada e coberta). Contrato OpenAPI atualizado. Limite: pendência de frequência e de parecer da Educação Infantil não entram (turma de parecer não gera pendência por disciplina).

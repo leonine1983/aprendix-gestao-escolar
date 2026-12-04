@@ -1295,6 +1295,126 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/responsavel/matriculas/{id}/calendario/:
+    get:
+      operationId: responsavel_matriculas_calendario_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Períodos e exceções do calendário da escola da matrícula
+      parameters:
+      - in: query
+        name: ate
+        schema:
+          type: string
+        description: Fim, AAAA-MM-DD (até 400 dias).
+      - in: query
+        name: de
+        schema:
+          type: string
+        description: Início, AAAA-MM-DD (obrigatório).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - responsavel
+      security:
+      - oauth2:
+        - responsavel
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Calendario'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/responsavel/matriculas/{id}/frequencia/:
+    get:
+      operationId: responsavel_matriculas_frequencia_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Frequência aula a aula da matrícula (mais recente primeiro)
+      parameters:
+      - in: query
+        name: ate
+        schema:
+          type: string
+        description: Fim, AAAA-MM-DD (opcional).
+      - in: query
+        name: de
+        schema:
+          type: string
+        description: Início, AAAA-MM-DD (opcional).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - responsavel
+      security:
+      - oauth2:
+        - responsavel
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistroDeFrequencia'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/saude/:
     get:
       operationId: saude_retrieve
@@ -2092,6 +2212,25 @@ components:
             $ref: '#/components/schemas/NotaDiretaRequest'
       required:
       - notas
+    RegistroDeFrequencia:
+      type: object
+      properties:
+        data:
+          type: string
+          format: date
+        aula:
+          type: integer
+          description: Número da aula no dia.
+        disciplina:
+          type: string
+        situacao:
+          type: string
+          description: presente, falta ou justificada.
+      required:
+      - aula
+      - data
+      - disciplina
+      - situacao
     ResultadoFinal:
       type: object
       properties:
