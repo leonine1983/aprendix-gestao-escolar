@@ -227,3 +227,39 @@ class NotasDeAvaliacaoSerializer(serializers.Serializer):
         max_digits=5, decimal_places=2, coerce_to_string=True
     )
     notas = NotaDeAvaliacaoSerializer(many=True)
+
+
+class RecuperacaoEntradaSerializer(serializers.Serializer):
+    notas = NotaDiretaSerializer(many=True, allow_empty=False, max_length=200)
+
+    def validate_notas(self, valor):
+        ids = [n["matricula"] for n in valor]
+        if len(ids) != len(set(ids)):
+            raise serializers.ValidationError("Matrícula repetida.")
+        return valor
+
+
+class LinhaRecuperacaoSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField()
+    estudante = serializers.CharField()
+    media_final = serializers.DecimalField(
+        max_digits=5, decimal_places=2, allow_null=True, coerce_to_string=True
+    )
+    resultado = serializers.CharField(
+        help_text="Resultado calculado da disciplina (ex.: abaixo_da_media)."
+    )
+    recuperacao = serializers.DecimalField(
+        max_digits=4, decimal_places=2, allow_null=True, coerce_to_string=True
+    )
+    pode_decidir_conselho = serializers.BooleanField(
+        help_text="Verdadeiro só para a gestão e só se a disciplina está sem aprovação por nota."
+    )
+
+
+class RecuperacaoSerializer(serializers.Serializer):
+    resultados = LinhaRecuperacaoSerializer(many=True)
+
+
+class ConselhoEntradaSerializer(serializers.Serializer):
+    matricula = serializers.IntegerField(min_value=1)
+    justificativa = serializers.CharField(max_length=500)
