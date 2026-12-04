@@ -160,3 +160,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 7 passo 3f (API professor: parecer, desenvolvimento, conceitos)
 - Mutações mortas: leitura restrita a administração/professor, lote atômico (parecer e conceitos), período do mesmo ano, texto estrito. Equivalente: recusa de descritor em modelo de conceito (o serviço repete). Não verificado: concorrência entre dois professores gravando o mesmo parecer, app móvel real, retenção/minimização de texto de parecer (LGPD) — decisão de política pendente.
+
+## Fase 7 passo 3g (API professor: calendário e pendências)
+- Mutações mortas: filtro de escola e de rede dos eventos, limite de 400 dias, período fechado, período futuro, só minhas disciplinas, só a disciplina da pendência. Não verificado: desempenho de `pendencias_do_periodo` para professor com muitas turmas (3 consultas por turma e período, sem paginação), pendência de frequência (não definida), parecer da Educação Infantil.

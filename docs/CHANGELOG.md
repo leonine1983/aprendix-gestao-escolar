@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3g: API do professor — calendário e pendências)
+- `GET .../professor/disciplinas/<id>/calendario/?de=&ate=` (períodos do ano letivo e exceções do calendário da rede e da escola da turma no intervalo; datas ISO, no máximo 400 dias; só leitura) e `GET .../professor/pendencias/` (por disciplina onde sou o professor atribuído com vínculo vigente: estudantes ativos sem nota em cada período já iniciado e ainda não fechado, via `pendencias_do_periodo`). A regra de dia letivo (seg–sex, exceto feriado/recesso; dia letivo extra reabre) segue em `e_dia_letivo`; a API devolve só as exceções.
+- 15 testes (isolamento por rede e escola, intervalo inválido, fechamento, só minhas disciplinas, só ativos, escopo, 401, 405). Mutações: 7 mortas (uma lacuna de isolamento entre redes achada e coberta). Contrato OpenAPI atualizado. Limite: pendência de frequência e de parecer da Educação Infantil não entram (turma de parecer não gera pendência por disciplina).
+
 ### Adicionado (Fase 7, passo 3f: API do professor — parecer, desenvolvimento e conceitos)
 - `GET|PUT .../professor/matriculas/<id>/parecer/?periodo=` (parecer geral e desenvolvimento por campo de experiência; campo omitido não muda, texto vazio é recusado; lote tudo-ou-nada chamando `registrar_parecer`/`registrar_desenvolvimento`) e `GET|PUT .../professor/disciplinas/<id>/conceitos/?periodo=&descritor=` (níveis da escala do modelo e conceitos/habilidades lançados; `lancar_conceito`, sem exclusão). Mesmas regras do portal (turma de parecer, período fechado, ano fechado, coordenador só com a chave da rede). Texto só aceita string (número não vira texto). A auditoria continua sem guardar texto, só tamanhos e ids.
 - 31 testes (IDOR/BOLA, escopo, 401, CSRF, 405, tudo-ou-nada, texto HTML como dado, coordenador). Mutações: 6 mortas. Contrato OpenAPI atualizado. Falta: planejamento, calendário, pendências; leitura de parecer pelo responsável (decisão da rede).

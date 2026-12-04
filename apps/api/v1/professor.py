@@ -1,9 +1,10 @@
 """API do professor. Toda regra e autorização vêm dos mesmos serviços do portal."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -12,6 +13,7 @@ from rest_framework.response import Response
 from apps.api.base import ApiView
 from apps.api.paginacao import Paginacao
 from apps.avaliacao.configuracao import modelo_aplicavel
+from apps.avaliacao.fechamento import pendencias_do_periodo
 from apps.avaliacao.lancamento import (
     _obter_avaliacao,
     criar_avaliacao,
@@ -48,7 +50,7 @@ from apps.avaliacao.services import (
     lancar_nota,
     lancar_recuperacao,
 )
-from apps.estrutura_academica.models import PeriodoLetivo, TurmaDisciplina
+from apps.estrutura_academica.models import EventoCalendario, PeriodoLetivo, TurmaDisciplina
 from apps.frequencia.models import Frequencia
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.instituicoes import policies
@@ -59,6 +61,7 @@ from .serializers import (
     AvaliacaoEdicaoSerializer,
     AvaliacaoEntradaSerializer,
     AvaliacaoSerializer,
+    CalendarioSerializer,
     ConceitosEntradaSerializer,
     ConceitosSerializer,
     ConselhoEntradaSerializer,
@@ -74,6 +77,7 @@ from .serializers import (
     NotasSerializer,
     ParecerDaMatriculaSerializer,
     ParecerEntradaSerializer,
+    PendenciaSerializer,
     RecuperacaoEntradaSerializer,
     RecuperacaoSerializer,
 )
@@ -624,3 +628,111 @@ class ConceitosDaDisciplina(ProfessorView):
         return Response(
             ConceitosSerializer(_dados_dos_conceitos(grade, modelo, periodo, descritor)).data
         )
+
+
+MAX_DIAS_CALENDARIO = 400
+
+
+def _data(bruto, nome):
+    try:
+        return date.fromisoformat(str(bruto))
+    except ValueError:
+        raise ValidationError({nome: ["Use a data no formato AAAA-MM-DD."]}) from None
+
+
+class CalendarioDaDisciplina(ProfessorView):
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("de", str, description="Início, AAAA-MM-DD (obrigatório)."),
+            OpenApiParameter(
+                "ate", str, description="Fim, AAAA-MM-DD (obrigatório; até 400 dias)."
+            ),
+        ],
+        responses={200: CalendarioSerializer, **ERROS},
+        tags=["professor"],
+        summary="Períodos do ano letivo e exceções do calendário da escola",
+    )
+    def get(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        de = _data(request.query_params.get("de"), "de")
+        ate = _data(request.query_params.get("ate"), "ate")
+        if ate < de or (ate - de) > timedelta(days=MAX_DIAS_CALENDARIO):
+            raise ValidationError({"ate": ["Intervalo inválido (máximo de 400 dias)."]})
+        escola = grade.turma.escola
+        eventos = (
+            EventoCalendario.objects.filter(rede_id=escola.rede_id, data__range=(de, ate))
+            .filter(Q(escola__isnull=True) | Q(escola=escola))
+            .order_by("data", "tipo", "id")
+        )
+        periodos = PeriodoLetivo.objects.filter(ano_letivo_id=grade.turma.ano_letivo_id).order_by(
+            "ordem"
+        )
+        dados = {
+            "de": de,
+            "ate": ate,
+            "periodos": periodos,
+            "eventos": [
+                {
+                    "data": e.data,
+                    "tipo": e.tipo,
+                    "descricao": e.descricao,
+                    "escopo": "escola" if e.escola_id else "rede",
+                }
+                for e in eventos
+            ],
+        }
+        return Response(CalendarioSerializer(dados).data)
+
+
+class MinhasPendencias(ProfessorView):
+    @extend_schema(
+        responses={200: PendenciaSerializer(many=True), **ERROS},
+        tags=["professor"],
+        summary="Notas do período ainda sem lançamento nas minhas disciplinas",
+    )
+    def get(self, request):
+        usuario = request.user
+        hoje = timezone.localdate()
+        escolas = (
+            policies.vinculos_vigentes(usuario)
+            .filter(papel=Papel.PROFESSOR, escola__isnull=False)
+            .values("escola_id")
+        )
+        grades = list(
+            TurmaDisciplina.objects.filter(professor=usuario, turma__escola_id__in=escolas)
+            .select_related("disciplina", "turma")
+            .order_by("turma__nome", "disciplina__nome", "pk")
+        )
+        anos = {g.turma.ano_letivo_id for g in grades}
+        periodos = list(
+            PeriodoLetivo.objects.filter(ano_letivo_id__in=anos, inicio__lte=hoje).order_by(
+                "ano_letivo_id", "ordem"
+            )
+        )
+        fechados = set(
+            FechamentoPeriodo.objects.filter(
+                turma_id__in={g.turma_id for g in grades}, estado=EstadoFechamento.FECHADO
+            ).values_list("turma_id", "periodo_id")
+        )
+        cache, resultado = {}, []
+        for g in grades:
+            for p in periodos:
+                if p.ano_letivo_id != g.turma.ano_letivo_id or (g.turma_id, p.pk) in fechados:
+                    continue
+                chave = (g.turma_id, p.pk)
+                if chave not in cache:
+                    cache[chave] = pendencias_do_periodo(g.turma, p)
+                total = sum(1 for _m, grade_id in cache[chave] if grade_id == g.pk)
+                if total:
+                    resultado.append(
+                        {
+                            "disciplina": g.pk,
+                            "disciplina_nome": g.disciplina.nome,
+                            "turma_nome": g.turma.nome,
+                            "periodo": p.pk,
+                            "periodo_nome": p.nome,
+                            "prazo_lancamento": p.prazo_lancamento,
+                            "notas_pendentes": total,
+                        }
+                    )
+        return Response(PendenciaSerializer(resultado, many=True).data)

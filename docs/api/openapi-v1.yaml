@@ -396,6 +396,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/professor/disciplinas/{id}/calendario/:
+    get:
+      operationId: professor_disciplinas_calendario_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Períodos do ano letivo e exceções do calendário da escola
+      parameters:
+      - in: query
+        name: ate
+        schema:
+          type: string
+        description: Fim, AAAA-MM-DD (obrigatório; até 400 dias).
+      - in: query
+        name: de
+        schema:
+          type: string
+        description: Início, AAAA-MM-DD (obrigatório).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Calendario'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/professor/disciplinas/{id}/conceitos/:
     get:
       operationId: professor_disciplinas_conceitos_retrieve
@@ -1097,6 +1156,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/professor/pendencias/:
+    get:
+      operationId: professor_pendencias_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Notas do período ainda sem lançamento nas minhas disciplinas
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pendencia'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/responsavel/estudantes/:
     get:
       operationId: responsavel_estudantes_list
@@ -1301,6 +1405,28 @@ components:
       - resultado_final
       - situacao_matricula
       - turma
+    Calendario:
+      type: object
+      properties:
+        de:
+          type: string
+          format: date
+        ate:
+          type: string
+          format: date
+        periodos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodoDoCalendario'
+        eventos:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventoDoCalendario'
+      required:
+      - ate
+      - de
+      - eventos
+      - periodos
     CampoEnum:
       enum:
       - eu_outro_nos
@@ -1497,6 +1623,25 @@ components:
       required:
       - matricula
       - nome
+    EventoDoCalendario:
+      type: object
+      properties:
+        data:
+          type: string
+          format: date
+        tipo:
+          type: string
+          description: feriado, recesso ou sabado_letivo.
+        descricao:
+          type: string
+        escopo:
+          type: string
+          description: rede ou escola.
+      required:
+      - data
+      - descricao
+      - escopo
+      - tipo
     Frequencia:
       type: object
       properties:
@@ -1831,6 +1976,35 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+    Pendencia:
+      type: object
+      properties:
+        disciplina:
+          type: integer
+          description: Id da disciplina na turma.
+        disciplina_nome:
+          type: string
+        turma_nome:
+          type: string
+        periodo:
+          type: integer
+        periodo_nome:
+          type: string
+        prazo_lancamento:
+          type: string
+          format: date
+          nullable: true
+        notas_pendentes:
+          type: integer
+          description: Estudantes ativos sem nota do período nesta disciplina.
+      required:
+      - disciplina
+      - disciplina_nome
+      - notas_pendentes
+      - periodo
+      - periodo_nome
+      - prazo_lancamento
+      - turma_nome
     Perfil:
       type: object
       properties:
@@ -1860,6 +2034,29 @@ components:
       required:
       - nome
       - ordem
+    PeriodoDoCalendario:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        inicio:
+          type: string
+          format: date
+        fim:
+          type: string
+          format: date
+        prazo_lancamento:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - fim
+      - id
+      - inicio
+      - nome
+      - prazo_lancamento
     PeriodoLancamento:
       type: object
       properties:

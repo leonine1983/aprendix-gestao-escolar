@@ -339,3 +339,37 @@ class ConceitosEntradaSerializer(serializers.Serializer):
         if len(ids) != len(set(ids)):
             raise serializers.ValidationError("Matrícula repetida.")
         return valor
+
+
+class PeriodoDoCalendarioSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    nome = serializers.CharField()
+    inicio = serializers.DateField()
+    fim = serializers.DateField()
+    prazo_lancamento = serializers.DateField(allow_null=True)
+
+
+class EventoDoCalendarioSerializer(serializers.Serializer):
+    data = serializers.DateField()
+    tipo = serializers.CharField(help_text="feriado, recesso ou sabado_letivo.")
+    descricao = serializers.CharField(allow_blank=True)
+    escopo = serializers.CharField(help_text="rede ou escola.")
+
+
+class CalendarioSerializer(serializers.Serializer):
+    de = serializers.DateField()
+    ate = serializers.DateField()
+    periodos = PeriodoDoCalendarioSerializer(many=True)
+    eventos = EventoDoCalendarioSerializer(many=True)
+
+
+class PendenciaSerializer(serializers.Serializer):
+    disciplina = serializers.IntegerField(help_text="Id da disciplina na turma.")
+    disciplina_nome = serializers.CharField()
+    turma_nome = serializers.CharField()
+    periodo = serializers.IntegerField()
+    periodo_nome = serializers.CharField()
+    prazo_lancamento = serializers.DateField(allow_null=True)
+    notas_pendentes = serializers.IntegerField(
+        help_text="Estudantes ativos sem nota do período nesta disciplina."
+    )
