@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3e: API do professor — recuperação e conselho)
+- `GET|PUT .../professor/disciplinas/<id>/recuperacao/` (média, resultado calculado, recuperação e `pode_decidir_conselho` por estudante com matrícula ativa; PUT em lote tudo-ou-nada chamando `lancar_recuperacao`, sem exclusão) e `POST .../professor/disciplinas/<id>/conselho/` (`decidir_conselho`: só gestão, justificativa 10–500, uma vez, só sem aprovação por nota). Mesmas regras do portal (ano fechado bloqueia, matrícula da turma). Violação de regra = 400 `validacao`; fora do escopo 404; papel insuficiente 403.
+- 20 testes (IDOR/BOLA, escopo, 401, CSRF, 405, tudo-ou-nada, ano fechado, só ativas, faltas no conselho). Mutações: 5 mortas. Contrato OpenAPI atualizado. A justificativa do conselho nunca vai para a auditoria (só ids). Falta: parecer/conceitos, planejamento, calendário, pendências.
+
 ### Adicionado (Fase 7, passo 3d: API do professor — avaliações por critério)
 - `GET|POST .../professor/disciplinas/<id>/avaliacoes/?periodo=` (lista paginada / cria), `PATCH|DELETE .../professor/avaliacoes/<id>/` (edita; só descrição se já há notas / exclui sem notas), `GET|PUT .../professor/avaliacoes/<id>/notas/` (lote tudo-ou-nada; `valor: null` apaga). Chamam `criar_avaliacao`, `editar_avaliacao`, `excluir_avaliacao` e `lancar_notas_avaliacao` (as mesmas regras do portal: limite de pontos do critério, período fechado, matrícula da turma, chave do coordenador). Regras de negócio violadas voltam como 400 `validacao`; fora do escopo, 404/403. Decimais como texto.
 - 30 testes (IDOR/BOLA entre professores e redes, escopo, 401, CSRF, sem cache). Mutações: 4 mortas; 1 equivalente (checagem de acesso repetida em `_grade_de_notas` e no serviço). Contrato OpenAPI atualizado. Falta: recuperação, parecer/conceitos, planejamento, calendário, pendências.

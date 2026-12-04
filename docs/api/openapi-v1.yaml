@@ -396,6 +396,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/professor/disciplinas/{id}/conselho/:
+    post:
+      operationId: professor_disciplinas_conselho_create
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Aprovar pelo conselho (só gestão; justificativa de 10 a 500 caracteres)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConselhoEntradaRequest'
+        required: true
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recuperacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/professor/disciplinas/{id}/estudantes/:
     get:
       operationId: professor_disciplinas_estudantes_list
@@ -717,6 +772,109 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/professor/disciplinas/{id}/recuperacao/:
+    get:
+      operationId: professor_disciplinas_recuperacao_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Média, resultado e nota de recuperação de cada estudante
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recuperacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+    put:
+      operationId: professor_disciplinas_recuperacao_update
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Lançar ou corrigir recuperação (tudo ou nada; não há exclusão)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecuperacaoEntradaRequest'
+        required: true
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recuperacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/responsavel/estudantes/:
     get:
       operationId: responsavel_estudantes_list
@@ -921,6 +1079,19 @@ components:
       - resultado_final
       - situacao_matricula
       - turma
+    ConselhoEntradaRequest:
+      type: object
+      properties:
+        matricula:
+          type: integer
+          minimum: 1
+        justificativa:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - justificativa
+      - matricula
     Criterio:
       type: object
       properties:
@@ -1057,6 +1228,37 @@ components:
       description: |-
         * `direto` - direto
         * `criterios` - criterios
+    LinhaRecuperacao:
+      type: object
+      properties:
+        matricula:
+          type: integer
+        estudante:
+          type: string
+        media_final:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        resultado:
+          type: string
+          description: 'Resultado calculado da disciplina (ex.: abaixo_da_media).'
+        recuperacao:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        pode_decidir_conselho:
+          type: boolean
+          description: Verdadeiro só para a gestão e só se a disciplina está sem aprovação
+            por nota.
+      required:
+      - estudante
+      - matricula
+      - media_final
+      - pode_decidir_conselho
+      - recuperacao
+      - resultado
     Marcacao:
       type: object
       properties:
@@ -1313,6 +1515,24 @@ components:
       - id
       - nome
       - ordem
+    Recuperacao:
+      type: object
+      properties:
+        resultados:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinhaRecuperacao'
+      required:
+      - resultados
+    RecuperacaoEntradaRequest:
+      type: object
+      properties:
+        notas:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotaDiretaRequest'
+      required:
+      - notas
     ResultadoFinal:
       type: object
       properties:

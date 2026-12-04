@@ -26,8 +26,15 @@ from apps.avaliacao.models import (
     FechamentoPeriodo,
     Nota,
     NotaAvaliacao,
+    NotaRecuperacao,
 )
-from apps.avaliacao.services import _exigir_pode_lancar_nota, lancar_nota
+from apps.avaliacao.services import (
+    _exigir_pode_lancar_nota,
+    calcular_resultado,
+    decidir_conselho,
+    lancar_nota,
+    lancar_recuperacao,
+)
 from apps.estrutura_academica.models import PeriodoLetivo, TurmaDisciplina
 from apps.frequencia.models import Frequencia
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
@@ -39,6 +46,7 @@ from .serializers import (
     AvaliacaoEdicaoSerializer,
     AvaliacaoEntradaSerializer,
     AvaliacaoSerializer,
+    ConselhoEntradaSerializer,
     DisciplinaDoProfessorSerializer,
     ErroSerializer,
     EstudanteDaTurmaSerializer,
@@ -49,6 +57,8 @@ from .serializers import (
     NotasDeAvaliacaoSerializer,
     NotasEntradaSerializer,
     NotasSerializer,
+    RecuperacaoEntradaSerializer,
+    RecuperacaoSerializer,
 )
 
 ERROS = {400: ErroSerializer, 401: ErroSerializer, 403: ErroSerializer, 404: ErroSerializer}
@@ -377,3 +387,84 @@ def _dados_das_notas(av):
         "pontuacao_maxima": av.pontuacao_maxima,
         "notas": [{"matricula": n.matricula_id, "valor": n.valor} for n in notas],
     }
+
+
+PENDENTES_DE_CONSELHO = ("abaixo_da_media", "reprovado_recuperacao", "reprovado_faltas")
+
+
+def _linhas_de_recuperacao(usuario, grade):
+    papeis = policies.papeis_na_escola(usuario, grade.turma.escola)
+    gestao = bool(papeis & policies.PAPEIS_GESTAO) or usuario.is_superuser
+    atuais = {
+        r.matricula_id: r.valor for r in NotaRecuperacao.objects.filter(turma_disciplina=grade)
+    }
+    matriculas = (
+        Matricula.objects.filter(turma=grade.turma, situacao="ativa")
+        .select_related("estudante")
+        .order_by("estudante__nome_completo", "id")
+    )
+    linhas = []
+    for m in matriculas:
+        calculo = calcular_resultado(m, grade)
+        resultado = str(calculo["resultado"])
+        linhas.append(
+            {
+                "matricula": m.pk,
+                "estudante": m.estudante.nome_completo,
+                "media_final": calculo["media_final"],
+                "resultado": resultado,
+                "recuperacao": atuais.get(m.pk),
+                "pode_decidir_conselho": gestao and resultado in PENDENTES_DE_CONSELHO,
+            }
+        )
+    return {"resultados": linhas}
+
+
+class RecuperacaoDaDisciplina(ProfessorView):
+    @extend_schema(
+        responses={200: RecuperacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Média, resultado e nota de recuperação de cada estudante",
+    )
+    def get(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        return Response(RecuperacaoSerializer(_linhas_de_recuperacao(request.user, grade)).data)
+
+    @extend_schema(
+        request=RecuperacaoEntradaSerializer,
+        responses={200: RecuperacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Lançar ou corrigir recuperação (tudo ou nada; não há exclusão)",
+    )
+    def put(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        entrada = RecuperacaoEntradaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        with transaction.atomic():  # uma nota recusada desfaz o lote inteiro
+            for n in entrada.validated_data["notas"]:
+                lancar_recuperacao(
+                    request.user,
+                    grade.pk,
+                    n["matricula"],
+                    n["valor"],
+                    request=request._request,
+                )
+        return Response(RecuperacaoSerializer(_linhas_de_recuperacao(request.user, grade)).data)
+
+
+class ConselhoDaDisciplina(ProfessorView):
+    @extend_schema(
+        request=ConselhoEntradaSerializer,
+        responses={200: RecuperacaoSerializer, **ERROS},
+        tags=["professor"],
+        summary="Aprovar pelo conselho (só gestão; justificativa de 10 a 500 caracteres)",
+    )
+    def post(self, request, pk):
+        grade = _grade_de_notas(request.user, pk)
+        entrada = ConselhoEntradaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        d = entrada.validated_data
+        decidir_conselho(
+            request.user, grade.pk, d["matricula"], d["justificativa"], request=request._request
+        )
+        return Response(RecuperacaoSerializer(_linhas_de_recuperacao(request.user, grade)).data)
