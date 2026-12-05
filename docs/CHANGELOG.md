@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 8, passo 2: Aprendix IA — base)
+- Novo app `apps/ia`: `ConfiguracaoIA` (por rede, desligada por padrão, limite diário por usuário) e `Sugestao` (rascunho gerado; guarda só hash e tamanho do pedido). Serviços `solicitar`, `revisar`, `configurar_ia`, `minhas_sugestoes`. Tipos: planejamento, atividade, avaliação e resumo dos indicadores (só números agregados).
+- Regras: chave global `IA_HABILITADA` (padrão falso) + chave da rede; recusa pedido com dado pessoal; instrução do sistema fixa e conteúdo isolado por marcadores; resposta nunca aplicada automaticamente (revisão humana: aceitar, editar ou rejeitar, só o autor, uma vez); limite diário com trava; auditoria `ia.solicitada`/`ia.revisada`/`ia.falhou`/`ia.configurada` só com ids, tipo, tamanho. Em produção, `IA_HABILITADA` com o provedor simulado impede a inicialização.
+- Só existe o provedor **simulado** (nenhum modelo real consultado). 31 testes; mutações: 13 testadas, 11 mortas de primeira; 2 sobreviventes tratados (verificação de número longo era redundante com a de telefone e foi removida; `from None` virou asserção).
+- Falta: telas do portal (pedir, revisar, ligar/desligar), API, provedor real (decisão sobre contrato/base legal/local), custo e retenção.
+
 ### Adicionado (Fase 8, passo 1: indicadores de gestão)
 - Novo app `apps/indicadores` (sem modelos): `catalogo.py` define cada indicador com nome, definição, fórmula, origem dos dados e período; `services.indicadores_da_escola` calcula por escola e por turma com consultas agregadas (sem carregar estudantes; nenhum dado pessoal no resultado). Indicadores: matrículas ativas, ocupação das vagas, presença nas aulas (falta justificada não conta como presença), aprovação, reprovação e abandono (resultado final do fechamento; transferidos fora da base).
 - Sem base de cálculo o valor é "sem dados" (`valor: None`, `base: 0`), nunca zero nem estimativa. Arredondamento a 1 casa, meio para cima.

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from django.utils.csp import CSP
 
-from config.env import env, env_int
+from config.env import env, env_bool, env_int
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.frequencia",
     "apps.avaliacao",
     "apps.indicadores",  # indicadores de gestão (só leitura, sem modelos)
+    "apps.ia",  # Aprendix IA: rascunhos com revisão humana (ADR 009)
     "apps.portal",
     "apps.integracoes",  # RH e Merenda por API; sem modelos
     "apps.api",  # interface para aplicativos; depende de todos os anteriores
@@ -221,3 +222,7 @@ OAUTH2_PROVIDER = {
     "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
     "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
 }
+
+# Aprendix IA: desligada por padrão. Só existe o provedor "simulado" (nenhum real contratado).
+IA_HABILITADA = env_bool("IA_HABILITADA", False)
+IA_PROVEDOR = env("IA_PROVEDOR", "simulado")
