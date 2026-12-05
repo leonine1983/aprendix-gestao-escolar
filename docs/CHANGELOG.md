@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3i: limite de requisições no OAuth)
+- `/api/oauth/token/` e `/api/oauth/revoke_token/` passam por `apps/api/limite.py`: janela fixa por IP (`REMOTE_ADDR`) e endpoint, `OAUTH_LIMITE_TOKEN` (padrão 30/min; valor inválido falha alto), 429 `limite_excedido` com `Retry-After` e `no-store`, sem executar a view do OAuth; os endpoints seguem sem CSRF. Suíte de testes usa 1000/min; o limite tem testes próprios.
+- 9 testes; mutações: 9 mortas, 1 equivalente (janela na chave: sem ela o TTL do cache faz o mesmo papel). Limites: cache por processo e IP único atrás de proxy (Fase 10); `authorize` sem limite próprio (exige sessão; o login tem limite).
+
 ### Adicionado (Fase 7, passo 3h: API do responsável — frequência e calendário)
 - `GET .../responsavel/matriculas/<id>/frequencia/?de=&ate=` (registros aula a aula: data, número da aula, disciplina, situação; paginado, mais recente primeiro; filtros de data opcionais) e `GET .../responsavel/matriculas/<id>/calendario/?de=&ate=` (períodos e exceções da rede e da escola da matrícula; intervalo obrigatório de até 400 dias). Só leitura, escopo OAuth `responsavel`, 404 para matrícula de outro estudante, inexistente, vínculo encerrado ou quem não é responsável.
 - Nova função `frequencia.services.frequencia_do_responsavel` (autorização por vínculo vigente + auditoria `frequencia.consultada` com ids e perfil, sem nome nem situação). A leitura de frequência por responsável passa a ser rastreável como a do boletim.

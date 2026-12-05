@@ -19,3 +19,4 @@ else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+OAUTH_LIMITE_TOKEN = "1000/min"  # noqa: S105  # a suíte faz muitas trocas; o limite tem teste próprio

@@ -30,8 +30,20 @@ python manage.py registrar_app_movel --nome "Aprendix Professor" --redirect-uri 
 ```
 Imprime o `client_id`. Não há tela de cadastro (reduz superfície).
 
+## Limite de requisições
+
+`/api/oauth/token/` e `/api/oauth/revoke_token/` têm limite próprio por IP (`REMOTE_ADDR`, sem
+confiar em cabeçalhos) e por endpoint, em janela fixa: `OAUTH_LIMITE_TOKEN` (padrão `30/min`;
+formato `quantidade/sec|min|hour`; valor inválido falha alto). Acima do limite a resposta é 429
+`{codigo: "limite_excedido"}` com `Retry-After`, e a view do OAuth nem executa. O contador usa o
+cache do Django: por processo com `LocMemCache`; em produção com vários processos é preciso cache
+compartilhado, e atrás de proxy todos compartilham o IP até a configuração de proxy confiável
+(ambos na Fase 10). O `authorize` não ganhou limite próprio: exige sessão já autenticada, e o
+login tem o seu.
+
 ## Pendências conhecidas
 
-Limite de tentativas no endpoint de token (hoje só o cache por processo da API; o endpoint do
-toolkit não passa pelo limitador do DRF); lista de aplicativos/sessões autorizados para a pessoa
+
+
+lista de aplicativos/sessões autorizados para a pessoa
 revogar; limpeza periódica de tokens expirados (`cleartokens`, Fase 10); sem teste com app real.
