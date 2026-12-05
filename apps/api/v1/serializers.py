@@ -380,3 +380,8 @@ class RegistroDeFrequenciaSerializer(serializers.Serializer):
     aula = serializers.IntegerField(source="aula.numero", help_text="Número da aula no dia.")
     disciplina = serializers.CharField(source="aula.turma_disciplina.disciplina.nome")
     situacao = serializers.CharField(help_text="presente, falta ou justificada.")
+
+
+class AplicativoAutorizadoSerializer(serializers.Serializer):
+    id = serializers.IntegerField(source="pk")
+    nome = serializers.CharField(source="name")

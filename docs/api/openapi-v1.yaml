@@ -40,6 +40,89 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/perfil/aplicativos/:
+    get:
+      operationId: perfil_aplicativos_list
+      description: Aplicativos que a pessoa autorizou a usar a conta.
+      summary: Aplicativos com acesso ativo à minha conta
+      tags:
+      - perfil
+      security:
+      - oauth2:
+        - perfil
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AplicativoAutorizado'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/perfil/aplicativos/{id}/:
+    delete:
+      operationId: perfil_aplicativos_destroy
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Revogar o acesso de um aplicativo (apaga os tokens dele)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - perfil
+      security:
+      - oauth2:
+        - perfil
+      - sessao: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/professor/avaliacoes/{id}/:
     patch:
       operationId: professor_avaliacoes_partial_update
@@ -1436,6 +1519,16 @@ paths:
           description: ''
 components:
   schemas:
+    AplicativoAutorizado:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+      required:
+      - id
+      - nome
     Avaliacao:
       type: object
       properties:
