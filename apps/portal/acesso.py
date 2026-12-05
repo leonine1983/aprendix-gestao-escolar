@@ -42,6 +42,17 @@ def redes_administradas(usuario):
     ]
 
 
+def escolas_com_indicadores(usuario):
+    """Escolas cujos indicadores o usuário pode ver (gestão e coordenação)."""
+    from apps.indicadores.services import PAPEIS_QUE_VEEM
+
+    return [
+        e
+        for e in policies.escolas_acessiveis(usuario).select_related("rede").order_by("nome")
+        if policies.papeis_na_escola(usuario, e) & PAPEIS_QUE_VEEM
+    ]
+
+
 def matriculas_do_responsavel(usuario):
     return list(
         Matricula.objects.filter(

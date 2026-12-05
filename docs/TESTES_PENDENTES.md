@@ -169,3 +169,8 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 7 passo 3i (limite do OAuth)
 - Mutações mortas: limite exato, IP, cabeçalho X-Forwarded-For, contador por endpoint, Retry-After, ambos os endpoints, isenção de CSRF, no-store. Equivalente: janela no nome da chave (o TTL do cache expira o contador). Não verificado: comportamento com vários processos/cache compartilhado e atrás de proxy.
+
+## Indicadores de gestão (Fase 8, passo 1)
+- Confirmado (testado): valores com base conhecida, "sem dados", exclusão de transferidos, presença só até a data da consulta, escopo/papéis, auditoria só com ids, página sem nome de estudante, número de consultas limitado.
+- NÃO verificado: desempenho com rede grande (milhares de registros de frequência por consulta; calculado na hora, sem cache); confronto dos números com o censo/INEP (as fórmulas são nossas e documentadas, não as oficiais); leitura da tabela por leitor de tela.
+- Pendente: indicadores por etapa e da rede inteira; distorção idade-série; evolução de aprendizagem; pendências de lançamento como indicador; exportação.

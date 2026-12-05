@@ -43,7 +43,18 @@
 </section>
 {% endif %}
 
-{% if not turmas and not filhos and not redes %}
+{% if escolas_indicadores %}
+<section aria-labelledby="h-ind">
+  <h2 id="h-ind">Indicadores de gestão</h2>
+  <ul class="cartoes">
+    {% for e in escolas_indicadores %}
+    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:indicadores' e.pk %}">Ver indicadores</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not turmas and not filhos and not redes and not escolas_indicadores %}
 <p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
 {% endif %}
 {% endblock %}
