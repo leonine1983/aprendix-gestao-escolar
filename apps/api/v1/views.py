@@ -1,12 +1,19 @@
 from drf_spectacular.utils import extend_schema
+from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from apps.api.aplicativos import aplicativos_do_usuario, revogar_aplicativo
 from apps.api.base import ApiView
 from apps.instituicoes import policies
 
-from .serializers import ErroSerializer, PerfilSerializer, SaudeSerializer
+from .serializers import (
+    AplicativoAutorizadoSerializer,
+    ErroSerializer,
+    PerfilSerializer,
+    SaudeSerializer,
+)
 
 ERROS_PADRAO = {401: ErroSerializer, 403: ErroSerializer, 429: ErroSerializer}
 
@@ -54,3 +61,31 @@ class Perfil(ApiView):
                 ],
             }
         )
+
+
+class MeusAplicativos(ApiView):
+    """Aplicativos que a pessoa autorizou a usar a conta."""
+
+    escopo_oauth = "perfil"
+
+    @extend_schema(
+        responses={200: AplicativoAutorizadoSerializer(many=True), **ERROS_PADRAO},
+        tags=["perfil"],
+        summary="Aplicativos com acesso ativo à minha conta",
+    )
+    def get(self, request):
+        dados = AplicativoAutorizadoSerializer(aplicativos_do_usuario(request.user), many=True)
+        return Response(dados.data)
+
+
+class MeuAplicativo(ApiView):
+    escopo_oauth = "perfil"
+
+    @extend_schema(
+        responses={204: None, **ERROS_PADRAO, 404: ErroSerializer},
+        tags=["perfil"],
+        summary="Revogar o acesso de um aplicativo (apaga os tokens dele)",
+    )
+    def delete(self, request, pk):
+        revogar_aplicativo(request.user, pk, request=request._request)
+        return Response(status=status.HTTP_204_NO_CONTENT)

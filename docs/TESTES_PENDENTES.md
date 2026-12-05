@@ -146,7 +146,7 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - NÃO verificado: limite de requisições com vários processos (o cache padrão é por processo; em produção exige cache compartilhado — Fase 10); CSRF em escrita (ainda não há endpoint de escrita); fluxo OAuth/PKCE e sua integração com o MFA (passo 2); desempenho.
 
 ## Fase 7, passo 2 (OAuth)
-- NÃO verificado: app móvel real; navegador do sistema no celular; relógio/expiração em produção; concorrência de refresh simultâneo (dois pedidos com o mesmo refresh: o segundo é tratado como reuso e derruba a cadeia — risco de deslogar o usuário em rede ruim; avaliar `REFRESH_TOKEN_GRACE_PERIOD_SECONDS` pequeno). Pendente: limite de tentativas no endpoint de token; tela para a pessoa revogar aplicativos; `cleartokens` agendado (Fase 10); `iss` depende do host correto atrás do proxy.
+- NÃO verificado: app móvel real; navegador do sistema no celular; relógio/expiração em produção; concorrência de refresh simultâneo (dois pedidos com o mesmo refresh: o segundo é tratado como reuso e derruba a cadeia — risco de deslogar o usuário em rede ruim; avaliar `REFRESH_TOKEN_GRACE_PERIOD_SECONDS` pequeno). Resolvido: limite no endpoint de token e API para revogar aplicativos (sem tela web ainda). Pendente: `cleartokens` agendado (Fase 10); `iss` depende do host correto atrás do proxy.
 
 ## Fase 7, passo 4 (integrações)
 - NÃO verificado: qualquer API real do RH ou da Merenda (não existem); TLS real (testes usam laço local com HTTP explicitamente liberado); comportamento sob lentidão prolongada. Pendente: circuito aberto, cache com política de atualização, agendamento do envio, credenciais por rede, conferência de lotação pela gestão.

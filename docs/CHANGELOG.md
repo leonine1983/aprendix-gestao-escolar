@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3j: aplicativos autorizados)
+- `GET /api/v1/perfil/aplicativos/` lista os aplicativos OAuth com acesso ativo na conta (token de acesso válido ou renovação não revogada; só `id` e `nome`, sem `client_id`) e `DELETE /api/v1/perfil/aplicativos/<id>/` revoga tudo daquele app para a conta: apaga os tokens de acesso (o app perde o acesso na hora) e revoga as renovações. Escopo OAuth `perfil`; 404 para app de outra conta, inexistente ou já revogado; contas alheias do mesmo app não são tocadas. Auditoria `aplicativo.revogado` só com ids e contagem.
+- `apps/api/aplicativos.py`; 7 testes; mutações: 6 mortas. Limite: ainda sem tela web para isso (só a API); `cleartokens` agendado fica na Fase 10.
+
 ### Adicionado (Fase 7, passo 3i: limite de requisições no OAuth)
 - `/api/oauth/token/` e `/api/oauth/revoke_token/` passam por `apps/api/limite.py`: janela fixa por IP (`REMOTE_ADDR`) e endpoint, `OAUTH_LIMITE_TOKEN` (padrão 30/min; valor inválido falha alto), 429 `limite_excedido` com `Retry-After` e `no-store`, sem executar a view do OAuth; os endpoints seguem sem CSRF. Suíte de testes usa 1000/min; o limite tem testes próprios.
 - 9 testes; mutações: 9 mortas, 1 equivalente (janela na chave: sem ela o TTL do cache faz o mesmo papel). Limites: cache por processo e IP único atrás de proxy (Fase 10); `authorize` sem limite próprio (exige sessão; o login tem limite).

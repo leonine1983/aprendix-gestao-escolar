@@ -44,6 +44,8 @@ login tem o seu.
 ## Pendências conhecidas
 
 
+Sem tela web para a pessoa revogar aplicativos (a API `GET/DELETE /api/v1/perfil/aplicativos/` existe); limpeza periódica de tokens expirados (`cleartokens`, Fase 10); sem teste com app real.
 
-lista de aplicativos/sessões autorizados para a pessoa
-revogar; limpeza periódica de tokens expirados (`cleartokens`, Fase 10); sem teste com app real.
+## Aplicativos autorizados
+
+`GET /api/v1/perfil/aplicativos/` lista os apps com acesso ativo; `DELETE /api/v1/perfil/aplicativos/<id>/` revoga o acesso (apaga tokens de acesso e revoga renovações do app para a conta). Escopo `perfil`; app de outra conta é 404.

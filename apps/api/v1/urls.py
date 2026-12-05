@@ -88,6 +88,8 @@ urlpatterns = [
         responsavel.Calendario.as_view(),
         name="resp_calendario",
     ),
+    path("perfil/aplicativos/", views.MeusAplicativos.as_view(), name="aplicativos"),
+    path("perfil/aplicativos/<int:pk>/", views.MeuAplicativo.as_view(), name="aplicativo"),
     path(
         "esquema/",
         SpectacularAPIView.as_view(permission_classes=[AutenticadoComMfa]),
