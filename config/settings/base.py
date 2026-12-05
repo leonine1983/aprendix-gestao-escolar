@@ -188,6 +188,9 @@ SPECTACULAR_SETTINGS = {
 
 # OAuth 2.0 para aplicativos (ADR 010): PKCE obrigatório (só S256), token de acesso curto,
 # refresh com rotação e detecção de reuso (reuso revoga a família), sem concessão de senha.
+# Limite por IP e por endpoint (token e revogação do OAuth), "quantidade/sec|min|hour".
+OAUTH_LIMITE_TOKEN = env("OAUTH_LIMITE_TOKEN", "30/min")
+
 OAUTH2_PROVIDER = {
     "OAUTH2_VALIDATOR_CLASS": "apps.api.oauth.Validador",
     "SCOPES": {

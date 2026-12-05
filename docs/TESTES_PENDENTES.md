@@ -166,3 +166,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Fase 7 passo 3h (API responsável: frequência e calendário)
 - Mutações mortas: vínculo na frequência e no calendário, auditoria, filtros de data, ordem, filtro de escola e de rede, intervalo obrigatório e limite de dias. Não verificado: desempenho da lista de frequência em anos longos (paginada, índice só pela unicidade aula+matrícula), retenção dos registros `frequencia.consultada` (LGPD), app móvel real.
+
+## Fase 7 passo 3i (limite do OAuth)
+- Mutações mortas: limite exato, IP, cabeçalho X-Forwarded-For, contador por endpoint, Retry-After, ambos os endpoints, isenção de CSRF, no-store. Equivalente: janela no nome da chave (o TTL do cache expira o contador). Não verificado: comportamento com vários processos/cache compartilhado e atrás de proxy.

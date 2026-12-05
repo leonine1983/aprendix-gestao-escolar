@@ -148,4 +148,4 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 ## API v1 e OAuth (Fase 7, passos 1–2)
 - Confirmado em teste: sem login 401; MFA pendente 403 `mfa_pendente`; erros sem detalhe interno; `no-store`; limite por IP não burlável por `X-Forwarded-For` (`NUM_PROXIES=0`); esquema OpenAPI só para autenticados.
 - OAuth: cliente público + PKCE S256 obrigatório, código de uso único (60 s), `redirect_uri` exato, refresh com rotação e revogação da cadeia no reuso, tokens só como hash, nenhuma emissão sem MFA verificado, `resetar_mfa` revoga tokens. Escopo do token restringe, nunca amplia; autorização continua pelos vínculos.
-- Risco aberto (Provável): refresh simultâneo legítimo pode ser lido como reuso; endpoint de token sem limite próprio de tentativas; limitador da API é por processo (cache local) até a Fase 10; sem teste com app real.
+- Risco aberto (Provável): refresh simultâneo legítimo pode ser lido como reuso; endpoint de token com limite por IP (30/min) mas cache por processo; limitador da API é por processo (cache local) até a Fase 10; sem teste com app real.
