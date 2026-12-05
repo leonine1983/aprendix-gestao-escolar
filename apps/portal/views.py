@@ -96,6 +96,7 @@ from apps.estrutura_academica.services import (
 from apps.frequencia.models import Frequencia, Presenca
 from apps.frequencia.services import exigir_pode_lancar, obter_grade, registrar_frequencia
 from apps.identidade import mfa
+from apps.indicadores.services import indicadores_da_escola
 from apps.instituicoes import policies
 from apps.instituicoes.models import Escola, Rede
 from apps.matriculas.models import Matricula
@@ -147,8 +148,21 @@ def painel(request):
             "turmas": acesso.turmas_da_equipe(request.user),
             "filhos": acesso.matriculas_do_responsavel(request.user),
             "redes": acesso.redes_administradas(request.user),
+            "escolas_indicadores": acesso.escolas_com_indicadores(request.user),
         },
     )
+
+
+@_logado
+@require_GET
+def indicadores(request, pk):
+    """Indicadores de gestão da escola; autorização e cálculo ficam no serviço."""
+    ano = request.GET.get("ano")
+    dados = indicadores_da_escola(
+        request.user, _inteiro(pk), _inteiro(ano) if ano else None, request=request
+    )
+    anos = AnoLetivo.objects.filter(rede_id=dados["escola"].rede_id).order_by("-ano")
+    return render(request, "portal/indicadores.html", {**dados, "anos": anos})
 
 
 @_logado

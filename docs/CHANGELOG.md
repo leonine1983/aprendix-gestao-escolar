@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 8, passo 1: indicadores de gestão)
+- Novo app `apps/indicadores` (sem modelos): `catalogo.py` define cada indicador com nome, definição, fórmula, origem dos dados e período; `services.indicadores_da_escola` calcula por escola e por turma com consultas agregadas (sem carregar estudantes; nenhum dado pessoal no resultado). Indicadores: matrículas ativas, ocupação das vagas, presença nas aulas (falta justificada não conta como presença), aprovação, reprovação e abandono (resultado final do fechamento; transferidos fora da base).
+- Sem base de cálculo o valor é "sem dados" (`valor: None`, `base: 0`), nunca zero nem estimativa. Arredondamento a 1 casa, meio para cima.
+- Só gestão (admin da rede, gestor) e coordenação veem; secretaria e professor 403; fora do escopo 404; cada consulta audita `indicadores.consultados` (ids). Página `/painel/escolas/<id>/indicadores/` (com seletor de ano e "Como é calculado") e atalho no painel.
+- 22 testes; mutações: 10 mortas (uma exigiu teste novo para escola sem turmas). Não calculados ainda, e listados na página: distorção idade-série (falta idade esperada por etapa) e evolução de aprendizagem (falta métrica).
+
 ### Adicionado (Fase 7, passo 3k: disjuntor nas integrações)
 - `apps/integracoes/common/disjuntor.py`: após 5 indisponibilidades seguidas (rede, tempo esgotado, 5xx) o circuito abre por 30 s e as chamadas falham na hora (`IntegracaoIndisponivel`, sem tocar a rede); depois passa UMA chamada de prova (meio-aberto) que fecha ou reabre o circuito. 401/403, 4xx e corpo inválido não abrem o circuito e zeram a sequência. Ligado por padrão em `TransporteHttp` (parâmetro `disjuntor`).
 - 5 testes; mutações: 7 mortas. Limite: estado por processo (cache compartilhado na Fase 10); cache de respostas e credenciais por rede seguem pendentes.

@@ -1,0 +1,54 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Indicadores{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:painel' %}">← Painel</a></p>
+<h1>Indicadores — {{ escola.nome }}</h1>
+
+{% if not ano %}
+<p class="vazio">A rede ainda não tem ano letivo cadastrado.</p>
+{% else %}
+<nav aria-label="Ano letivo">
+  {% for a in anos %}{% if a.pk == ano.pk %}<strong>{{ a.ano }}</strong>{% else %}<a href="?ano={{ a.pk }}">{{ a.ano }}</a>{% endif %} {% endfor %}
+</nav>
+<p class="suave">Valores calculados na hora a partir dos registros do sistema. Onde não há base de cálculo aparece “sem dados” — nunca zero nem estimativa.</p>
+
+{% for item in indicadores %}
+{% with d=item.definicao %}
+<section aria-labelledby="i-{{ d.codigo }}">
+  <h2 id="i-{{ d.codigo }}">{{ d.nome }}</h2>
+  <p><strong>{% if item.escola.sem_dados %}sem dados{% else %}{{ item.escola.valor }}{% if d.unidade == "%" %}%{% endif %}{% endif %}</strong>
+     <span class="suave">na escola · base: {{ item.escola.base }}</span></p>
+  <details>
+    <summary>Como é calculado</summary>
+    <dl>
+      <dt>O que é</dt><dd>{{ d.definicao }}</dd>
+      <dt>Fórmula</dt><dd>{{ d.formula }}</dd>
+      <dt>Origem dos dados</dt><dd>{{ d.origem }}</dd>
+      <dt>Período</dt><dd>{{ d.periodo }}</dd>
+    </dl>
+  </details>
+  {% if item.turmas %}
+  <div class="rolagem">
+  <table>
+    <caption class="so-leitor">{{ d.nome }} por turma</caption>
+    <thead><tr><th scope="col">Turma</th><th scope="col">Valor</th><th scope="col">Base</th></tr></thead>
+    <tbody>
+    {% for t in item.turmas %}
+      <tr><th scope="row">{{ t.turma }}</th>
+        <td>{% if t.sem_dados %}sem dados{% else %}{{ t.valor }}{% if d.unidade == "%" %}%{% endif %}{% endif %}</td>
+        <td>{{ t.base }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endwith %}
+{% endfor %}
+
+<section aria-labelledby="i-nao">
+  <h2 id="i-nao">Ainda não calculados</h2>
+  <ul>{% for nome, motivo in nao_calculados.items %}<li>{{ nome }}: {{ motivo }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}
