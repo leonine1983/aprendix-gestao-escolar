@@ -149,7 +149,7 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - NÃO verificado: app móvel real; navegador do sistema no celular; relógio/expiração em produção; concorrência de refresh simultâneo (dois pedidos com o mesmo refresh: o segundo é tratado como reuso e derruba a cadeia — risco de deslogar o usuário em rede ruim; avaliar `REFRESH_TOKEN_GRACE_PERIOD_SECONDS` pequeno). Resolvido: limite no endpoint de token e API para revogar aplicativos (sem tela web ainda). Pendente: `cleartokens` agendado (Fase 10); `iss` depende do host correto atrás do proxy.
 
 ## Fase 7, passo 4 (integrações)
-- NÃO verificado: qualquer API real do RH ou da Merenda (não existem); TLS real (testes usam laço local com HTTP explicitamente liberado); comportamento sob lentidão prolongada. Pendente: circuito aberto, cache com política de atualização, agendamento do envio, credenciais por rede, conferência de lotação pela gestão.
+- NÃO verificado: qualquer API real do RH ou da Merenda (não existem); TLS real (testes usam laço local com HTTP explicitamente liberado); comportamento sob lentidão prolongada. Disjuntor testado com servidor local e relógio simulado. Pendente: cache com política de atualização, agendamento do envio, credenciais por rede, conferência de lotação pela gestão.
 - Mutantes equivalentes: `time.sleep` de espera entre tentativas (tempo, não correção); no limite de tamanho a leitura já trunca em 1 MB+1 byte.
 
 ## Fase 7 passo 3d (API professor: avaliações por critério)

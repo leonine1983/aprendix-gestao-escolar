@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 import requests
 
+from .disjuntor import Disjuntor
 from .erros import IntegracaoIndisponivel, IntegracaoNaoAutorizada, RespostaInvalida
 
 log = logging.getLogger("aprendix.integracoes")
@@ -31,6 +32,7 @@ class TransporteHttp:
         tentativas=3,
         espera=0.2,
         permitir_http_local=False,
+        disjuntor=None,
     ):
         partes = urlsplit(base_url)
         local = partes.hostname in {"127.0.0.1", "localhost", "::1"}
@@ -45,11 +47,28 @@ class TransporteHttp:
         self._timeout = timeout
         self._tentativas = tentativas
         self._espera = espera
+        self._disjuntor = disjuntor if disjuntor is not None else Disjuntor()
 
     def __repr__(self):  # nunca expõe a credencial em log ou traceback
         return f"TransporteHttp({self._base!r})"
 
-    def chamar(self, metodo, caminho, *, json=None, chave_idempotencia=None, params=None):
+    def chamar(self, metodo, caminho, **kw):
+        self._disjuntor.antes()
+        try:
+            resultado = self._chamar(metodo, caminho, **kw)
+        except IntegracaoIndisponivel:
+            self._disjuntor.falha()
+            raise
+        except (IntegracaoNaoAutorizada, RespostaInvalida):
+            self._disjuntor.neutro()
+            raise
+        except BaseException:
+            self._disjuntor.cancelar_prova()
+            raise
+        self._disjuntor.sucesso()
+        return resultado
+
+    def _chamar(self, metodo, caminho, *, json=None, chave_idempotencia=None, params=None):
         metodo = metodo.upper()
         if metodo not in {"GET", "POST", "PUT"}:
             raise ValueError("Método não permitido na integração.")
