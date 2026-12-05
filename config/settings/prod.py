@@ -1,5 +1,7 @@
 """Produção. Toda configuração sensível vem do ambiente; ausência = falha ao iniciar."""
 
+from django.core.exceptions import ImproperlyConfigured
+
 from config.env import env, env_bool, env_int, env_list, postgres_from_env
 
 from .base import *  # noqa: F403
@@ -35,3 +37,7 @@ STORAGES = {
 # Escolhas deliberadas, dependentes do domínio de implantação (ver docs/SEGURANCA.md):
 # W005 = HSTS em subdomínios (SECURE_HSTS_INCLUDE_SUBDOMAINS), W021 = lista de preload.
 SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+
+# Em produção a IA só liga com provedor real; o simulado devolve texto de mentira.
+if IA_HABILITADA and IA_PROVEDOR == "simulado":  # noqa: F405
+    raise ImproperlyConfigured("IA_HABILITADA em produção exige um provedor real (ADR 009).")

@@ -174,3 +174,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Confirmado (testado): valores com base conhecida, "sem dados", exclusão de transferidos, presença só até a data da consulta, escopo/papéis, auditoria só com ids, página sem nome de estudante, número de consultas limitado.
 - NÃO verificado: desempenho com rede grande (milhares de registros de frequência por consulta; calculado na hora, sem cache); confronto dos números com o censo/INEP (as fórmulas são nossas e documentadas, não as oficiais); leitura da tabela por leitor de tela.
 - Pendente: indicadores por etapa e da rede inteira; distorção idade-série; evolução de aprendizagem; pendências de lançamento como indicador; exportação.
+
+## Aprendix IA (Fase 8, passo 2)
+- Confirmado: ver `docs/SEGURANCA.md` (seção Aprendix IA). NÃO verificado: qualquer provedor real, prompt injection contra modelo real, custo, retenção, telas. Pendente: teste de interface da tela de pedido/revisão e de ligar/desligar pela rede.
