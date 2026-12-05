@@ -385,3 +385,119 @@ def test_indisponibilidade_externa_nao_afeta_o_nucleo(mer):
     with pytest.raises(IntegracaoIndisponivel):
         MockRH(erro=IntegracaoIndisponivel("fora")).lotacoes("1")
     registrar_frequencia(mer.u.prof_a1, mer.g_mat.pk, date(2026, 3, 2), {mer.m_joao.pk: "presente"})
+
+
+# ---------- disjuntor ----------
+from apps.integracoes.common.disjuntor import Disjuntor  # noqa: E402
+
+
+class Relogio:
+    def __init__(self):
+        self.t = 100.0
+
+    def __call__(self):
+        return self.t
+
+
+def test_disjuntor_abre_depois_do_limite_e_falha_sem_tocar_a_rede():
+    srv, rel = Servidor(), Relogio()
+    try:
+        d = Disjuntor(limite=3, espera=30, relogio=rel)
+        t = TransporteHttp(srv.url, TOKEN, permitir_http_local=True, tentativas=1, disjuntor=d)
+        srv.fila = [(503, b"{}", {})] * 10
+        for _ in range(3):
+            with pytest.raises(IntegracaoIndisponivel):
+                t.chamar("GET", "x")
+        assert d.aberto and len(srv.vistos) == 3
+        with pytest.raises(IntegracaoIndisponivel, match="suspenso"):
+            t.chamar("GET", "x")
+        assert len(srv.vistos) == 3  # nada saiu pela rede
+    finally:
+        srv.fechar()
+
+
+def test_disjuntor_duas_falhas_nao_abrem_e_sucesso_zera_a_sequencia():
+    srv, rel = Servidor(), Relogio()
+    try:
+        d = Disjuntor(limite=3, espera=30, relogio=rel)
+        t = TransporteHttp(srv.url, TOKEN, permitir_http_local=True, tentativas=1, disjuntor=d)
+        srv.fila = [(503, b"{}", {})] * 2 + [(200, b"{}", {})] + [(503, b"{}", {})] * 2
+        for _ in range(2):
+            with pytest.raises(IntegracaoIndisponivel):
+                t.chamar("GET", "x")
+        t.chamar("GET", "x")
+        for _ in range(2):
+            with pytest.raises(IntegracaoIndisponivel):
+                t.chamar("GET", "x")
+        assert not d.aberto
+    finally:
+        srv.fechar()
+
+
+def test_disjuntor_meio_aberto_prova_fecha_ou_reabre():
+    srv, rel = Servidor(), Relogio()
+    try:
+        d = Disjuntor(limite=1, espera=30, relogio=rel)
+        t = TransporteHttp(srv.url, TOKEN, permitir_http_local=True, tentativas=1, disjuntor=d)
+        srv.fila = [(503, b"{}", {}), (503, b"{}", {}), (200, b"{}", {})]
+        with pytest.raises(IntegracaoIndisponivel):
+            t.chamar("GET", "x")
+        rel.t += 29.9  # ainda aberto
+        with pytest.raises(IntegracaoIndisponivel, match="suspenso"):
+            t.chamar("GET", "x")
+        rel.t += 0.2  # prazo vencido: a prova passa, falha e reabre por mais 30 s
+        with pytest.raises(IntegracaoIndisponivel, match="com falha"):
+            t.chamar("GET", "x")
+        with pytest.raises(IntegracaoIndisponivel, match="suspenso"):
+            t.chamar("GET", "x")
+        rel.t += 31
+        assert t.chamar("GET", "x") == {}
+        assert not d.aberto and len(srv.vistos) == 3
+    finally:
+        srv.fechar()
+
+
+def test_disjuntor_so_uma_prova_por_vez_e_recusa_nao_conta():
+    rel = Relogio()
+    d = Disjuntor(limite=1, espera=10, relogio=rel)
+    d.falha()
+    rel.t += 11
+    d.antes()  # a prova
+    with pytest.raises(IntegracaoIndisponivel):
+        d.antes()  # segunda chamada simultânea é barrada
+    d.cancelar_prova()
+    d.antes()  # liberada
+    d.sucesso()
+    assert not d.aberto
+    srv = Servidor()
+    try:
+        d2 = Disjuntor(limite=2, espera=10, relogio=rel)
+        t = TransporteHttp(srv.url, TOKEN, permitir_http_local=True, tentativas=1, disjuntor=d2)
+        srv.fila = [(403, b"{}", {}), (503, b"{}", {}), (404, b"{}", {}), (503, b"{}", {})]
+        for exc in (IntegracaoNaoAutorizada, IntegracaoIndisponivel, RespostaInvalida,
+                    IntegracaoIndisponivel):  # fmt: skip
+            with pytest.raises(exc):
+                t.chamar("GET", "x")
+        assert not d2.aberto  # recusas zeram a sequência; nunca houve 2 indisponibilidades seguidas
+    finally:
+        srv.fechar()
+
+
+def test_disjuntor_parametros_invalidos_e_erro_local_libera_prova():
+    with pytest.raises(ValueError):
+        Disjuntor(limite=0)
+    with pytest.raises(ValueError):
+        Disjuntor(espera=0)
+    rel = Relogio()
+    d = Disjuntor(limite=1, espera=10, relogio=rel)
+    srv = Servidor()
+    try:
+        t = TransporteHttp(srv.url, TOKEN, permitir_http_local=True, tentativas=1, disjuntor=d)
+        d.falha()
+        rel.t += 11
+        with pytest.raises(ValueError):
+            t.chamar("DELETE", "x")  # erro local na prova
+        t.chamar("GET", "x")  # a prova não ficou presa
+        assert not d.aberto
+    finally:
+        srv.fechar()

@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 7, passo 3k: disjuntor nas integrações)
+- `apps/integracoes/common/disjuntor.py`: após 5 indisponibilidades seguidas (rede, tempo esgotado, 5xx) o circuito abre por 30 s e as chamadas falham na hora (`IntegracaoIndisponivel`, sem tocar a rede); depois passa UMA chamada de prova (meio-aberto) que fecha ou reabre o circuito. 401/403, 4xx e corpo inválido não abrem o circuito e zeram a sequência. Ligado por padrão em `TransporteHttp` (parâmetro `disjuntor`).
+- 5 testes; mutações: 7 mortas. Limite: estado por processo (cache compartilhado na Fase 10); cache de respostas e credenciais por rede seguem pendentes.
+
 ### Adicionado (Fase 7, passo 3j: aplicativos autorizados)
 - `GET /api/v1/perfil/aplicativos/` lista os aplicativos OAuth com acesso ativo na conta (token de acesso válido ou renovação não revogada; só `id` e `nome`, sem `client_id`) e `DELETE /api/v1/perfil/aplicativos/<id>/` revoga tudo daquele app para a conta: apaga os tokens de acesso (o app perde o acesso na hora) e revoga as renovações. Escopo OAuth `perfil`; 404 para app de outra conta, inexistente ou já revogado; contas alheias do mesmo app não são tocadas. Auditoria `aplicativo.revogado` só com ids e contagem.
 - `apps/api/aplicativos.py`; 7 testes; mutações: 6 mortas. Limite: ainda sem tela web para isso (só a API); `cleartokens` agendado fica na Fase 10.
