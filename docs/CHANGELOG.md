@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Testado (Fase 9, passo 4: segurança web em lote)
+- `tests/test_seguranca_web.py` (127 casos, sobre as rotas classificadas em `test_seguranca_rotas`): POST no portal sem token CSRF ou com token errado → 403 e nada gravado; escrita na API por sessão sem CSRF → 403/405; API sem credencial → 401; nomes de rede/escola/turma/disciplina/estudante com `<script>` saem escapados em todas as páginas do portal; nenhuma página tem script inline, manipulador `on*=` ou link `javascript:` e todas têm CSP sem `unsafe-inline`; páginas autenticadas sem `Cache-Control: public`; sessão antiga não vale após logout; sessão expirada pede novo login; sem segundo fator não entra; flags dos cookies.
+- Mutações pegas: `|safe` nos templates, CSRF removido do middleware, script e manipulador inline no `base.html`, CSP com `unsafe-inline`. Nenhum bug novo achado. Limite de tentativas de login já tinha 17 testes (`tests/test_login.py`).
+- Observação de desenho: a API aceita sessão do navegador além do token (`SessaoApi`), por isso a escrita por sessão exige CSRF.
+
 ### Corrigido e testado (Fase 9, passo 3: concorrência entre operações diferentes)
 - **Bug real achado pelo teste:** duas renovações simultâneas do MESMO refresh token geravam erro 500 no `/api/oauth/token/` (o django-oauth-toolkit tropeçava no token de acesso apagado pela renovação vencedora). A cadeia já saía íntegra (no máximo uma sessão nova), mas o cliente recebia 500. Agora o endpoint responde `400 invalid_grant` (RFC 6749, `no-store`) para "registro sumiu/duplicado"; outros erros continuam sendo erro (`sem_erro_de_corrida` em `apps/api/oauth_urls.py`).
 - `tests/test_concorrencia_integridade.py` (PostgreSQL, fios com barreira): fechar período × lançar a última nota (o período só fecha sem pendência se a nota existe; nunca nota recusada sem período fechado); fechar com pendências confirmadas × lançar (nota nunca gravada depois do fechamento, com a janela alargada de propósito para a corrida acontecer); renovação simultânea do mesmo token; revogar aplicativo × usar o token.
