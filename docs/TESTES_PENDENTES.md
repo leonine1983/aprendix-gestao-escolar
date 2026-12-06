@@ -180,3 +180,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Desempenho (Fase 9, passo 1)
 - Confirmado: contagem de consultas constante com mais estudantes/escolas/turmas em 18 telas/APIs/serviços (1 `xfail` conhecido). NÃO verificado: tempo real, carga simultânea, `EXPLAIN`, rede grande. Detalhes em `docs/DESEMPENHO.md`.
+
+## Segurança em lote (Fase 9, passo 2)
+- Confirmado: ver `docs/SEGURANCA.md` (IDOR/BOLA em lote). Pendente: XSS em todas as telas que exibem texto digitado, upload (ainda não há upload de arquivo), sessão (fixação, expiração), limite de tentativas no login, CSRF em todos os POST do portal, cabeçalhos de segurança em produção.

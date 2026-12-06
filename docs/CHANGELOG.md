@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Segurança (Fase 9, passo 2: IDOR/BOLA em lote)
+- `tests/test_seguranca_rotas.py`: 112 verificações sobre todas as rotas com objeto do portal e da API (4 intrusos × todos os métodos, sem login, controle positivo) + teste que falha se uma rota nova não for classificada.
+- Corrigido: `PATCH /professor/avaliacoes/<id>/` e `PUT .../notas/` validavam o corpo antes de autorizar; agora autorizam primeiro.
+- Mutações: 5 testadas, todas mortas (uma equivalente por defesa em camadas: filtro de escola e de equipe na página da turma; o teste do professor não atribuído passou a cobrir a turma).
+
 ### Adicionado e corrigido (Fase 9, passo 1: desempenho)
 - `python manage.py semear_demo` (`apps/estrutura_academica/demo.py`): rede fictícia reproduzível (escolas, turmas, estudantes, responsáveis, grade, frequência, notas; cenários de transferido, professor em duas escolas e turma sem notas). Só com `DEBUG`; recusa rede existente; senha só se pedida e nunca impressa; sem auditoria (grava em lote).
 - `tests/test_desempenho.py`: 19 cenários × 2 testes exigem número de consultas constante com mais estudantes e com mais escolas/turmas. Achou e corrigiu: N+1 por estudante na recuperação (41 → 161 consultas; agora constante), por turma no painel e na página da turma, e por estudante no relatório da turma.

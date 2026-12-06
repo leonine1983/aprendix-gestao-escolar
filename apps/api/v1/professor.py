@@ -351,6 +351,7 @@ class AvaliacaoDetalhe(ProfessorView):
         summary="Editar descrição; pontuação só enquanto não há notas",
     )
     def patch(self, request, pk):
+        _obter_avaliacao(request.user, pk)  # autoriza (404/403) ANTES de olhar o corpo
         entrada = AvaliacaoEdicaoSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         d = entrada.validated_data
@@ -390,6 +391,7 @@ class NotasDaAvaliacao(ProfessorView):
         summary="Lançar, corrigir ou apagar (null) notas da avaliação (tudo ou nada)",
     )
     def put(self, request, pk):
+        _obter_avaliacao(request.user, pk)  # autoriza (404/403) ANTES de olhar o corpo
         entrada = NotasDeAvaliacaoEntradaSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         av = lancar_notas_avaliacao(
