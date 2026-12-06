@@ -183,3 +183,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Segurança em lote (Fase 9, passo 2)
 - Confirmado: ver `docs/SEGURANCA.md` (IDOR/BOLA em lote). Pendente: XSS em todas as telas que exibem texto digitado, upload (ainda não há upload de arquivo), sessão (fixação, expiração), limite de tentativas no login, CSRF em todos os POST do portal, cabeçalhos de segurança em produção.
+
+## Concorrência entre operações diferentes (Fase 9, passo 3)
+- Confirmado (PostgreSQL): fechar × lançar, renovar token × renovar token, revogar × usar. NÃO verificado: carga com dezenas de usuários reais, deadlocks entre matrícula × transferência × fechamento do ano, concorrência de escritas pela API HTTP em lote. A renovação simultânea do mesmo token deixa uma única nova sessão (o cliente que perde precisa refazer o login); não há período de tolerância para reenvio.

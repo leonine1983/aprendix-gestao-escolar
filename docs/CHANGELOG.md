@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Corrigido e testado (Fase 9, passo 3: concorrência entre operações diferentes)
+- **Bug real achado pelo teste:** duas renovações simultâneas do MESMO refresh token geravam erro 500 no `/api/oauth/token/` (o django-oauth-toolkit tropeçava no token de acesso apagado pela renovação vencedora). A cadeia já saía íntegra (no máximo uma sessão nova), mas o cliente recebia 500. Agora o endpoint responde `400 invalid_grant` (RFC 6749, `no-store`) para "registro sumiu/duplicado"; outros erros continuam sendo erro (`sem_erro_de_corrida` em `apps/api/oauth_urls.py`).
+- `tests/test_concorrencia_integridade.py` (PostgreSQL, fios com barreira): fechar período × lançar a última nota (o período só fecha sem pendência se a nota existe; nunca nota recusada sem período fechado); fechar com pendências confirmadas × lançar (nota nunca gravada depois do fechamento, com a janela alargada de propósito para a corrida acontecer); renovação simultânea do mesmo token; revogar aplicativo × usar o token.
+- Mutações: remover o tratamento da corrida e remover a trava da turma em `prazos.travar_turma` são pegas (a segunda só depois de alargar a janela; antes sobrevivia porque a corrida real quase nunca acontecia).
+
 ### Segurança (Fase 9, passo 2: IDOR/BOLA em lote)
 - `tests/test_seguranca_rotas.py`: 112 verificações sobre todas as rotas com objeto do portal e da API (4 intrusos × todos os métodos, sem login, controle positivo) + teste que falha se uma rota nova não for classificada.
 - Corrigido: `PATCH /professor/avaliacoes/<id>/` e `PUT .../notas/` validavam o corpo antes de autorizar; agora autorizam primeiro.
