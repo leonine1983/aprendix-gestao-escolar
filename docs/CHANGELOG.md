@@ -2,6 +2,11 @@
 
 ## [Não lançado]
 
+### Adicionado (Fase 8, passo 3: telas do Aprendix IA)
+- `/painel/escolas/<id>/ia/`: pedir um rascunho (tipos conforme o papel), revisar (aceitar, aceitar com edição, rejeitar) e ver os próprios rascunhos; `/painel/redes/<id>/ia/`: o administrador da rede liga/desliga a IA e define o limite diário. Atalhos no painel (só com a IA ligada na rede). Texto gerado sempre escapado; aviso fixo de que nada é aplicado sozinho e de que não se envia dado pessoal.
+- Corrigido (achado pelos testes das telas): o serviço usava `type(usuario).objects`, que falha com o `request.user` (SimpleLazyObject); agora usa `get_user_model()`. Teste de regressão incluído.
+- 15 testes de tela + 1 de regressão; 7 mutações mortas. Sem teste com leitor de tela real.
+
 ### Adicionado (Fase 8, passo 2: Aprendix IA — base)
 - Novo app `apps/ia`: `ConfiguracaoIA` (por rede, desligada por padrão, limite diário por usuário) e `Sugestao` (rascunho gerado; guarda só hash e tamanho do pedido). Serviços `solicitar`, `revisar`, `configurar_ia`, `minhas_sugestoes`. Tipos: planejamento, atividade, avaliação e resumo dos indicadores (só números agregados).
 - Regras: chave global `IA_HABILITADA` (padrão falso) + chave da rede; recusa pedido com dado pessoal; instrução do sistema fixa e conteúdo isolado por marcadores; resposta nunca aplicada automaticamente (revisão humana: aceitar, editar ou rejeitar, só o autor, uma vez); limite diário com trava; auditoria `ia.solicitada`/`ia.revisada`/`ia.falhou`/`ia.configurada` só com ids, tipo, tamanho. Em produção, `IA_HABILITADA` com o provedor simulado impede a inicialização.

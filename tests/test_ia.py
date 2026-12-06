@@ -336,3 +336,12 @@ def test_configurar_cria_a_primeira_vez_desligada_por_padrao(_esc_base):  # noqa
     assert not ConfiguracaoIA.objects.exists()
     assert configurar_ia(e.u.admin_a, e.rede_a.pk, habilitada=False).habilitada is False
     assert configurar_ia(e.u.admin_a, e.rede_a.pk, habilitada=True).habilitada is True
+
+
+def test_aceita_usuario_embrulhado_como_o_request_user(ia, espiao):
+    """Regressão: `request.user` é um SimpleLazyObject; o serviço não pode usar `type(usuario)`."""
+    from django.utils.functional import SimpleLazyObject
+
+    preguicoso = SimpleLazyObject(lambda: ia.u.prof_a1)
+    s = solicitar(preguicoso, ia.a1.pk, "atividade", PEDIDO)
+    assert s.usuario == ia.u.prof_a1 and revisar(preguicoso, s.pk, "aceitar").estado == "aceita"

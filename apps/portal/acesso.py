@@ -1,5 +1,7 @@
 """Seleção do que cada pessoa pode ver no painel. Só leitura; a autorização é das políticas."""
 
+from django.core.exceptions import PermissionDenied
+
 from apps.avaliacao.configuracao import configuracao_da_rede
 from apps.estrutura_academica.models import Turma
 from apps.instituicoes import policies
@@ -51,6 +53,21 @@ def escolas_com_indicadores(usuario):
         for e in policies.escolas_acessiveis(usuario).select_related("rede").order_by("nome")
         if policies.papeis_na_escola(usuario, e) & PAPEIS_QUE_VEEM
     ]
+
+
+def escolas_com_ia(usuario):
+    """Escolas em que a IA está ligada e o usuário tem papel de uso."""
+    from apps.ia.services import situacao_da_ia
+
+    saida = []
+    for e in policies.escolas_acessiveis(usuario).order_by("nome"):
+        try:
+            _, habilitada, _ = situacao_da_ia(usuario, e.pk)
+        except PermissionDenied:
+            continue
+        if habilitada:
+            saida.append(e)
+    return saida
 
 
 def matriculas_do_responsavel(usuario):

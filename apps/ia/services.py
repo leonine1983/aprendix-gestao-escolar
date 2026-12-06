@@ -15,6 +15,7 @@ import hashlib
 import re
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404
@@ -91,6 +92,24 @@ def _resumo_de_indicadores(usuario, escola, request):
     return "\n".join(linhas)
 
 
+def situacao_da_ia(usuario, escola_id):
+    """Para a tela: (escola, habilitada, tipos que o usuário pode pedir). 403 sem papel de uso."""
+    escola = policies.obter_escola(usuario, escola_id)
+    papeis = policies.papeis_na_escola(usuario, escola)
+    if not papeis & PAPEIS_DE_PLANEJAMENTO:
+        raise PermissionDenied
+    habilitada = (
+        getattr(settings, "IA_HABILITADA", False)
+        and ConfiguracaoIA.objects.filter(rede_id=escola.rede_id, habilitada=True).exists()
+    )
+    tipos = [(t.value, t.label) for t in Tipo if papeis & _papeis_do_tipo(t)]
+    return escola, bool(habilitada), tipos
+
+
+def configuracao_da_rede_ia(rede_id):
+    return ConfiguracaoIA.objects.filter(rede_id=rede_id).first()
+
+
 def configurar_ia(usuario, rede_id, *, habilitada, limite_diario=None, request=None):
     """Só o administrador da rede liga ou desliga a IA da sua rede."""
     from apps.instituicoes.models import Vinculo
@@ -155,7 +174,7 @@ def solicitar(usuario, escola_id, tipo, pedido="", *, request=None):
         conteudo = pedido
     provedor = provedor_configurado()
     with transaction.atomic():
-        type(usuario).objects.select_for_update().get(pk=usuario.pk)  # serializa o limite
+        get_user_model().objects.select_for_update().get(pk=usuario.pk)  # serializa o limite
         hoje = timezone.localdate()
         usadas = Sugestao.objects.filter(usuario=usuario, criado_em__date=hoje).count()
         if usadas >= conf.limite_diario_por_usuario:

@@ -176,4 +176,4 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 - Pendente: indicadores por etapa e da rede inteira; distorção idade-série; evolução de aprendizagem; pendências de lançamento como indicador; exportação.
 
 ## Aprendix IA (Fase 8, passo 2)
-- Confirmado: ver `docs/SEGURANCA.md` (seção Aprendix IA). NÃO verificado: qualquer provedor real, prompt injection contra modelo real, custo, retenção, telas. Pendente: teste de interface da tela de pedido/revisão e de ligar/desligar pela rede.
+- Confirmado: ver `docs/SEGURANCA.md` (seção Aprendix IA). NÃO verificado: qualquer provedor real, prompt injection contra modelo real, custo, retenção, telas. Telas de pedido/revisão e de ligar/desligar testadas por cliente HTTP (escape, CSRF, papéis). NÃO verificado: navegador real, leitor de tela, celular.

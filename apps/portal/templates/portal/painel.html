@@ -36,7 +36,7 @@
   <h2 id="h-redes">Administração da rede</h2>
   <ul class="cartoes">
     {% for r in redes %}
-    <li class="cartao"><strong>{{ r.nome }}</strong><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configurar avaliação</a></li>
+    <li class="cartao"><strong>{{ r.nome }}</strong><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configurar avaliação</a> <a href="{% url 'portal:ia_rede' r.pk %}">Aprendix IA</a></li>
     {% endfor %}
   </ul>
   <p><a href="{% url 'portal:guia' %}">Guia de configuração da avaliação</a></p>
@@ -54,7 +54,18 @@
 </section>
 {% endif %}
 
-{% if not turmas and not filhos and not redes and not escolas_indicadores %}
+{% if escolas_ia %}
+<section aria-labelledby="h-ia">
+  <h2 id="h-ia">Aprendix IA</h2>
+  <ul class="cartoes">
+    {% for e in escolas_ia %}
+    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:ia' e.pk %}">Pedir um rascunho</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if not turmas and not filhos and not redes and not escolas_indicadores and not escolas_ia %}
 <p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
 {% endif %}
 {% endblock %}
