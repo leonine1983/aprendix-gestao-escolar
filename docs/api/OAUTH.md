@@ -49,3 +49,6 @@ Sem tela web para a pessoa revogar aplicativos (a API `GET/DELETE /api/v1/perfil
 ## Aplicativos autorizados
 
 `GET /api/v1/perfil/aplicativos/` lista os apps com acesso ativo; `DELETE /api/v1/perfil/aplicativos/<id>/` revoga o acesso (apaga tokens de acesso e revoga renovações do app para a conta). Escopo `perfil`; app de outra conta é 404.
+
+## Renovação simultânea
+Se dois pedidos renovam o mesmo `refresh_token` ao mesmo tempo, só um vence (rotação). O outro recebe `400 {"error": "invalid_grant"}`. O aplicativo deve tratar `invalid_grant` na renovação como "refazer o login".
