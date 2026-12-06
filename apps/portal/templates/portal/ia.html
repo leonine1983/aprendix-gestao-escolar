@@ -1,0 +1,53 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Aprendix IA{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:painel' %}">← Painel</a></p>
+<h1>Aprendix IA — {{ escola.nome }}</h1>
+<p class="suave">A IA só escreve <strong>rascunhos</strong>. Nada é aplicado sozinho: você lê, edita e decide. Nunca coloque nome de estudante, CPF, e-mail ou telefone no pedido. A IA não decide aprovação, reprovação, punição nem diagnóstico.</p>
+
+{% if salvo %}<p class="aviso ok" role="status">Pronto.</p>{% endif %}
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+
+{% if not habilitada %}
+<p class="vazio">A IA não está habilitada para esta rede. Peça ao administrador da rede.</p>
+{% else %}
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="solicitar">
+  <p><label for="tipo">O que você precisa?</label><br>
+    <select id="tipo" name="tipo" required>
+      {% for valor, rotulo in tipos %}<option value="{{ valor }}"{% if v.tipo == valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select></p>
+  <p><label for="pedido">Descreva o pedido (não é necessário para o resumo dos indicadores)</label><br>
+    <textarea id="pedido" name="pedido" rows="5" maxlength="2000" aria-describedby="ajuda-pedido">{{ v.pedido }}</textarea></p>
+  <p id="ajuda-pedido" class="suave">Até 2000 caracteres. Exemplo: “Atividades sobre frações para o 5º ano, com jogos em duplas”.</p>
+  <button type="submit">Gerar rascunho</button>
+</form>
+{% endif %}
+
+<section aria-labelledby="h-minhas">
+  <h2 id="h-minhas">Meus rascunhos</h2>
+  {% for s in sugestoes %}
+  <article class="cartao">
+    <h3>{{ s.get_tipo_display }} <span class="suave">· {{ s.criado_em|date:"d/m/Y H:i" }} · {{ s.get_estado_display }}</span></h3>
+    {% if s.estado == "pendente" %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="sugestao" value="{{ s.pk }}">
+        <p><label for="texto-{{ s.pk }}">Rascunho (você pode editar antes de aceitar)</label><br>
+          <textarea id="texto-{{ s.pk }}" name="texto_final" rows="10" maxlength="8000">{{ s.texto }}</textarea></p>
+        <button type="submit" name="acao" value="aceitar">Aceitar como está</button>
+        <button type="submit" name="acao" value="editar">Aceitar com minha edição</button>
+        <button type="submit" name="acao" value="rejeitar">Rejeitar</button>
+      </form>
+    {% elif s.estado == "aceita" or s.estado == "editada" %}
+      <pre class="rascunho">{{ s.texto_final }}</pre>
+    {% elif s.estado == "falhou" %}
+      <p class="suave">O serviço não respondeu. Tente de novo.</p>
+    {% endif %}
+  </article>
+  {% empty %}
+  <p class="vazio">Você ainda não pediu nenhum rascunho.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -149,6 +149,7 @@ def painel(request):
             "filhos": acesso.matriculas_do_responsavel(request.user),
             "redes": acesso.redes_administradas(request.user),
             "escolas_indicadores": acesso.escolas_com_indicadores(request.user),
+            "escolas_ia": acesso.escolas_com_ia(request.user),
         },
     )
 
