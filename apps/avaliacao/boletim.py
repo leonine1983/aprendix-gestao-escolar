@@ -16,7 +16,7 @@ from apps.responsaveis.policies import estudantes_do_responsavel
 
 from .configuracao import configuracao_da_rede
 from .models import EstadoFechamento, FechamentoPeriodo, ResultadoFinal
-from .services import calcular_resultado
+from .services import calcular_resultado, calcular_resultados_da_grade
 
 DUAS_CASAS = Decimal("0.01")
 
@@ -165,12 +165,10 @@ def relatorio_da_turma(usuario, turma_id):
         finais[sit] = finais.get(sit, 0) + 1
     medias = {}
     faltas = {}
-    for m in matriculas:
-        if m.situacao != Situacao.ATIVA:
-            continue
-        for grade in turma.grade.select_related("disciplina"):
-            calc = calcular_resultado(m, grade)
-            nome = grade.disciplina.nome
+    ativas = [m for m in matriculas if m.situacao == Situacao.ATIVA]
+    for grade in turma.grade.select_related("disciplina"):
+        nome = grade.disciplina.nome
+        for calc in calcular_resultados_da_grade(grade, ativas).values():
             if calc["media_final"] is not None:
                 medias.setdefault(nome, []).append(calc["media_final"])
             faltas[nome] = faltas.get(nome, 0) + calc["faltas"]

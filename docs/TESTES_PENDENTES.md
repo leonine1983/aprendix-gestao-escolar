@@ -177,3 +177,6 @@ Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o for
 
 ## Aprendix IA (Fase 8, passo 2)
 - Confirmado: ver `docs/SEGURANCA.md` (seção Aprendix IA). NÃO verificado: qualquer provedor real, prompt injection contra modelo real, custo, retenção, telas. Telas de pedido/revisão e de ligar/desligar testadas por cliente HTTP (escape, CSRF, papéis). NÃO verificado: navegador real, leitor de tela, celular.
+
+## Desempenho (Fase 9, passo 1)
+- Confirmado: contagem de consultas constante com mais estudantes/escolas/turmas em 18 telas/APIs/serviços (1 `xfail` conhecido). NÃO verificado: tempo real, carga simultânea, `EXPLAIN`, rede grande. Detalhes em `docs/DESEMPENHO.md`.

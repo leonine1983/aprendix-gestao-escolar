@@ -45,7 +45,7 @@ from apps.avaliacao.registros import (
 )
 from apps.avaliacao.services import (
     _exigir_pode_lancar_nota,
-    calcular_resultado,
+    calcular_resultados_da_grade,
     decidir_conselho,
     lancar_nota,
     lancar_recuperacao,
@@ -419,14 +419,15 @@ def _linhas_de_recuperacao(usuario, grade):
     atuais = {
         r.matricula_id: r.valor for r in NotaRecuperacao.objects.filter(turma_disciplina=grade)
     }
-    matriculas = (
+    matriculas = list(
         Matricula.objects.filter(turma=grade.turma, situacao="ativa")
         .select_related("estudante")
         .order_by("estudante__nome_completo", "id")
     )
+    calculos = calcular_resultados_da_grade(grade, matriculas)
     linhas = []
     for m in matriculas:
-        calculo = calcular_resultado(m, grade)
+        calculo = calculos[m.pk]
         resultado = str(calculo["resultado"])
         linhas.append(
             {

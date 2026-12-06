@@ -73,7 +73,7 @@ from apps.avaliacao.registros import (
 from apps.avaliacao.regras import avaliar_disciplina
 from apps.avaliacao.services import (
     _exigir_pode_lancar_nota,
-    calcular_resultado,
+    calcular_resultados_da_grade,
     decidir_conselho,
     lancar_nota,
     lancar_recuperacao,
@@ -175,7 +175,7 @@ def turma(request, pk):
         )
     except (Turma.DoesNotExist, ValueError, TypeError) as exc:
         raise Http404 from exc
-    if t not in acesso.turmas_da_equipe(request.user):
+    if not acesso.turma_da_equipe(request.user, t):
         raise Http404
     matriculas = (
         Matricula.objects.filter(turma=t)
@@ -1250,8 +1250,9 @@ def recuperacao(request, pk):
         r.matricula_id: r.valor for r in NotaRecuperacao.objects.filter(turma_disciplina=grade)
     }
     linhas = []
+    calculos = calcular_resultados_da_grade(grade, matriculas)
     for m in matriculas:
-        calculo = calcular_resultado(m, grade)
+        calculo = calculos[m.pk]
         resultado = str(calculo["resultado"])
         linhas.append(
             {
