@@ -69,6 +69,22 @@ def papeis_na_escola(usuario, escola):
     )
 
 
+def papeis_por_escola(usuario, escolas):
+    """{escola_id: papéis vigentes}, igual a `papeis_na_escola` mas em uma única consulta."""
+    escolas = list(escolas)
+    if _superusuario(usuario):
+        return {e.pk: set(Papel.values) for e in escolas}
+    por_escola, por_rede = {}, {}
+    for papel, escola_id, rede_id in vinculos_vigentes(usuario).values_list(
+        "papel", "escola_id", "rede_id"
+    ):
+        if escola_id is not None:
+            por_escola.setdefault(escola_id, set()).add(papel)
+        if papel == Papel.ADMIN_REDE:
+            por_rede.setdefault(rede_id, set()).add(papel)
+    return {e.pk: por_escola.get(e.pk, set()) | por_rede.get(e.rede_id, set()) for e in escolas}
+
+
 def acesso_privilegiado(usuario, escola):
     """True se o acesso à escola só existe por o usuário ser superusuário.
 

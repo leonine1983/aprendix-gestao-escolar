@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Adicionado e corrigido (Fase 9, passo 1: desempenho)
+- `python manage.py semear_demo` (`apps/estrutura_academica/demo.py`): rede fictícia reproduzível (escolas, turmas, estudantes, responsáveis, grade, frequência, notas; cenários de transferido, professor em duas escolas e turma sem notas). Só com `DEBUG`; recusa rede existente; senha só se pedida e nunca impressa; sem auditoria (grava em lote).
+- `tests/test_desempenho.py`: 19 cenários × 2 testes exigem número de consultas constante com mais estudantes e com mais escolas/turmas. Achou e corrigiu: N+1 por estudante na recuperação (41 → 161 consultas; agora constante), por turma no painel e na página da turma, e por estudante no relatório da turma.
+- Novos: `calcular_resultados_da_grade` (lote, igual ao individual), `policies.papeis_por_escola`, `acesso.turma_da_equipe`.
+- Pendente e marcado `xfail(strict)`: `professor/pendencias/` cresce com turmas × períodos. Ver `docs/DESEMPENHO.md`.
+- 5 testes de equivalência lote × individual; mutações: 7 testadas, todas mortas; 2 só depois de controlar as notas do teste (sobreviveram na primeira rodada).
+
 ### Adicionado (Fase 8, passo 3: telas do Aprendix IA)
 - `/painel/escolas/<id>/ia/`: pedir um rascunho (tipos conforme o papel), revisar (aceitar, aceitar com edição, rejeitar) e ver os próprios rascunhos; `/painel/redes/<id>/ia/`: o administrador da rede liga/desliga a IA e define o limite diário. Atalhos no painel (só com a IA ligada na rede). Texto gerado sempre escapado; aviso fixo de que nada é aplicado sozinho e de que não se envia dado pessoal.
 - Corrigido (achado pelos testes das telas): o serviço usava `type(usuario).objects`, que falha com o `request.user` (SimpleLazyObject); agora usa `get_user_model()`. Teste de regressão incluído.

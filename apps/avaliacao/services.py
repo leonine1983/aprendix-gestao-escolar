@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.http import Http404
 
 from apps.auditoria.services import registrar
@@ -205,6 +206,24 @@ def decidir_conselho(usuario, turma_disciplina_id, matricula_id, justificativa, 
     )
 
 
+def _montar_resultado(parametros, grade, notas, rec, conselho, faltas):
+    calculo = regras.avaliar_disciplina(
+        [(ordem, valor) for ordem, valor in notas],
+        rec,
+        conselho,
+        faltas,
+        grade.carga_horaria_anual,
+        parametros,
+    )
+    return {
+        "media_final": calculo.media_final,
+        "resultado": calculo.resultado,
+        "faltas": faltas,
+        "permite_dependencia": parametros.permite_dependencia,
+        "explicacao": calculo.passos,
+    }
+
+
 def calcular_resultado(matricula, grade):
     """Média final e resultado de uma matrícula numa disciplina (leitura, sem efeitos).
 
@@ -227,20 +246,53 @@ def calcular_resultado(matricula, grade):
     faltas = Frequencia.objects.filter(
         matricula=matricula, aula__turma_disciplina=grade, situacao=Presenca.FALTA
     ).count()
-    calculo = regras.avaliar_disciplina(
-        [(ordem, valor) for ordem, valor in notas],
-        rec,
-        conselho,
-        faltas,
-        grade.carga_horaria_anual,
-        parametros,
+    return _montar_resultado(parametros, grade, notas, rec, conselho, faltas)
+
+
+def calcular_resultados_da_grade(grade, matriculas):
+    """Mesmo cálculo de `calcular_resultado` para várias matrículas, em 4 consultas fixas.
+
+    Devolve {matricula_id: resultado}. O resultado é idêntico ao individual (testado).
+    """
+    from .configuracao import parametros_da_grade  # evita import circular
+
+    ids = [m.pk for m in matriculas]
+    parametros = parametros_da_grade(grade)
+    notas = {}
+    for mid, ordem, valor in (
+        Nota.objects.filter(matricula_id__in=ids, turma_disciplina=grade)
+        .order_by("periodo__ordem")
+        .values_list("matricula_id", "periodo__ordem", "valor")
+    ):
+        notas.setdefault(mid, []).append((ordem, valor))
+    recs = dict(
+        NotaRecuperacao.objects.filter(matricula_id__in=ids, turma_disciplina=grade).values_list(
+            "matricula_id", "valor"
+        )
+    )
+    conselhos = set(
+        DecisaoConselho.objects.filter(matricula_id__in=ids, turma_disciplina=grade).values_list(
+            "matricula_id", flat=True
+        )
+    )
+    faltas = dict(
+        Frequencia.objects.filter(
+            matricula_id__in=ids, aula__turma_disciplina=grade, situacao=Presenca.FALTA
+        )
+        .values("matricula_id")
+        .annotate(n=Count("pk"))
+        .values_list("matricula_id", "n")
     )
     return {
-        "media_final": calculo.media_final,
-        "resultado": calculo.resultado,
-        "faltas": faltas,
-        "permite_dependencia": parametros.permite_dependencia,
-        "explicacao": calculo.passos,
+        mid: _montar_resultado(
+            parametros,
+            grade,
+            notas.get(mid, []),
+            recs.get(mid),
+            mid in conselhos,
+            faltas.get(mid, 0),
+        )
+        for mid in ids
     }
 
 
