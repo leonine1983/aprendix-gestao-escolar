@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from apps.api.base import ApiView
 from apps.api.paginacao import Paginacao
 from apps.avaliacao.configuracao import modelo_aplicavel
-from apps.avaliacao.fechamento import pendencias_do_periodo
+from apps.avaliacao.fechamento import pendencias_em_lote
 from apps.avaliacao.lancamento import (
     _obter_avaliacao,
     criar_avaliacao,
@@ -703,7 +703,7 @@ class MinhasPendencias(ProfessorView):
         )
         grades = list(
             TurmaDisciplina.objects.filter(professor=usuario, turma__escola_id__in=escolas)
-            .select_related("disciplina", "turma")
+            .select_related("disciplina", "turma__escola")
             .order_by("turma__nome", "disciplina__nome", "pk")
         )
         anos = {g.turma.ano_letivo_id for g in grades}
@@ -717,14 +717,18 @@ class MinhasPendencias(ProfessorView):
                 turma_id__in={g.turma_id for g in grades}, estado=EstadoFechamento.FECHADO
             ).values_list("turma_id", "periodo_id")
         )
-        cache, resultado = {}, []
+        abertos = {}  # (turma, período) ainda não fechados, em ordem estável
         for g in grades:
             for p in periodos:
-                if p.ano_letivo_id != g.turma.ano_letivo_id or (g.turma_id, p.pk) in fechados:
-                    continue
+                if p.ano_letivo_id == g.turma.ano_letivo_id and (g.turma_id, p.pk) not in fechados:
+                    abertos.setdefault((g.turma_id, p.pk), (g.turma, p))
+        cache = pendencias_em_lote(abertos.values())
+        resultado = []
+        for g in grades:
+            for p in periodos:
                 chave = (g.turma_id, p.pk)
                 if chave not in cache:
-                    cache[chave] = pendencias_do_periodo(g.turma, p)
+                    continue
                 total = sum(1 for _m, grade_id in cache[chave] if grade_id == g.pk)
                 if total:
                     resultado.append(

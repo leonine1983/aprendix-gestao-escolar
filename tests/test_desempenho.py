@@ -105,9 +105,8 @@ def consultas(nome, tamanho):
     return status, len(q)
 
 
-# Cresce com o número de turmas do professor (uma rodada de consultas por turma × período),
-# não com estudantes. Conhecido e pendente; `strict` avisa quando for corrigido.
-CRESCE_COM_TURMAS = {"api_prof_pendencias"}
+# Nada cresce mais com turmas (pendências do professor passaram a ser em lote).
+CRESCE_COM_TURMAS: set[str] = set()
 
 
 @pytest.mark.parametrize("nome", NOMES)
