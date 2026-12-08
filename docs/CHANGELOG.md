@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Medido (Fase 9, passo 6: tempo real e EXPLAIN)
+- Novos `scripts/semear_perf.py` e `scripts/medir_desempenho.py`. Com 2.400 matrículas e 478 mil frequências: telas e APIs de 13 a 86 ms (mediana, 1 requisição por vez); `EXPLAIN` das consultas mais lentas sem varredura sequencial em tabela grande; nenhum índice criado (sem prova de ganho). Detalhes e limites em `docs/DESEMPENHO.md`. Carga/concorrência de servidor real continua NÃO verificada.
+
 ### Desempenho (Fase 9, passo 5: pendências do professor em lote)
 - `GET /api/v1/professor/pendencias/` fazia uma rodada de consultas por turma × período. Novo `avaliacao.fechamento.pendencias_em_lote(pares)` (mesma regra e mesma ordem de `pendencias_do_periodo`, escolha do modelo de parecer em memória); o `xfail` estrito de `test_desempenho` virou teste passando: o número de consultas não cresce mais com turmas.
 - Equivalência lote × individual em turma de notas (com buracos e matrícula transferida), turma de parecer e escolha do modelo por escola, etapa e especificidade. 7 mutações mortas (2 sobreviveram até existirem os testes de escolha de modelo).
