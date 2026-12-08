@@ -22,6 +22,7 @@ from apps.avaliacao.fechamento import (
     fechar_ano,
     fechar_periodo,
     pendencias_do_periodo,
+    pendencias_em_lote,
     reabrir_ano,
     resultado_final,
 )
@@ -36,6 +37,7 @@ from apps.avaliacao.registros import (
     registrar_parecer,
     registros_da_matricula,
 )
+from apps.estrutura_academica.models import Etapa
 from apps.identidade.models import Usuario
 from apps.instituicoes.models import Papel, Vinculo
 from apps.matriculas.services import encerrar_matricula
@@ -498,3 +500,62 @@ def test_registros_simultaneos_do_mesmo_parecer_geram_um_so_registro(ef):
     [t.join() for t in ts]
     assert not erros
     assert ParecerDescritivo.objects.filter(matricula=ef.m_joao, periodo=ef.p1).count() == 1
+
+
+def test_pendencias_em_lote_iguais_as_individuais_em_turma_de_parecer(ef):
+    modelo_parecer(ef)
+    registrar_parecer(ef.u.prof_a1, ef.m_joao.pk, ef.p1.pk, TXT)
+    registrar_parecer(
+        ef.u.prof_a1, ef.m_maria.pk, ef.p1.pk, TXT, turma_disciplina_id=ef.g_mat.pk
+    )  # de disciplina não conta
+    pares = [(ef.t_a1, ef.p1), (ef.t_a1, ef.p2)]
+    lote = pendencias_em_lote(pares)
+    for turma, periodo in pares:
+        esperado = pendencias_do_periodo(turma, periodo)
+        assert lote[(turma.pk, periodo.pk)] == esperado
+    assert lote[(ef.t_a1.pk, ef.p1.pk)] == [(ef.m_maria.pk, None)]  # o caminho de parecer valeu
+    assert pendencias_em_lote([]) == {}
+
+
+def _modelo_publicado(ef, modalidade, **escopo):
+    criterios = (
+        [{"nome": "Tudo", "pontuacao_maxima": "10"}] if modalidade == "nota_numerica" else None
+    )
+    m = criar_modelo(
+        ef.u.admin_a,
+        ef.ano.pk,
+        nome=f"M {modalidade} {escopo}",
+        modalidade=modalidade,
+        criterios=criterios,
+        **escopo,
+    )
+    return publicar_modelo(ef.u.admin_a, m.pk)
+
+
+def _lote_igual_ao_individual(ef):
+    pares = [(t, ef.p1) for t in (ef.t_a1, ef.t_a2)]
+    lote = pendencias_em_lote(pares)
+    for turma, periodo in pares:
+        assert lote[(turma.pk, periodo.pk)] == pendencias_do_periodo(turma, periodo)
+    return lote
+
+
+def test_lote_escolhe_o_modelo_por_escola(ef):
+    _modelo_publicado(ef, "parecer", escola_id=ef.a2.pk)  # vale só para a escola A2
+    lote = _lote_igual_ao_individual(ef)
+    assert all(g is not None for _m, g in lote[(ef.t_a1.pk, ef.p1.pk)])  # A1: notas
+    assert all(g is None for _m, g in lote[(ef.t_a2.pk, ef.p1.pk)])  # A2: parecer
+
+
+def test_lote_escolhe_o_modelo_por_etapa(ef):
+    outra = Etapa.objects.create(rede=ef.rede_a, nome="2º ano")
+    _modelo_publicado(ef, "parecer", etapa_id=outra.pk)  # outra etapa: não vale para as turmas
+    lote = _lote_igual_ao_individual(ef)
+    assert all(g is not None for _m, g in lote[(ef.t_a1.pk, ef.p1.pk)])
+
+
+def test_lote_usa_o_modelo_mais_especifico(ef):
+    _modelo_publicado(ef, "parecer")  # da rede inteira
+    _modelo_publicado(ef, "nota_numerica", etapa_id=ef.etapa.pk)  # da etapa: mais específico, vence
+    lote = _lote_igual_ao_individual(ef)
+    assert all(g is not None for _m, g in lote[(ef.t_a1.pk, ef.p1.pk)])

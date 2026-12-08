@@ -11,16 +11,18 @@ from django.db import transaction
 from django.http import Http404
 
 from apps.auditoria.services import registrar
-from apps.estrutura_academica.models import PeriodoLetivo, Turma
+from apps.estrutura_academica.models import PeriodoLetivo, Turma, TurmaDisciplina
 from apps.instituicoes import policies
 from apps.matriculas.models import Matricula, Situacao
 
 from . import prazos
-from .configuracao import modelo_aplicavel, modelo_da_turma
+from .configuracao import _melhor, modelo_aplicavel, modelo_da_turma
 from .models import (
     EstadoFechamento,
+    EstadoModelo,
     FechamentoPeriodo,
     Modalidade,
+    ModeloAvaliacao,
     Nota,
     ParecerDescritivo,
     ResultadoFinal,
@@ -83,6 +85,78 @@ def pendencias_do_periodo(turma, periodo):
         )
     )
     return [(m, g) for m in ativas for g in grades if (m, g) not in com_nota]
+
+
+def pendencias_em_lote(pares):
+    """Mesma regra de `pendencias_do_periodo`, para vários (turma, período) de uma vez.
+
+    Devolve {(turma_id, periodo_id): [(matrícula_id, disciplina_id | None), ...]} com o mesmo
+    conteúdo e a mesma ordem da versão individual. O número de consultas não depende de quantas
+    turmas ou períodos vêm em `pares` (usada pela API do professor; equivalência testada).
+    """
+    pares = list(pares)
+    if not pares:
+        return {}
+    turmas = {t.pk: t for t, _p in pares}
+    periodos = {p.pk for _t, p in pares}
+    ativas = {}
+    for turma_id, pk in Matricula.objects.filter(
+        turma_id__in=turmas, situacao=Situacao.ATIVA
+    ).values_list("turma_id", "pk"):
+        ativas.setdefault(turma_id, []).append(pk)
+    # modelos publicados (sem disciplina) das redes/anos envolvidos, escolhidos em memória
+    modelos = list(
+        ModeloAvaliacao.objects.filter(
+            ano_letivo_id__in={t.ano_letivo_id for t in turmas.values()},
+            rede_id__in={t.escola.rede_id for t in turmas.values()},
+            estado=EstadoModelo.PUBLICADO,
+            disciplina__isnull=True,
+        )
+    )
+
+    def de_parecer(turma):
+        candidatos = [
+            m
+            for m in modelos
+            if m.ano_letivo_id == turma.ano_letivo_id
+            and m.rede_id == turma.escola.rede_id
+            and (m.escola_id is None or m.escola_id == turma.escola_id)
+            and (m.etapa_id is None or m.etapa_id == turma.etapa_id)
+        ]
+        modelo = _melhor(candidatos)
+        return modelo is not None and modelo.modalidade == Modalidade.PARECER
+
+    parecer = {pk for pk, t in turmas.items() if de_parecer(t)}
+    com_parecer = set(
+        ParecerDescritivo.objects.filter(
+            periodo_id__in=periodos, matricula__turma_id__in=parecer, turma_disciplina__isnull=True
+        ).values_list("periodo_id", "matricula_id")
+    )
+    grades = {}
+    for turma_id, pk in TurmaDisciplina.objects.filter(
+        turma_id__in=set(turmas) - parecer
+    ).values_list("turma_id", "pk"):
+        grades.setdefault(turma_id, []).append(pk)
+    com_nota = set(
+        Nota.objects.filter(
+            periodo_id__in=periodos, turma_disciplina__turma_id__in=set(turmas) - parecer
+        ).values_list("periodo_id", "matricula_id", "turma_disciplina_id")
+    )
+    resultado = {}
+    for turma, periodo in pares:
+        ms = ativas.get(turma.pk, [])
+        if turma.pk in parecer:
+            resultado[(turma.pk, periodo.pk)] = [
+                (m, None) for m in ms if (periodo.pk, m) not in com_parecer
+            ]
+        else:
+            resultado[(turma.pk, periodo.pk)] = [
+                (m, g)
+                for m in ms
+                for g in grades.get(turma.pk, [])
+                if (periodo.pk, m, g) not in com_nota
+            ]
+    return resultado
 
 
 @transaction.atomic

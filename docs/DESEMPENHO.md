@@ -24,3 +24,7 @@ Causas: `calcular_resultado` por estudante (agora `calcular_resultados_da_grade`
 - **Tempo de resposta real** (ms), uso de memória, carga com muitos usuários simultâneos e tamanho de rede real (milhares de escolas): só contagem de consultas foi medida, em banco local pequeno.
 - Índices: nenhuma análise de `EXPLAIN` foi feita; só existem os índices das constraints e do modelo.
 - Frequência em grande volume (milhões de linhas): sem teste; os indicadores calculam na hora, sem cache.
+
+## Atualização: pendências do professor
+O único cenário que crescia com turmas (`api_prof_pendencias`) passou a consultas constantes (`pendencias_em_lote`). Continua NÃO medido: tempo real, carga, `EXPLAIN`.
+

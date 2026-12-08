@@ -107,3 +107,31 @@ def test_vinculo_vencido_nao_conta_no_lote(demo):
         == {e.pk: set()}
         == {e.pk: policies.papeis_na_escola(u, e)}
     )
+
+
+def test_pendencias_em_lote_iguais_as_individuais_em_turmas_de_notas(demo):
+    from apps.avaliacao.fechamento import pendencias_do_periodo, pendencias_em_lote
+    from apps.avaliacao.models import Nota
+    from apps.estrutura_academica.models import PeriodoLetivo
+    from apps.matriculas.models import Situacao
+
+    turmas = list(Turma.objects.select_related("escola").order_by("pk"))
+    periodos = list(PeriodoLetivo.objects.order_by("ordem"))
+    # buracos de nota em turmas diferentes e uma matrícula que deixa de ser ativa
+    for turma in turmas[:3]:
+        ids = list(
+            Nota.objects.filter(turma_disciplina__turma=turma)
+            .order_by("pk")
+            .values_list("pk", flat=True)[:4]
+        )
+        Nota.objects.filter(pk__in=ids).delete()
+    ultima = Matricula.objects.filter(turma=turmas[0]).order_by("pk").last()
+    Matricula.objects.filter(pk=ultima.pk).update(
+        situacao=Situacao.TRANSFERIDA, data_fim=ultima.data_inicio
+    )
+    pares = [(t, p) for t in turmas for p in periodos if p.ano_letivo_id == t.ano_letivo_id]
+    lote = pendencias_em_lote(pares)
+    assert set(lote) == {(t.pk, p.pk) for t, p in pares}
+    for t, p in pares:
+        assert lote[(t.pk, p.pk)] == pendencias_do_periodo(t, p), (t.pk, p.pk)
+    assert any(lote.values()) and not all(lote.values())  # com e sem pendência

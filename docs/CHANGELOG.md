@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Desempenho (Fase 9, passo 5: pendências do professor em lote)
+- `GET /api/v1/professor/pendencias/` fazia uma rodada de consultas por turma × período. Novo `avaliacao.fechamento.pendencias_em_lote(pares)` (mesma regra e mesma ordem de `pendencias_do_periodo`, escolha do modelo de parecer em memória); o `xfail` estrito de `test_desempenho` virou teste passando: o número de consultas não cresce mais com turmas.
+- Equivalência lote × individual em turma de notas (com buracos e matrícula transferida), turma de parecer e escolha do modelo por escola, etapa e especificidade. 7 mutações mortas (2 sobreviveram até existirem os testes de escolha de modelo).
+
 ### Testado (Fase 9, passo 4: segurança web em lote)
 - `tests/test_seguranca_web.py` (127 casos, sobre as rotas classificadas em `test_seguranca_rotas`): POST no portal sem token CSRF ou com token errado → 403 e nada gravado; escrita na API por sessão sem CSRF → 403/405; API sem credencial → 401; nomes de rede/escola/turma/disciplina/estudante com `<script>` saem escapados em todas as páginas do portal; nenhuma página tem script inline, manipulador `on*=` ou link `javascript:` e todas têm CSP sem `unsafe-inline`; páginas autenticadas sem `Cache-Control: public`; sessão antiga não vale após logout; sessão expirada pede novo login; sem segundo fator não entra; flags dos cookies.
 - Mutações pegas: `|safe` nos templates, CSRF removido do middleware, script e manipulador inline no `base.html`, CSP com `unsafe-inline`. Nenhum bug novo achado. Limite de tentativas de login já tinha 17 testes (`tests/test_login.py`).
