@@ -1,0 +1,32 @@
+# Produção: backup, restauração e checklist (Fase 10)
+
+Este documento cresce a cada passo da Fase 10. Cada item diz se foi **executado** ou está **pendente**.
+
+## Backup e restauração (executado em ambiente local)
+
+Ferramenta: `scripts/backup_pg.py` (pg_dump/pg_restore). Princípio: **backup que nunca foi restaurado não é backup.**
+
+```
+python scripts/backup_pg.py fazer --destino /caminho/seguro      # dump + manifesto
+python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
+```
+- `fazer` usa um snapshot único do banco (REPEATABLE READ): o manifesto (linhas e hash do conteúdo de cada tabela) descreve exatamente o dump, mesmo com o sistema em uso. Arquivos saem com permissão 600 e a pasta com 700.
+- `verificar` confere o SHA-256 do arquivo, restaura num banco temporário NOVO (o banco de origem nunca é tocado), compara tabela por tabela com o manifesto e remove o temporário. Código de saída 1 se algo diferir.
+- Prova local (confirmado): esquema real do Aprendix, 55 tabelas e 15.178 linhas restauradas e conferidas; o banco restaurado abre no Django com `migrate --check` sem pendências. 9 testes (`tests/test_backup.py`) cobrem ciclo completo, arquivo corrompido, dump trocado com hash "ajustado", manifesto adulterado, escrita durante o backup, permissões e senha fora da saída; 7 mutações do script são detectadas.
+
+### O que NÃO está resolvido (decisões e execução em ambiente real)
+- **Cifragem em repouso do arquivo** e **cópia fora do servidor** (o dump contém dados de crianças e adolescentes): definir ferramenta e chave (ex.: `age`/`gpg` ou cifragem do armazenamento) e destino. O script não cifra.
+- **Agendamento, retenção e RPO/RTO**: nada definido. Sugestão a decidir: diário + semanal, retenção de 30 dias, RPO de 24 h (ou WAL/PITR se for exigido menos), e um ensaio de restauração mensal com `verificar`.
+- **Restauração em produção real** (outro servidor, versões diferentes de PostgreSQL, tempo com base grande): não testada; só PostgreSQL 16 local com base pequena.
+- O manifesto prova integridade do conteúdo das tabelas, não a semântica dos dados; não cobre papéis, extensões nem configuração do servidor.
+- O backup não inclui arquivos enviados (`media/`) nem segredos; ver itens abaixo.
+
+## Checklist de produção (pendente, será preenchido nos próximos passos)
+- [ ] Docker: `Dockerfile` e `docker-compose.yml` nunca executados (sem daemon na sessão de desenvolvimento).
+- [ ] Cache compartilhado (limites de requisição e disjuntor hoje por processo).
+- [ ] IP real atrás de proxy confiável.
+- [ ] `cleartokens` e `limpar_tentativas_login` agendados.
+- [ ] Logs estruturados, health checks, monitoramento e alertas.
+- [ ] CI/CD: verificação de dependências, análise estática, imagem; deploy só com autorização explícita.
+- [ ] Proteção da branch `main` (depende de autorização do dono do repositório).
+- [ ] Plano de implantação e de rollback.
