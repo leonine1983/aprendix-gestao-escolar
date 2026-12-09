@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 1: backup com restauração verificada)
+- `scripts/backup_pg.py` (`fazer` / `verificar`): dump consistente por snapshot, manifesto por tabela (linhas + hash), restauração em banco temporário e comparação; arquivos 600. Provado localmente com o esquema real (55 tabelas, 15.178 linhas) e 9 testes + 7 mutações. Novo `docs/PRODUCAO.md` com o que ainda NÃO está resolvido (cifragem, agendamento/retenção, RPO/RTO, restauração em ambiente real).
+
 ### Medido (Fase 9, passo 6: tempo real e EXPLAIN)
 - Novos `scripts/semear_perf.py` e `scripts/medir_desempenho.py`. Com 2.400 matrículas e 478 mil frequências: telas e APIs de 13 a 86 ms (mediana, 1 requisição por vez); `EXPLAIN` das consultas mais lentas sem varredura sequencial em tabela grande; nenhum índice criado (sem prova de ganho). Detalhes e limites em `docs/DESEMPENHO.md`. Carga/concorrência de servidor real continua NÃO verificada.
 

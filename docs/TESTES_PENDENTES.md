@@ -19,7 +19,7 @@
 - **Fase 4 (restante):** recuperação de senha; **concorrência no limite de login** (contagem não atômica) e **em `renomear_escola`** (duas alterações simultâneas); `bulk_create` de vínculo entre redes; limite de requisições; incluir o teste de mutação no CI ou em rotina periódica.
 - **Fase 5:** regras de matrícula (inclusive concorrência: duas matrículas ativas simultâneas para o mesmo estudante e ano), frequência única por dia, notas dentro da faixa, rastreabilidade de alterações.
 - **Fase 7:** testes de contrato das APIs e dos mocks de RH e Merenda; indisponibilidade de serviço externo.
-- **Fase 9:** XSS, injeção, upload, rate limiting, desempenho e carga, restauração de backup.
+- **Fase 9:** XSS, injeção, upload, rate limiting e carga real (restauração de backup: provada localmente, ver docs/PRODUCAO.md).
 
 ## Observação
 Testes de concorrência e de índices parciais exigem PostgreSQL; o CI já o fornece.
