@@ -8,7 +8,7 @@ from pathlib import Path
 
 from django.utils.csp import CSP
 
-from config.env import env, env_bool, env_int
+from config.env import env, env_bool, env_int, env_list, redes_confiaveis
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -165,17 +165,20 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.api.erros.tratar_excecao",
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        "apps.api.throttles.AnonimoPorIp",
+        "apps.api.throttles.UsuarioPorIp",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": env("API_LIMITE_ANONIMO", "30/min"),
         "user": env("API_LIMITE_USUARIO", "120/min"),
     },
-    # Sem proxy confiável o IP é REMOTE_ADDR; com valor maior, DRF lê X-Forwarded-For.
-    # Nunca deixar None: o cabeçalho inteiro viraria identidade e o limite seria burlável.
-    "NUM_PROXIES": env_int("API_NUM_PROXIES", 0),
+    # O IP vem de `apps.auditoria.ip` (PROXIES_CONFIAVEIS); NUM_PROXIES do DRF não é usado.
+    "NUM_PROXIES": 0,
 }
+
+# Redes dos proxies reversos em que se confia para ler X-Forwarded-For (CIDRs separados por
+# vírgula). Vazio = nunca confia no cabeçalho (padrão seguro). Ver docs/PRODUCAO.md.
+PROXIES_CONFIAVEIS = [str(r) for r in redes_confiaveis(env_list("PROXIES_CONFIAVEIS", default=[]))]
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Aprendix — API v1",

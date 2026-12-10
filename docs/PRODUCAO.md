@@ -21,10 +21,16 @@ python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
 - O manifesto prova integridade do conteúdo das tabelas, não a semântica dos dados; não cobre papéis, extensões nem configuração do servidor.
 - O backup não inclui arquivos enviados (`media/`) nem segredos; ver itens abaixo.
 
+## IP do cliente atrás de proxy (executado, testado)
+`apps/auditoria/ip.py::ip_do_cliente` é o ÚNICO ponto que lê o IP (login, OAuth, limite da API, auditoria). Configuração: `PROXIES_CONFIAVEIS` (CIDRs, vírgula). Vazio (padrão) = nunca confia em `X-Forwarded-For`. Com proxies: só se a conexão direta vier de uma rede listada o cabeçalho é lido, da direita para a esquerda, pulando proxies confiáveis; o primeiro endereço que não é de proxy é o cliente; entradas forjadas à esquerda e cabeçalho malformado são ignoradas. Rede inválida na configuração impede a aplicação de iniciar.
+- **Requisito de implantação (NÃO verificável aqui):** o proxy real (nginx, ALB etc.) precisa ACRESCENTAR o IP da conexão ao `X-Forwarded-For` (comportamento padrão de `$proxy_add_x_forwarded_for`) e a aplicação só pode ser alcançada pelo proxy (porta fechada ao resto). Se o proxy substituir o cabeçalho, também funciona; se repassar o do cliente sem acrescentar, o limite fica burlável.
+- Habilitar o limite de login por IP em produção só depois de configurar isto; sem proxy declarado, todos os usuários compartilham o IP do proxy.
+- Não verificado: proxy real, IPv6 em produção, CDN com vários saltos.
+
 ## Checklist de produção (pendente, será preenchido nos próximos passos)
 - [ ] Docker: `Dockerfile` e `docker-compose.yml` nunca executados (sem daemon na sessão de desenvolvimento).
 - [ ] Cache compartilhado (limites de requisição e disjuntor hoje por processo).
-- [ ] IP real atrás de proxy confiável.
+- [x] IP real atrás de proxy confiável (código e testes; falta configurar `PROXIES_CONFIAVEIS` e validar com o proxy real).
 - [ ] `cleartokens` e `limpar_tentativas_login` agendados.
 - [ ] Logs estruturados, health checks, monitoramento e alertas.
 - [ ] CI/CD: verificação de dependências, análise estática, imagem; deploy só com autorização explícita.

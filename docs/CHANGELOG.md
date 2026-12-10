@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 2: IP do cliente atrás de proxy confiável)
+- `apps/auditoria/ip.py::ip_do_cliente` + `PROXIES_CONFIAVEIS`: login, OAuth, limite da API (novos `apps/api/throttles.py`) e auditoria passam a usar o mesmo IP validado; padrão continua `REMOTE_ADDR`. 21 testes (regra, IPv6, cadeia forjada/malformada/gigante, e os quatro usos) e 12 mutações (2 equivalentes). `API_NUM_PROXIES` removida (DRF não é mais responsável pelo IP).
+
 ### Produção (Fase 10, passo 1: backup com restauração verificada)
 - `scripts/backup_pg.py` (`fazer` / `verificar`): dump consistente por snapshot, manifesto por tabela (linhas + hash), restauração em banco temporário e comparação; arquivos 600. Provado localmente com o esquema real (55 tabelas, 15.178 linhas) e 9 testes + 7 mutações. Novo `docs/PRODUCAO.md` com o que ainda NÃO está resolvido (cifragem, agendamento/retenção, RPO/RTO, restauração em ambiente real).
 

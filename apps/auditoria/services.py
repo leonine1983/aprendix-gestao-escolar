@@ -4,6 +4,7 @@ A sanitização remove valores de chaves sabidamente sensíveis. Ela é uma rede
 segurança, não um substitutivo: quem chama deve registrar só o que é necessário.
 """
 
+from .ip import ip_do_cliente
 from .models import RegistroAuditoria
 
 CHAVES_SENSIVEIS = ("password", "senha", "token", "secret", "chave", "authorization", "cookie")
@@ -26,9 +27,7 @@ def sanitizar(valor):
 
 
 def _ip(request):
-    # Só REMOTE_ADDR: X-Forwarded-For é forjável e só vale atrás de proxy confiável
-    # configurado explicitamente (decisão de implantação, Fase 10).
-    return request.META.get("REMOTE_ADDR") if request is not None else None
+    return ip_do_cliente(request)  # X-Forwarded-For só vale atrás de proxy declarado
 
 
 def registrar(

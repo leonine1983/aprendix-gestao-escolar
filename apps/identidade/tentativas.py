@@ -20,6 +20,8 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
+from apps.auditoria.ip import ip_do_cliente
+
 from .models import TentativaLogin
 
 TAMANHO_MAX_EMAIL = 254
@@ -30,7 +32,7 @@ def normalizar_email(valor):
 
 
 def ip_da_requisicao(request):
-    return request.META.get("REMOTE_ADDR") or None
+    return ip_do_cliente(request)
 
 
 def _falhas_desde(filtro, inicio_janela, email=None):
