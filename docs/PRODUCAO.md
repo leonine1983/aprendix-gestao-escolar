@@ -27,12 +27,17 @@ python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
 - Habilitar o limite de login por IP em produção só depois de configurar isto; sem proxy declarado, todos os usuários compartilham o IP do proxy.
 - Não verificado: proxy real, IPv6 em produção, CDN com vários saltos.
 
+## Logs, identificador de requisição e saúde (executado, testado)
+- `config/logs.py`: JSON de uma linha por evento (`LOG_FORMATO=json`, padrão em produção; texto em desenvolvimento), `request_id` em todo log (aceita `X-Request-ID` do chamador só se casar `^[A-Za-z0-9._-]{8,64}$`; senão gera outro) e devolve o id no cabeçalho `X-Request-ID`. Log de acesso (`aprendix.acesso`): método, caminho, status, duração e id numérico do usuário; **nunca** query string, corpo, cookies, e-mail ou nome. Quebra de linha em mensagem não forja outro evento.
+- `/saude/` (processo vivo) e `/saude/pronto/` (banco acessível, 503 sem detalhe) já existiam; agora estão isentas do redirecionamento HTTPS (`SECURE_REDIRECT_EXEMPT`) para o balanceador verificar por HTTP puro. Nada além disso é isento (testado).
+- NÃO verificado: coletor de logs real, retenção e acesso restrito aos logs (tracebacks podem citar mensagens de exceção), alertas e métricas (latência, taxa de erro), correlação com o proxy.
+
 ## Checklist de produção (pendente, será preenchido nos próximos passos)
 - [ ] Docker: `Dockerfile` e `docker-compose.yml` nunca executados (sem daemon na sessão de desenvolvimento).
 - [ ] Cache compartilhado (limites de requisição e disjuntor hoje por processo).
 - [x] IP real atrás de proxy confiável (código e testes; falta configurar `PROXIES_CONFIAVEIS` e validar com o proxy real).
 - [ ] `cleartokens` e `limpar_tentativas_login` agendados.
-- [ ] Logs estruturados, health checks, monitoramento e alertas.
+- [x] Logs estruturados com `request_id` e health checks (código e testes). [ ] Monitoramento, métricas e alertas.
 - [ ] CI/CD: verificação de dependências, análise estática, imagem; deploy só com autorização explícita.
-- [ ] Proteção da branch `main` (depende de autorização do dono do repositório).
+- [ ] Proteção da branch `main`: autorizada, **não aplicada** (ver docs/PROTECAO_MAIN.md).
 - [ ] Plano de implantação e de rollback.

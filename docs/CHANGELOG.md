@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 3: logs estruturados e saúde)
+- `config/logs.py`: formatador JSON, `RequestIdMiddleware` (primeiro da cadeia; `X-Request-ID` validado e devolvido), log de acesso sem query string/corpo/dados pessoais; JSON padrão em produção. `/saude/*` isentas do redirecionamento HTTPS. 19 testes novos e 12 mutações mortas.
+- `docs/PROTECAO_MAIN.md`: proteção da `main` autorizada pelo dono, mas NÃO aplicada (a sessão não tem permissão de escrita nesse endpoint); passos prontos para quem for administrador.
+
 ### Produção (Fase 10, passo 2: IP do cliente atrás de proxy confiável)
 - `apps/auditoria/ip.py::ip_do_cliente` + `PROXIES_CONFIAVEIS`: login, OAuth, limite da API (novos `apps/api/throttles.py`) e auditoria passam a usar o mesmo IP validado; padrão continua `REMOTE_ADDR`. 21 testes (regra, IPv6, cadeia forjada/malformada/gigante, e os quatro usos) e 12 mutações (2 equivalentes). `API_NUM_PROXIES` removida (DRF não é mais responsável pelo IP).
 

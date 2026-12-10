@@ -59,6 +59,7 @@ LOGIN_MAX_FALHAS_EMAIL = env_int("LOGIN_MAX_FALHAS_EMAIL", 5)
 LOGIN_MAX_FALHAS_IP = env_int("LOGIN_MAX_FALHAS_IP", 20)
 
 MIDDLEWARE = [
+    "config.logs.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -141,14 +142,23 @@ SECURE_REFERRER_POLICY = "same-origin"
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"request_id": {"()": "config.logs.FiltroRequestId"}},
     "formatters": {
-        "padrao": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+        "padrao": {"format": "%(asctime)s %(levelname)s %(request_id)s %(name)s %(message)s"},
+        "json": {"()": "config.logs.FormatadorJson"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "padrao"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": env("LOG_FORMATO", "padrao"),  # "json" em produção (ver prod.py)
+            "filters": ["request_id"],
+        },
     },
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
 }
+
+# O balanceador verifica a saúde por HTTP puro; essas rotas não devolvem dado algum.
+SECURE_REDIRECT_EXEMPT = [r"^saude/"]
 
 ADMIN_URL = env("ADMIN_URL", "admin/")
 
