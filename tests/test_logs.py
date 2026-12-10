@@ -2,6 +2,7 @@
 
 import json
 import logging
+import sys
 
 import pytest
 from django.test import Client
@@ -152,9 +153,12 @@ def test_producao_usa_json_por_padrao(monkeypatch):
         "DB_USER": "x",
         "DB_PASSWORD": "x",
         "DB_HOST": "localhost",
+        "REDIS_URL": "redis://localhost:6390/0",
     }.items():
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("LOG_FORMATO", raising=False)
+    sys.modules.pop("config.settings.prod", None)
+    sys.modules.pop("config.settings.base", None)
     prod = importlib.import_module("config.settings.prod")
     assert prod.LOGGING["handlers"]["console"]["formatter"] == "json"
     assert "request_id" in prod.LOGGING["handlers"]["console"]["filters"]

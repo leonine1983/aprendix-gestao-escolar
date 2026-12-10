@@ -7,6 +7,7 @@ segno==1.6.6
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
 django-oauth-toolkit==3.4.1
+redis==8.2.0
 # Dependências transitivas fixadas
 asgiref==3.13.0
 sqlparse==0.6.1

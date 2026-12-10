@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 6: cache compartilhado Redis)
+- `REDIS_URL` (obrigatória em produção), `CACHES` com `RedisCache` e timeouts; `apps/api/contador.py` (contador atômico, falha aberta com erro no log); limite do OAuth e throttles da API usam o contador. Testes contra Redis real (atomicidade sob 40 threads, expiração, dois clientes) e de falha (cache quebrado, porta fechada); 9 mutações mortas. CI ganha serviço Redis. Suíte de testes força cache em memória. Dependência nova: `redis==8.2.0`.
+
 ### Produção (Fase 10, passo 5: análise estática)
 - `bandit -ll` no CI (além das regras `S` do ruff). Único achado médio (`mark_safe` do QR de MFA) revisado e coberto por teste novo com mutação morta. Detalhes em `docs/PRODUCAO.md`.
 

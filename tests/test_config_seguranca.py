@@ -21,6 +21,7 @@ AMBIENTE_PROD_VALIDO = {
     "DB_USER": "x",
     "DB_PASSWORD": "x",
     "DB_HOST": "localhost",
+    "REDIS_URL": "redis://localhost:6379/0",
 }
 
 
@@ -62,6 +63,13 @@ def test_producao_falha_sem_allowed_hosts():
     resultado = _rodar_prod(ambiente, "import config.settings.prod")
     assert resultado.returncode != 0
     assert "ALLOWED_HOSTS" in resultado.stderr
+
+
+def test_producao_falha_sem_redis_url():
+    ambiente = {k: v for k, v in AMBIENTE_PROD_VALIDO.items() if k != "REDIS_URL"}
+    resultado = _rodar_prod(ambiente, "import config.settings.prod")
+    assert resultado.returncode != 0
+    assert "REDIS_URL" in resultado.stderr
 
 
 def test_producao_configuracao_segura():

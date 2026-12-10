@@ -20,3 +20,7 @@ else:
 
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 OAUTH_LIMITE_TOKEN = "1000/min"  # noqa: S105  # a suíte faz muitas trocas; o limite tem teste próprio
+
+# Testes sempre com cache em memória, mesmo com REDIS_URL no ambiente (CI): isolamento entre
+# testes. Os testes de Redis (tests/test_cache.py) trocam o cache de propósito.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

@@ -35,10 +35,18 @@ python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
 ## Análise estática (SAST)
 Duas camadas no CI: `ruff` com regras `S` (flake8-bandit) e `bandit -ll` (falha em severidade média ou alta). Estado em 10/12/2026: 0 achados altos; 1 médio (`mark_safe` do SVG do QR de MFA), revisado e marcado com `nosec` — o SVG é gerado pelo `segno` e um teste (`test_qr_nao_leva_dado_do_usuario_para_o_html`, mutação morta) garante que nada do usuário entra nele. Os 12 achados baixos (falsos positivos `B105` em flags booleanas das configurações, `random` dos dados fictícios, `subprocess` do script de backup com argumentos fixos) não falham o CI. SAST não prova ausência de vulnerabilidades; não há DAST nem teste de intrusão.
 
+## Cache compartilhado (Redis) — decisão do usuário em 10/12/2026
+- `REDIS_URL` é **obrigatória** em produção (a aplicação não inicia sem ela): limites de requisição (OAuth e API) precisam de contador compartilhado entre processos. Desenvolvimento e testes usam memória (`config/settings/test.py` força memória mesmo com `REDIS_URL` no ambiente).
+- Contador atômico (`apps/api/contador.py`: `add`+`incr` do Redis); testado contra um Redis real (40 requisições simultâneas, limite 10 → exatamente 10 passam; dois clientes independentes compartilham o contador) e no CI com serviço Redis.
+- **Redis indisponível = falha aberta**, com erro no log (`Cache indisponível...`): a plataforma continua atendendo, mas durante a queda os limites de OAuth e API NÃO valem. O limite de tentativas de login e as regras acadêmicas usam o banco, não o Redis, e continuam valendo. Criar alerta sobre essa mensagem de erro. Timeouts de 2 s evitam travar requisições.
+- Requisitos de implantação (não verificáveis aqui): Redis com senha e TLS (`rediss://`), acessível só pela rede interna, sem persistência obrigatória (os contadores são descartáveis), `maxmemory-policy` que não apague contadores sob pressão (ex.: `volatile-ttl`), uma instância gerenciada ou com réplica se a disponibilidade dos limites importar.
+- Fora do Redis, de propósito: o disjuntor das integrações (estado curto por processo; cada processo protege a si mesmo).
+- Não verificado: Redis em produção (TLS, senha, failover), latência real.
+
 ## Checklist de produção (pendente, será preenchido nos próximos passos)
 - [ ] Docker: o job `imagem` do CI (novo) constrói e executa a imagem; ver resultado do CI. `docker-compose.yml` (desenvolvimento) segue não executado.
 - [x] Plano de implantação e rollback: `docs/IMPLANTACAO.md` (plano; não executado em servidor real).
-- [ ] Cache compartilhado (limites de requisição e disjuntor hoje por processo).
+- [x] Cache compartilhado (Redis) para os limites; disjuntor continua por processo (documentado). [ ] Provisionar o Redis real.
 - [x] IP real atrás de proxy confiável (código e testes; falta configurar `PROXIES_CONFIAVEIS` e validar com o proxy real).
 - [ ] `cleartokens` e `limpar_tentativas_login` agendados.
 - [x] Logs estruturados com `request_id` e health checks (código e testes). [ ] Monitoramento, métricas e alertas.

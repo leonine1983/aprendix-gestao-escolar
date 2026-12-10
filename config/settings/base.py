@@ -160,6 +160,22 @@ LOGGING = {
 # O balanceador verifica a saúde por HTTP puro; essas rotas não devolvem dado algum.
 SECURE_REDIRECT_EXEMPT = [r"^saude/"]
 
+# Cache compartilhado (limites de requisição). Com REDIS_URL usa Redis (obrigatório em produção:
+# vários processos); sem ela, memória do processo (só desenvolvimento e testes).
+# Use `rediss://` (TLS) e senha no URL em produção; o URL nunca vai para log.
+REDIS_URL = env("REDIS_URL", "")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+            "KEY_PREFIX": env("CACHE_PREFIXO", "aprendix"),
+            "OPTIONS": {"socket_connect_timeout": 2, "socket_timeout": 2},
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
 ADMIN_URL = env("ADMIN_URL", "admin/")
 
 # API v1 (ADR 010). Autenticação e permissão padrão fecham o acesso; cada view relaxa por escolha.
