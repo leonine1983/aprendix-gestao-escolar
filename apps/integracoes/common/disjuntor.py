@@ -5,7 +5,8 @@ as chamadas falham na hora, sem tocar a rede, para o núcleo acadêmico não fic
 esperando um serviço fora do ar. Passado o prazo, UMA chamada de prova passa (meio-aberto):
 se der certo o circuito fecha; se falhar, reabre por mais `espera`. Só indisponibilidade conta:
 recusa de credencial ou resposta inválida não abrem o circuito.
-Estado por processo (limite conhecido; cache compartilhado fica para a Fase 10).
+Estado por processo, de propósito: não usa o Redis (é curto e cada processo protege a si
+mesmo; limite documentado em docs/PRODUCAO.md).
 """
 
 import threading

@@ -1,19 +1,19 @@
 """Limite de requisições dos endpoints de token do OAuth (janela fixa por IP e endpoint).
 
-O IP é só `REMOTE_ADDR` (sem confiar em cabeçalhos). Atrás de proxy todos os clientes
-compartilham o IP até a configuração de proxy confiável (Fase 10), então o valor padrão é
-folgado. O contador usa o cache do Django: por processo com `LocMemCache`; em produção com
-vários processos é preciso um cache compartilhado (Fase 10).
+O IP vem de `apps.auditoria.ip` (proxy confiável declarado). O contador usa o cache do
+Django: Redis compartilhado em produção (`REDIS_URL`), memória do processo em desenvolvimento.
+Cache indisponível = falha aberta com erro no log (ver `contador.py`).
 """
 
 import time
 
 from django.conf import settings
-from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from apps.auditoria.ip import ip_do_cliente
+
+from .contador import contar
 
 _JANELAS = {"sec": 1, "min": 60, "hour": 3600}
 
@@ -31,8 +31,8 @@ def limitado(view, nome):
         maximo, janela = _taxa()
         agora = int(time.time())
         chave = f"oauth-limite:{nome}:{ip_do_cliente(request) or ''}:{agora // janela}"
-        cache.add(chave, 0, timeout=janela + 1)
-        if cache.incr(chave) > maximo:
+        total = contar(chave, janela)
+        if total is not None and total > maximo:
             resposta = JsonResponse(
                 {
                     "codigo": "limite_excedido",

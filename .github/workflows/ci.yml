@@ -22,11 +22,18 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U aprendix_ci -d aprendix_ci"
           --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s
+          --health-retries 10
     env:
       DB_NAME: aprendix_ci
       DB_USER: aprendix_ci
       DB_PASSWORD: senha-somente-ci
       DB_HOST: localhost
+      REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -57,6 +64,7 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: chave-somente-para-o-ci-com-mais-de-cinquenta-caracteres-aleatorios-xyz
           ALLOWED_HOSTS: exemplo.invalid
+          REDIS_URL: redis://localhost:6379/0
       - name: Vulnerabilidades em dependências
         run: pip-audit -r requirements/base.txt
 
@@ -87,6 +95,12 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U aprendix_ci -d aprendix_ci"
           --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s
+          --health-retries 10
     env:
       AMBIENTE: >-
         -e DJANGO_SETTINGS_MODULE=config.settings.prod
@@ -94,6 +108,7 @@ jobs:
         -e ALLOWED_HOSTS=localhost
         -e DB_NAME=aprendix_ci -e DB_USER=aprendix_ci -e DB_PASSWORD=senha-somente-ci
         -e DB_HOST=localhost -e TRUST_PROXY_SSL_HEADER=true
+        -e REDIS_URL=redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - name: Construir a imagem

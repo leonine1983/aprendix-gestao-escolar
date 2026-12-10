@@ -15,6 +15,13 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", default=[])
 # Logs em JSON por padrão em produção (uma linha por evento, com request_id).
 LOGGING["handlers"]["console"]["formatter"] = env("LOG_FORMATO", "json")  # noqa: F405
 
+# Limites de requisição precisam de contador COMPARTILHADO entre processos (Redis).
+if not REDIS_URL:  # noqa: F405
+    raise ImproperlyConfigured(
+        "REDIS_URL é obrigatória em produção: sem cache compartilhado cada processo teria o "
+        "seu próprio contador e os limites de requisição seriam burláveis."
+    )
+
 DATABASES = {"default": postgres_from_env()}
 
 # HTTPS
