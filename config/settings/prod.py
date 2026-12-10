@@ -12,6 +12,9 @@ SECRET_KEY = env("SECRET_KEY", required=True)
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", required=True)
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", default=[])
 
+# Logs em JSON por padrão em produção (uma linha por evento, com request_id).
+LOGGING["handlers"]["console"]["formatter"] = env("LOG_FORMATO", "json")  # noqa: F405
+
 DATABASES = {"default": postgres_from_env()}
 
 # HTTPS
