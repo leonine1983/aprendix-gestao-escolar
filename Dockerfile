@@ -15,6 +15,7 @@ COPY --chown=app:app . .
 # Valores fictícios apenas para o collectstatic, que não acessa o banco.
 RUN SECRET_KEY=somente-build ALLOWED_HOSTS=localhost \
     DB_NAME=x DB_USER=x DB_PASSWORD=x DB_HOST=localhost \
+    REDIS_URL=redis://localhost:6379/0 \
     DJANGO_SETTINGS_MODULE=config.settings.prod \
     python manage.py collectstatic --noinput
 
