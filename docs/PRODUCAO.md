@@ -33,7 +33,8 @@ python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
 - NÃO verificado: coletor de logs real, retenção e acesso restrito aos logs (tracebacks podem citar mensagens de exceção), alertas e métricas (latência, taxa de erro), correlação com o proxy.
 
 ## Checklist de produção (pendente, será preenchido nos próximos passos)
-- [ ] Docker: `Dockerfile` e `docker-compose.yml` nunca executados (sem daemon na sessão de desenvolvimento).
+- [ ] Docker: o job `imagem` do CI (novo) constrói e executa a imagem; ver resultado do CI. `docker-compose.yml` (desenvolvimento) segue não executado.
+- [x] Plano de implantação e rollback: `docs/IMPLANTACAO.md` (plano; não executado em servidor real).
 - [ ] Cache compartilhado (limites de requisição e disjuntor hoje por processo).
 - [x] IP real atrás de proxy confiável (código e testes; falta configurar `PROXIES_CONFIAVEIS` e validar com o proxy real).
 - [ ] `cleartokens` e `limpar_tentativas_login` agendados.

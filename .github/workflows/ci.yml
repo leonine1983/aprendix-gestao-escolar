@@ -70,3 +70,49 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  imagem:
+    # Constrói a imagem de produção e sobe o servidor de verdade (gunicorn, configuração de produção).
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: aprendix_ci
+          POSTGRES_USER: aprendix_ci
+          POSTGRES_PASSWORD: senha-somente-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aprendix_ci -d aprendix_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      AMBIENTE: >-
+        -e DJANGO_SETTINGS_MODULE=config.settings.prod
+        -e SECRET_KEY=chave-somente-para-o-ci-com-mais-de-cinquenta-caracteres-aleatorios-xyz
+        -e ALLOWED_HOSTS=localhost
+        -e DB_NAME=aprendix_ci -e DB_USER=aprendix_ci -e DB_PASSWORD=senha-somente-ci
+        -e DB_HOST=localhost -e TRUST_PROXY_SSL_HEADER=true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir a imagem
+        run: docker build -t aprendix:ci .
+      - name: Roda sem root
+        run: test "$(docker run --rm aprendix:ci id -u)" != "0"
+      - name: Verificação de implantação dentro da imagem
+        run: docker run --rm $AMBIENTE aprendix:ci python manage.py check --deploy --fail-level WARNING
+      - name: Migrar
+        run: docker run --rm --network host $AMBIENTE aprendix:ci python manage.py migrate --noinput
+      - name: Subir o servidor e testar
+        run: |
+          docker run -d --name web --network host $AMBIENTE aprendix:ci
+          for i in $(seq 1 30); do
+            curl -fsS -H "Host: localhost" http://127.0.0.1:8000/saude/pronto/ && break
+            sleep 2
+          done
+          curl -fsS -H "Host: localhost" http://127.0.0.1:8000/saude/pronto/
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' http://127.0.0.1:8000/entrar/)" = "301"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/entrar/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: invasor.invalid' http://127.0.0.1:8000/saude/)" = "400"
+      - name: Logs do servidor
+        if: always()
+        run: docker logs web | tail -20

@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 4: implantação e imagem no CI)
+- `docs/IMPLANTACAO.md`: pré-requisitos, passos, rollback, tarefas agendadas (`cleartokens`, `limpar_tentativas_login`, backup; comandos executados localmente). Simulação local de produção com gunicorn e PostgreSQL: saúde, 301/200 por `X-Forwarded-Proto`, host inválido 400, estáticos, cabeçalhos de segurança, 404 sem detalhes, logs JSON.
+- Novo job `imagem` no CI: `docker build`, usuário sem root, `check --deploy` dentro da imagem, `migrate` e servidor real com testes de HTTP (primeira execução do `Dockerfile`).
+
 ### Produção (Fase 10, passo 3: logs estruturados e saúde)
 - `config/logs.py`: formatador JSON, `RequestIdMiddleware` (primeiro da cadeia; `X-Request-ID` validado e devolvido), log de acesso sem query string/corpo/dados pessoais; JSON padrão em produção. `/saude/*` isentas do redirecionamento HTTPS. 19 testes novos e 12 mutações mortas.
 - `docs/PROTECAO_MAIN.md`: proteção da `main` autorizada pelo dono, mas NÃO aplicada (a sessão não tem permissão de escrita nesse endpoint); passos prontos para quem for administrador.
