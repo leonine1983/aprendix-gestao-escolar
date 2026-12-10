@@ -50,7 +50,7 @@ Decisão: o superusuário precisa poder resolver problemas em qualquer escola. I
 - Vínculos de aluno e responsável (Fase 5, por estudante).
 
 ### Limitações conhecidas
-- **Limite por IP atrás de proxy:** usa só `REMOTE_ADDR`. Atrás de um proxy reverso todos os usuários teriam o mesmo IP e 20 falhas de qualquer pessoa bloqueariam o login de todos. Em produção é preciso configurar proxy confiável e IP real **antes** de ligar este limite (Fase 10), ou aumentar `LOGIN_MAX_FALHAS_IP`.
+- **Limite por IP atrás de proxy:** usa só `REMOTE_ADDR`. Atrás de um proxy reverso todos os usuários teriam o mesmo IP e 20 falhas de qualquer pessoa bloqueariam o login de todos. Em produção é preciso configurar `PROXIES_CONFIAVEIS` (implementado na Fase 10; ver docs/PRODUCAO.md) **antes** de ligar este limite, ou aumentar `LOGIN_MAX_FALHAS_IP`.
 - A contagem de falhas não é atômica: requisições paralelas podem passar do limite por pouco.
 - Um atacante pode bloquear temporariamente a conta de outra pessoa (limitado à janela de 15 min).
 - Não há aviso por e-mail nem desbloqueio manual; o bloqueio expira sozinho.

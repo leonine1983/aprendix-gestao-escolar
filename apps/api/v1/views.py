@@ -2,10 +2,10 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
 
 from apps.api.aplicativos import aplicativos_do_usuario, revogar_aplicativo
 from apps.api.base import ApiView
+from apps.api.throttles import AnonimoPorIp
 from apps.instituicoes import policies
 
 from .serializers import (
@@ -23,7 +23,7 @@ class Saude(ApiView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
-    throttle_classes = [AnonRateThrottle]
+    throttle_classes = [AnonimoPorIp]
 
     @extend_schema(responses={200: SaudeSerializer, 429: ErroSerializer}, auth=[], tags=["infra"])
     def get(self, request):

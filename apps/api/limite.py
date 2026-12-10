@@ -13,6 +13,8 @@ from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from apps.auditoria.ip import ip_do_cliente
+
 _JANELAS = {"sec": 1, "min": 60, "hour": 3600}
 
 
@@ -28,7 +30,7 @@ def limitado(view, nome):
     def envolvida(request, *args, **kwargs):
         maximo, janela = _taxa()
         agora = int(time.time())
-        chave = f"oauth-limite:{nome}:{request.META.get('REMOTE_ADDR', '')}:{agora // janela}"
+        chave = f"oauth-limite:{nome}:{ip_do_cliente(request) or ''}:{agora // janela}"
         cache.add(chave, 0, timeout=janela + 1)
         if cache.incr(chave) > maximo:
             resposta = JsonResponse(

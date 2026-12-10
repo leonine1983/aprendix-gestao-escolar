@@ -4,6 +4,7 @@ Regra do projeto: segredos nunca têm valor padrão no código. Se uma variável
 obrigatória estiver ausente, a aplicação falha ao iniciar.
 """
 
+import ipaddress
 import os
 
 from django.core.exceptions import ImproperlyConfigured
@@ -56,3 +57,14 @@ def postgres_from_env():
         "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
         "CONN_HEALTH_CHECKS": True,
     }
+
+
+def redes_confiaveis(valores):
+    """Valida e converte CIDRs de proxies confiáveis. Entrada inválida falha ao iniciar."""
+    redes = []
+    for bruto in valores:
+        try:
+            redes.append(ipaddress.ip_network(bruto, strict=False))
+        except ValueError:
+            raise ImproperlyConfigured(f"PROXIES_CONFIAVEIS: rede inválida {bruto!r}.") from None
+    return tuple(redes)
