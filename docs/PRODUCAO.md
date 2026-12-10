@@ -32,6 +32,9 @@ python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
 - `/saude/` (processo vivo) e `/saude/pronto/` (banco acessível, 503 sem detalhe) já existiam; agora estão isentas do redirecionamento HTTPS (`SECURE_REDIRECT_EXEMPT`) para o balanceador verificar por HTTP puro. Nada além disso é isento (testado).
 - NÃO verificado: coletor de logs real, retenção e acesso restrito aos logs (tracebacks podem citar mensagens de exceção), alertas e métricas (latência, taxa de erro), correlação com o proxy.
 
+## Análise estática (SAST)
+Duas camadas no CI: `ruff` com regras `S` (flake8-bandit) e `bandit -ll` (falha em severidade média ou alta). Estado em 10/12/2026: 0 achados altos; 1 médio (`mark_safe` do SVG do QR de MFA), revisado e marcado com `nosec` — o SVG é gerado pelo `segno` e um teste (`test_qr_nao_leva_dado_do_usuario_para_o_html`, mutação morta) garante que nada do usuário entra nele. Os 12 achados baixos (falsos positivos `B105` em flags booleanas das configurações, `random` dos dados fictícios, `subprocess` do script de backup com argumentos fixos) não falham o CI. SAST não prova ausência de vulnerabilidades; não há DAST nem teste de intrusão.
+
 ## Checklist de produção (pendente, será preenchido nos próximos passos)
 - [ ] Docker: o job `imagem` do CI (novo) constrói e executa a imagem; ver resultado do CI. `docker-compose.yml` (desenvolvimento) segue não executado.
 - [x] Plano de implantação e rollback: `docs/IMPLANTACAO.md` (plano; não executado em servidor real).
