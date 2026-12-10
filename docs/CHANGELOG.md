@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 5: análise estática)
+- `bandit -ll` no CI (além das regras `S` do ruff). Único achado médio (`mark_safe` do QR de MFA) revisado e coberto por teste novo com mutação morta. Detalhes em `docs/PRODUCAO.md`.
+
 ### Produção (Fase 10, passo 4: implantação e imagem no CI)
 - `docs/IMPLANTACAO.md`: pré-requisitos, passos, rollback, tarefas agendadas (`cleartokens`, `limpar_tentativas_login`, backup; comandos executados localmente). Simulação local de produção com gunicorn e PostgreSQL: saúde, 301/200 por `X-Forwarded-Proto`, host inválido 400, estáticos, cabeçalhos de segurança, 404 sem detalhes, logs JSON.
 - Novo job `imagem` no CI: `docker build`, usuário sem root, `check --deploy` dentro da imagem, `migrate` e servidor real com testes de HTTP (primeira execução do `Dockerfile`).

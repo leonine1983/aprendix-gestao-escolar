@@ -116,7 +116,9 @@ class ConfigurarView(View):
         qr = segno.make(dispositivo.config_url, error="m")
         svg = qr.svg_inline(scale=5, title="Código QR para o aplicativo autenticador")
         chave = base64.b32encode(dispositivo.bin_key).decode()
-        return {"qr": mark_safe(svg), "chave": chave, "next": _destino(request), **extra}  # noqa: S308
+        # SVG gerado pelo segno; test_qr_nao_leva_dado_do_usuario_para_o_html garante que nada
+        # do usuário entra nele.
+        return {"qr": mark_safe(svg), "chave": chave, "next": _destino(request), **extra}  # noqa: S308 # nosec B308 B703
 
     def get(self, request):
         if self._bloqueado(request):

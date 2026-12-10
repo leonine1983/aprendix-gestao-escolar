@@ -39,6 +39,8 @@ jobs:
         run: ruff check .
       - name: Formatação
         run: ruff format --check .
+      - name: Análise estática de segurança (bandit, severidade média ou alta)
+        run: bandit -q -r apps config scripts -ll
       - name: Verificação do projeto
         run: python manage.py check
         env:

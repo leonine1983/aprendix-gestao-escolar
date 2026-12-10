@@ -161,6 +161,18 @@ def test_configurar_mostra_qr_e_chave(client, cenario):
     assert "no-store" in resposta["Cache-Control"]
 
 
+def test_qr_nao_leva_dado_do_usuario_para_o_html(client, cenario):
+    """O SVG do QR entra com `mark_safe`: nada controlado pelo usuário pode ir dentro dele."""
+    hostil = "<img src=x onerror=alert(1)>\"'&"
+    Usuario.objects.filter(pk=cenario.u.gestor_a1.pk).update(email="x@exemplo.invalid", nome=hostil)
+    logar(client, cenario.u.gestor_a1, mfa=False)
+    corpo = client.get(reverse("identidade:mfa_configurar")).content.decode()
+    svg = corpo[corpo.index("<svg") : corpo.index("</svg>") + 6]
+    assert "onerror" not in svg and "<img" not in svg and "alert" not in svg
+    assert "onerror" not in corpo and "<img src=x" not in corpo
+    assert svg.count("<script") == 0 and "javascript:" not in svg
+
+
 def test_configurar_exige_login(client):
     resposta = client.get(reverse("identidade:mfa_configurar"))
     assert resposta.status_code == 302
