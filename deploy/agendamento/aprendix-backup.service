@@ -1,0 +1,15 @@
+[Unit]
+Description=Aprendix - backup cifrado, verificação por restauração e retenção
+OnFailure=aprendix-alerta@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/aprendix/backup.env
+WorkingDirectory=/opt/aprendix
+ExecStart=/opt/aprendix/scripts/rotina_backup.sh
+# Endurecimento: roda sem privilégios e só escreve no destino do backup
+User=aprendix-backup
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/backups/aprendix

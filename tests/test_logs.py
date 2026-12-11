@@ -154,6 +154,7 @@ def test_producao_usa_json_por_padrao(monkeypatch):
         "DB_PASSWORD": "x",
         "DB_HOST": "localhost",
         "REDIS_URL": "redis://localhost:6390/0",
+        "ADMIN_URL": "gestao-teste-x9/",
     }.items():
         monkeypatch.setenv(k, v)
     monkeypatch.delenv("LOG_FORMATO", raising=False)

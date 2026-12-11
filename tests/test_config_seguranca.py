@@ -22,6 +22,7 @@ AMBIENTE_PROD_VALIDO = {
     "DB_PASSWORD": "x",
     "DB_HOST": "localhost",
     "REDIS_URL": "redis://localhost:6379/0",
+    "ADMIN_URL": "gestao-teste-x9/",
 }
 
 
@@ -70,6 +71,20 @@ def test_producao_falha_sem_redis_url():
     resultado = _rodar_prod(ambiente, "import config.settings.prod")
     assert resultado.returncode != 0
     assert "REDIS_URL" in resultado.stderr
+
+
+@pytest.mark.parametrize("valor", ["admin/", "admin", "/admin/"])
+def test_producao_recusa_admin_url_padrao(valor):
+    resultado = _rodar_prod(
+        {**AMBIENTE_PROD_VALIDO, "ADMIN_URL": valor}, "import config.settings.prod"
+    )
+    assert resultado.returncode != 0 and "ADMIN_URL" in resultado.stderr
+
+
+def test_producao_exige_admin_url_explicita():
+    ambiente = {k: v for k, v in AMBIENTE_PROD_VALIDO.items() if k != "ADMIN_URL"}
+    resultado = _rodar_prod(ambiente, "import config.settings.prod")
+    assert resultado.returncode != 0 and "ADMIN_URL" in resultado.stderr
 
 
 def test_producao_configuracao_segura():
