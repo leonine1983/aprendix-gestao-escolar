@@ -1,5 +1,7 @@
 # Status geral
 
+> **Atualização 10/12/2026**: Fases 1–9 essencialmente concluídas e Fase 10 em andamento (CI/CD, imagem Docker, logs, Redis, backup cifrado). 1.760 testes em PostgreSQL, CI verde. Situação atual e notas: [AVALIACAO_MATURIDADE.md](AVALIACAO_MATURIDADE.md). O texto abaixo é histórico (23/11/2026).
+
 Atualizado em 23/11/2026.
 
 ## Fase atual: 4 — Núcleo e segurança (parcial)
