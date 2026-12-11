@@ -45,6 +45,7 @@ def _prod(monkeypatch, **extra):
         "DB_USER": "x",
         "DB_PASSWORD": "x",
         "DB_HOST": "localhost",
+        "ADMIN_URL": "gestao-teste-x9/",
     }
     base.update(extra)
     for k, v in base.items():

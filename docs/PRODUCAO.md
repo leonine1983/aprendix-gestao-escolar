@@ -7,19 +7,28 @@ Este documento cresce a cada passo da Fase 10. Cada item diz se foi **executado*
 Ferramenta: `scripts/backup_pg.py` (pg_dump/pg_restore). Princípio: **backup que nunca foi restaurado não é backup.**
 
 ```
-python scripts/backup_pg.py fazer --destino /caminho/seguro      # dump + manifesto
-python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump
+python scripts/backup_pg.py fazer --destino /caminho/seguro --cifrar-para age1...   # dump CIFRADO + manifesto
+python scripts/backup_pg.py verificar /caminho/seguro/<arquivo>.dump.age --identidade /cofre/chave-privada.txt
+python scripts/backup_pg.py limpar --destino /caminho/seguro --aplicar            # retenção
 ```
 - `fazer` usa um snapshot único do banco (REPEATABLE READ): o manifesto (linhas e hash do conteúdo de cada tabela) descreve exatamente o dump, mesmo com o sistema em uso. Arquivos saem com permissão 600 e a pasta com 700.
 - `verificar` confere o SHA-256 do arquivo, restaura num banco temporário NOVO (o banco de origem nunca é tocado), compara tabela por tabela com o manifesto e remove o temporário. Código de saída 1 se algo diferir.
-- Prova local (confirmado): esquema real do Aprendix, 55 tabelas e 15.178 linhas restauradas e conferidas; o banco restaurado abre no Django com `migrate --check` sem pendências. 9 testes (`tests/test_backup.py`) cobrem ciclo completo, arquivo corrompido, dump trocado com hash "ajustado", manifesto adulterado, escrita durante o backup, permissões e senha fora da saída; 7 mutações do script são detectadas.
+- Prova local (confirmado, versão sem cifra; a cifrada está abaixo): esquema real do Aprendix, 55 tabelas e 15.178 linhas restauradas e conferidas; o banco restaurado abre no Django com `migrate --check` sem pendências. 9 testes (`tests/test_backup.py`) cobrem ciclo completo, arquivo corrompido, dump trocado com hash "ajustado", manifesto adulterado, escrita durante o backup, permissões e senha fora da saída; 7 mutações do script são detectadas.
 
-### O que NÃO está resolvido (decisões e execução em ambiente real)
-- **Cifragem em repouso do arquivo** e **cópia fora do servidor** (o dump contém dados de crianças e adolescentes): definir ferramenta e chave (ex.: `age`/`gpg` ou cifragem do armazenamento) e destino. O script não cifra.
-- **Agendamento, retenção e RPO/RTO**: nada definido. Sugestão a decidir: diário + semanal, retenção de 30 dias, RPO de 24 h (ou WAL/PITR se for exigido menos), e um ensaio de restauração mensal com `verificar`.
-- **Restauração em produção real** (outro servidor, versões diferentes de PostgreSQL, tempo com base grande): não testada; só PostgreSQL 16 local com base pequena.
+### Decisões tomadas em 10/12/2026 (por delegação do dono do projeto)
+- **Cifragem:** obrigatória, com `age`. O dump vai direto do `pg_dump` para o `age`: nunca existe em disco sem cifra. No servidor fica só a chave PÚBLICA; a privada fica fora (cofre/offline) e só é usada em `verificar`/restauração. Sem `--cifrar-para` o script se recusa (exceto `--sem-cifra`, só para testes). Sem a chave privada `verificar` confere apenas o hash e devolve "INCOMPLETO" (código 2): nunca declara o backup comprovado.
+- **Retenção:** 30 diários + 12 semanais (`limpar`, simulação por padrão, `--aplicar` para apagar); nunca apaga o mais recente nem o mais recente verificado; só toca em arquivos com o nome do padrão.
+- **RPO:** 24 h (backup diário às 03:00). **RTO alvo:** 4 h — é uma META NÃO MEDIDA (ver abaixo). Para RPO menor seria preciso arquivamento de WAL/PITR (não implementado).
+- **Agendamento:** `scripts/rotina_backup.sh` (fazer → verificar → limpar; falha se qualquer etapa falhar) e unidades systemd em `deploy/agendamento/` (backup 03:00, limpeza de tokens/tentativas 04:00, alerta em falha). Alternativa em cron no README de lá.
+- **`ADMIN_URL`:** o padrão `admin/` é recusado em produção (a aplicação não inicia).
+- Verificado: rotina completa executada localmente com o esquema real (55 tabelas, 2.517 linhas cifradas, verificadas por restauração e retenção aplicada); com chave privada inexistente a rotina falha (código 1). 24 testes de backup/cifra/retenção e 12 mutações mortas (3 sobreviventes iniciais viraram testes).
+
+### O que NÃO está resolvido
+- **Execução em ambiente real:** unidades systemd não executadas num systemd real; cópia dos backups para FORA do servidor (outra conta/região) e a guarda da chave privada são tarefas de infraestrutura/pessoas. Perder a chave privada = perder todos os backups.
+- **RTO real:** restauração só testada em PostgreSQL 16 local com base pequena; não há medição com base de produção nem com outra versão do PostgreSQL. Ensaiar mensalmente.
 - O manifesto prova integridade do conteúdo das tabelas, não a semântica dos dados; não cobre papéis, extensões nem configuração do servidor.
-- O backup não inclui arquivos enviados (`media/`) nem segredos; ver itens abaixo.
+- O backup não inclui arquivos enviados (`media/`) nem segredos.
+- Dados pessoais permanecem nos backups até a retenção expirar: pedidos de eliminação (LGPD) precisam considerar esse prazo; política a definir com o controlador de dados.
 
 ## IP do cliente atrás de proxy (executado, testado)
 `apps/auditoria/ip.py::ip_do_cliente` é o ÚNICO ponto que lê o IP (login, OAuth, limite da API, auditoria). Configuração: `PROXIES_CONFIAVEIS` (CIDRs, vírgula). Vazio (padrão) = nunca confia em `X-Forwarded-For`. Com proxies: só se a conexão direta vier de uma rede listada o cabeçalho é lido, da direita para a esquerda, pulando proxies confiáveis; o primeiro endereço que não é de proxy é o cliente; entradas forjadas à esquerda e cabeçalho malformado são ignoradas. Rede inválida na configuração impede a aplicação de iniciar.
@@ -48,7 +57,7 @@ Duas camadas no CI: `ruff` com regras `S` (flake8-bandit) e `bandit -ll` (falha 
 - [x] Plano de implantação e rollback: `docs/IMPLANTACAO.md` (plano; não executado em servidor real).
 - [x] Cache compartilhado (Redis) para os limites; disjuntor continua por processo (documentado). [ ] Provisionar o Redis real.
 - [x] IP real atrás de proxy confiável (código e testes; falta configurar `PROXIES_CONFIAVEIS` e validar com o proxy real).
-- [ ] `cleartokens` e `limpar_tentativas_login` agendados.
+- [x] Agendamento decidido e arquivos prontos (`deploy/agendamento/`); [ ] instalar no servidor real.
 - [x] Logs estruturados com `request_id` e health checks (código e testes). [ ] Monitoramento, métricas e alertas.
 - [ ] CI/CD: verificação de dependências, análise estática, imagem; deploy só com autorização explícita.
 - [ ] Proteção da branch `main`: autorizada, **não aplicada** (ver docs/PROTECAO_MAIN.md).

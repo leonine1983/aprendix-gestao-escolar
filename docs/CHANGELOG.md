@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Produção (Fase 10, passo 7: backup cifrado, retenção, agendamento, ADMIN_URL)
+- Decisões por delegação do dono (10/12): cifragem `age` obrigatória (dump nunca em claro), retenção 30 diários + 12 semanais, RPO 24 h, RTO alvo 4 h (não medido), agendamento systemd (`deploy/agendamento/`), `ADMIN_URL` padrão recusado em produção.
+- `scripts/backup_pg.py`: `fazer --cifrar-para`, `verificar --identidade` (sem chave: "INCOMPLETO"), `limpar` (simulação por padrão); `scripts/rotina_backup.sh`. 15 testes novos (24 no arquivo) e 12 mutações mortas; rotina executada localmente de ponta a ponta.
+
 ### Produção (Fase 10, passo 6: cache compartilhado Redis)
 - `REDIS_URL` (obrigatória em produção), `CACHES` com `RedisCache` e timeouts; `apps/api/contador.py` (contador atômico, falha aberta com erro no log); limite do OAuth e throttles da API usam o contador. Testes contra Redis real (atomicidade sob 40 threads, expiração, dois clientes) e de falha (cache quebrado, porta fechada); 9 mutações mortas. CI ganha serviço Redis. Suíte de testes força cache em memória. Dependência nova: `redis==8.2.0`.
 

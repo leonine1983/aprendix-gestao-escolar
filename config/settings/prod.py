@@ -15,6 +15,10 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", default=[])
 # Logs em JSON por padrão em produção (uma linha por evento, com request_id).
 LOGGING["handlers"]["console"]["formatter"] = env("LOG_FORMATO", "json")  # noqa: F405
 
+# O administrador não pode ficar no endereço padrão (alvo de varredura automática).
+if ADMIN_URL.strip("/") == "admin":  # noqa: F405
+    raise ImproperlyConfigured("ADMIN_URL não pode ser o padrão 'admin/' em produção.")
+
 # Limites de requisição precisam de contador COMPARTILHADO entre processos (Redis).
 if not REDIS_URL:  # noqa: F405
     raise ImproperlyConfigured(

@@ -1,0 +1,13 @@
+[Unit]
+Description=Aprendix - limpeza de tokens OAuth expirados e tentativas de login antigas
+OnFailure=aprendix-alerta@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/aprendix/aprendix.env
+WorkingDirectory=/opt/aprendix
+ExecStart=/usr/bin/env python manage.py cleartokens
+ExecStart=/usr/bin/env python manage.py limpar_tentativas_login --dias 30
+User=aprendix
+NoNewPrivileges=yes
+PrivateTmp=yes

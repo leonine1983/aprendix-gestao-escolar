@@ -79,7 +79,7 @@ def _bancos_temporarios():
 
 
 def _fazer(tmp_path):
-    assert backup_pg.fazer(tmp_path / "bk") == 0
+    assert backup_pg.fazer(tmp_path / "bk", sem_cifra=True) == 0
     dump = next((tmp_path / "bk").glob("*.dump"))
     return dump, dump.with_suffix(".manifesto.json")
 
@@ -126,7 +126,7 @@ def test_dump_trocado_com_hash_ajustado_e_detectado_pelo_conteudo(origem, tmp_pa
     import time
 
     time.sleep(1.1)  # nome do arquivo tem resolução de segundo
-    assert backup_pg.fazer(tmp_path / "bk2") == 0
+    assert backup_pg.fazer(tmp_path / "bk2", sem_cifra=True) == 0
     dump2 = next((tmp_path / "bk2").glob("*.dump"))
     shutil.copy(dump2, dump)  # troca o conteúdo mantendo o nome...
     dados = json.loads(original)
@@ -179,3 +179,195 @@ def test_snapshot_consistente_mesmo_com_escrita_durante_o_backup(origem, tmp_pat
     assert json.loads(manifesto.read_text())["tabelas"]["estudante"]["linhas"] == 3
     monkeypatch.setattr(backup_pg.subprocess, "run", original)
     assert backup_pg.verificar(dump) == 0
+
+
+# --- Cifragem (age) ---------------------------------------------------------------------------
+
+pytestmark_age = pytest.mark.skipif(shutil.which("age") is None, reason="precisa do age")
+
+
+@pytest.fixture
+def chaves(tmp_path):
+    import subprocess
+
+    privada = tmp_path / "chave-privada.txt"
+    saida = subprocess.run(["age-keygen", "-o", str(privada)], capture_output=True, text=True)
+    publica = saida.stderr.split("Public key:")[1].strip()
+    outra = tmp_path / "outra.txt"
+    subprocess.run(["age-keygen", "-o", str(outra)], capture_output=True, text=True)
+    return publica, privada, outra
+
+
+def _fazer_cifrado(tmp_path, publica):
+    assert backup_pg.fazer(tmp_path / "bk", cifrar_para=publica) == 0
+    dump = next((tmp_path / "bk").glob("*.dump.age"))
+    return dump, backup_pg._manifesto_de(dump)
+
+
+def test_sem_destinatario_e_sem_flag_o_backup_e_recusado(origem, tmp_path, capsys):
+    assert backup_pg.fazer(tmp_path / "bk") == 2
+    assert "RECUSADO" in capsys.readouterr().out
+    assert not (tmp_path / "bk").exists() or not list((tmp_path / "bk").iterdir())
+
+
+@pytestmark_age
+def test_backup_cifrado_nao_deixa_texto_claro_em_disco(origem, tmp_path, chaves):
+    publica, _, _ = chaves
+    dump, manifesto = _fazer_cifrado(tmp_path, publica)
+    arquivos = sorted(p.name for p in (tmp_path / "bk").iterdir())
+    assert arquivos == sorted([dump.name, manifesto.name])  # nenhum .dump em claro
+    assert b"PGDMP" not in dump.read_bytes()[:64]  # cabeçalho do formato custom não aparece
+    assert "João".encode() not in dump.read_bytes()
+    assert json.loads(manifesto.read_text())["cifrado"] is True
+    assert stat.S_IMODE(dump.stat().st_mode) == 0o600
+
+
+@pytestmark_age
+def test_backup_cifrado_restaura_com_a_chave_certa(origem, tmp_path, chaves, capsys):
+    publica, privada, _ = chaves
+    dump, _ = _fazer_cifrado(tmp_path, publica)
+    assert backup_pg.verificar(dump, identidade=privada) == 0
+    assert "OK" in capsys.readouterr().out
+    assert Path(str(dump) + ".verificado").exists()
+    assert _bancos_temporarios() == []
+
+
+@pytestmark_age
+def test_chave_errada_nao_restaura(origem, tmp_path, chaves, capsys):
+    publica, _, outra = chaves
+    dump, _ = _fazer_cifrado(tmp_path, publica)
+    assert backup_pg.verificar(dump, identidade=outra) == 1
+    assert "decifrar" in capsys.readouterr().out
+    assert not Path(str(dump) + ".verificado").exists()
+    assert _bancos_temporarios() == []
+
+
+@pytestmark_age
+def test_sem_chave_so_confere_o_hash_e_nao_diz_que_esta_ok(origem, tmp_path, chaves, capsys):
+    publica, _, _ = chaves
+    dump, _ = _fazer_cifrado(tmp_path, publica)
+    assert backup_pg.verificar(dump) == 2
+    saida = capsys.readouterr().out
+    assert "INCOMPLETO" in saida and "OK:" not in saida
+    assert not Path(str(dump) + ".verificado").exists()
+
+
+@pytestmark_age
+def test_arquivo_cifrado_adulterado_e_detectado(origem, tmp_path, chaves, capsys):
+    publica, privada, _ = chaves
+    dump, _ = _fazer_cifrado(tmp_path, publica)
+    dados = bytearray(dump.read_bytes())
+    dados[len(dados) // 2] ^= 0xFF
+    dump.write_bytes(bytes(dados))
+    assert backup_pg.verificar(dump, identidade=privada) == 1
+    assert "hash do arquivo" in capsys.readouterr().out
+
+
+@pytestmark_age
+def test_destinatario_invalido_falha_sem_deixar_arquivo(origem, tmp_path):
+    with pytest.raises(RuntimeError, match="cifrado"):
+        backup_pg.fazer(tmp_path / "bk", cifrar_para="isto-nao-e-uma-chave-age")
+    assert list((tmp_path / "bk").glob("*.dump*")) == []
+
+
+# --- Retenção ---------------------------------------------------------------------------------
+
+
+def _fake(tmp_path, quando, verificado=False):
+    nome = f"aprendix-{quando:%Y%m%d-%H%M%S}.dump.age"
+    (tmp_path / nome).write_bytes(b"x")
+    (tmp_path / nome.replace(".dump.age", ".manifesto.json")).write_text("{}")
+    if verificado:
+        (tmp_path / (nome + ".verificado")).write_text("ok")
+    return nome
+
+
+def test_retencao_diaria_e_semanal(tmp_path):
+    from datetime import datetime, timedelta
+
+    base = datetime(2026, 12, 10, 3, 0, 0)
+    nomes = [_fake(tmp_path, base - timedelta(days=d)) for d in range(0, 120)]
+    assert backup_pg.limpar(tmp_path, manter_diarios=7, manter_semanais=4, aplicar=True) == 0
+    restantes = {p.name for p in tmp_path.glob("*.dump.age")}
+    esperados_dia = set(nomes[:7])
+    assert esperados_dia <= restantes  # últimos 7 dias
+    assert len(restantes) < len(nomes) and len(restantes) <= 7 + 4
+    assert nomes[0] in restantes
+    # manifestos acompanham a remoção
+    assert len(list(tmp_path.glob("*.manifesto.json"))) == len(restantes)
+
+
+def test_simulacao_nao_apaga_nada(tmp_path, capsys):
+    from datetime import datetime, timedelta
+
+    base = datetime(2026, 12, 10, 3, 0, 0)
+    for d in range(60):
+        _fake(tmp_path, base - timedelta(days=d))
+    antes = sorted(p.name for p in tmp_path.iterdir())
+    backup_pg.limpar(tmp_path, manter_diarios=3, manter_semanais=1)
+    assert sorted(p.name for p in tmp_path.iterdir()) == antes
+    assert "simulação" in capsys.readouterr().out
+
+
+def test_nunca_apaga_o_ultimo_verificado_nem_o_mais_recente(tmp_path):
+    from datetime import datetime, timedelta
+
+    base = datetime(2026, 12, 10, 3, 0, 0)
+    nomes = [_fake(tmp_path, base - timedelta(days=d)) for d in range(40)]
+    antigo_verificado = _fake(tmp_path, base - timedelta(days=200), verificado=True)
+    backup_pg.limpar(tmp_path, manter_diarios=1, manter_semanais=1, aplicar=True)
+    restantes = {p.name for p in tmp_path.glob("*.dump.age")}
+    assert antigo_verificado in restantes  # o único verificado, mesmo velho
+    assert nomes[0] in restantes
+    assert (tmp_path / (antigo_verificado + ".verificado")).exists()
+
+
+def test_limpar_nao_toca_em_arquivos_alheios(tmp_path):
+    from datetime import datetime
+
+    (tmp_path / "notas-do-admin.txt").write_text("não apague")
+    (tmp_path / "aprendix-lixo.dump").write_text("nome fora do padrão")
+    _fake(tmp_path, datetime(2026, 12, 10, 3, 0, 0))
+    backup_pg.limpar(tmp_path, manter_diarios=1, manter_semanais=1, aplicar=True)
+    assert (tmp_path / "notas-do-admin.txt").exists()
+    assert (tmp_path / "aprendix-lixo.dump").exists()
+
+
+def test_limpar_pasta_vazia_nao_quebra(tmp_path):
+    assert backup_pg.limpar(tmp_path, aplicar=True) == 0
+
+
+def test_retencao_semanal_exata(tmp_path):
+    from datetime import datetime, timedelta
+
+    base = datetime(2026, 12, 10, 3, 0, 0)  # quinta-feira
+    nomes = {d: _fake(tmp_path, base - timedelta(days=d)) for d in range(0, 20)}
+    backup_pg.limpar(tmp_path, manter_diarios=3, manter_semanais=3, aplicar=True)
+    restantes = {p.name for p in tmp_path.glob("*.dump.age")}
+    # 3 últimos dias (10, 9 e 8/dez) + o mais recente de cada uma das 3 últimas semanas ISO:
+    # semana de 10/dez (já incluído), semana que termina em 6/dez e a que termina em 29/nov
+    assert restantes == {nomes[0], nomes[1], nomes[2], nomes[4], nomes[11]}
+
+
+def test_mais_recente_sobrevive_mesmo_com_janelas_zeradas(tmp_path):
+    from datetime import datetime, timedelta
+
+    base = datetime(2026, 12, 10, 3, 0, 0)
+    nomes = [_fake(tmp_path, base - timedelta(days=d)) for d in range(5)]
+    backup_pg.limpar(tmp_path, manter_diarios=0, manter_semanais=0, aplicar=True)
+    assert {p.name for p in tmp_path.glob("*.dump.age")} == {nomes[0]}
+
+
+@pytestmark_age
+def test_diretorio_temporario_com_dump_decifrado_e_sempre_removido(
+    origem, tmp_path, chaves, monkeypatch
+):
+    publica, privada, outra = chaves
+    dump, _ = _fazer_cifrado(tmp_path, publica)
+    temp = tmp_path / "temp"
+    temp.mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(temp))
+    assert backup_pg.verificar(dump, identidade=privada) == 0
+    assert list(temp.iterdir()) == []
+    assert backup_pg.verificar(dump, identidade=outra) == 1
+    assert list(temp.iterdir()) == []
