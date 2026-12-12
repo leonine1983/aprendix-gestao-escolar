@@ -1,6 +1,7 @@
 # Changelog
 
 ## Fase 11 — governança
+- **Segurança**: Django 6.1.3 → 6.1.4 (pip-audit do CI acusou 7 CVEs corrigidas na 6.1.4; CVE-2026-132092, -132809, -115868, -127929, -124827, -119642, -125673).
 - ADR 011 (diretriz executiva aprovada), CODEOWNERS, modelo de PR, Dependabot, SECURITY.md.
 
 ## [Não lançado]
@@ -134,7 +135,7 @@
 - 33 testes novos (fluxo, PKCE, MFA, escopos, expiração, revogação, rotação, reuso, hash, comando). Mutações: 19 mortas; 1 equivalente (gate `COMPLIANT_BCP_RFC9700_PKCE_REQUIRED` só muda a severidade do `check --deploy`).
 
 ### Adicionado (Fase 7, passo 1: infraestrutura da API v1)
-- ADR 010 (proposto): DRF + drf-spectacular, OAuth2 Authorization Code + PKCE, autorização igual à do portal. Dependências novas fixadas em `requirements/base.txt` (DRF 3.18.3, drf-spectacular 0.30.0 e transitivas). **Confirmado:** carregam e geram esquema válido com Django 6.1.3.
+- ADR 010 (proposto): DRF + drf-spectacular, OAuth2 Authorization Code + PKCE, autorização igual à do portal. Dependências novas fixadas em `requirements/base.txt` (DRF 3.18.3, drf-spectacular 0.30.0 e transitivas). **Confirmado:** carregam e geram esquema válido com Django 6.1.4.
 - App `apps.api` (sem modelos): `/api/v1/saude/` (pública) e `/api/v1/perfil/` (conta e vínculos vigentes), `/api/v1/esquema/` (OpenAPI, só autenticado). Autenticação de sessão por ora (token OAuth no passo 2); permissão padrão fecha o acesso: sem login 401 com `WWW-Authenticate`, MFA pendente 403 `mfa_pendente`. Erro padrão `{codigo, mensagem, detalhes}` (erros inesperados não vazam detalhe), paginação (`pagina`, `tamanho` máx. 100), `Cache-Control: no-store`, limite de requisições (anônimo 30/min por IP, usuário 120/min; `NUM_PROXIES=0` para o cabeçalho X-Forwarded-For não burlar o limite).
 - Contrato versionado em `docs/api/openapi-v1.yaml`; um teste falha se o código mudar o contrato sem atualizar o arquivo.
 - 17 testes novos (mutações mortas: proxies, no-store, MFA, vínculos vigentes, 401, tratamento de erro, limite de página, limite de usuário, esquema protegido).
