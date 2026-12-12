@@ -11,7 +11,18 @@ cp .env.example .env          # preencha DB_PASSWORD; SECRET_KEY é gerada em de
 docker compose up --build     # PostgreSQL + servidor em http://127.0.0.1:8000/saude/
 ```
 
-Sem Docker (precisa de PostgreSQL e das variáveis `DB_*` no ambiente):
+Sem Docker (precisa de PostgreSQL; as variáveis `DB_*` vêm do `.env`, lido automaticamente em desenvolvimento):
+
+```powershell
+# Windows (PowerShell)
+Copy-Item .env.example .env   # edite DB_PASSWORD e confirme DB_HOST=127.0.0.1
+python -m venv venv; .\venv\Scripts\Activate.ps1
+pip install -r requirements/dev.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
