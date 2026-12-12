@@ -1,0 +1,8 @@
+# Revisão obrigatória quando a proteção da main exigir "code owners".
+*                          @leonine1983
+/apps/identidade/          @leonine1983
+/apps/instituicoes/        @leonine1983
+/apps/auditoria/           @leonine1983
+/config/settings/          @leonine1983
+/.github/                  @leonine1983
+/scripts/backup_pg.py      @leonine1983

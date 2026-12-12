@@ -1,5 +1,8 @@
 # Changelog
 
+## Fase 11 — governança
+- ADR 011 (diretriz executiva aprovada), CODEOWNERS, modelo de PR, Dependabot, SECURITY.md.
+
 ## [Não lançado]
 
 ### Produção (Fase 10, passo 7: backup cifrado, retenção, agendamento, ADMIN_URL)
