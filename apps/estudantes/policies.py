@@ -24,3 +24,10 @@ def obter_estudante(usuario, pk):
         return estudantes_acessiveis(usuario).get(pk=pk)
     except (Estudante.DoesNotExist, ValueError, TypeError) as exc:
         raise Http404 from exc
+
+
+def estudantes_do_aluno(usuario):
+    """O próprio estudante da conta (no máximo um). Qualquer outro usuário: nenhum."""
+    if usuario is None or not usuario.is_authenticated or not usuario.is_active:
+        return Estudante.objects.none()
+    return Estudante.objects.filter(conta=usuario)

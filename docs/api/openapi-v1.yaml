@@ -5,6 +5,220 @@ info:
   description: Interface para aplicativos de professores e responsáveis. Contrato
     em evolução (ADR 010).
 paths:
+  /api/v1/aluno/matriculas/:
+    get:
+      operationId: aluno_matriculas_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Minhas matrículas ativas
+      tags:
+      - aluno
+      security:
+      - oauth2:
+        - aluno
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MatriculaDoResponsavel'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/aluno/matriculas/{id}/boletim/:
+    get:
+      operationId: aluno_matriculas_boletim_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Meu boletim (notas, faltas, resultado)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - aluno
+      security:
+      - oauth2:
+        - aluno
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Boletim'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/aluno/matriculas/{id}/calendario/:
+    get:
+      operationId: aluno_matriculas_calendario_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Calendário da escola da minha matrícula
+      parameters:
+      - in: query
+        name: ate
+        schema:
+          type: string
+        description: Fim, AAAA-MM-DD (até 400 dias).
+      - in: query
+        name: de
+        schema:
+          type: string
+        description: Início, AAAA-MM-DD (obrigatório).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - aluno
+      security:
+      - oauth2:
+        - aluno
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Calendario'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/aluno/matriculas/{id}/frequencia/:
+    get:
+      operationId: aluno_matriculas_frequencia_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Minha frequência aula a aula (mais recente primeiro)
+      parameters:
+      - in: query
+        name: ate
+        schema:
+          type: string
+        description: Fim, AAAA-MM-DD (opcional).
+      - in: query
+        name: de
+        schema:
+          type: string
+        description: Início, AAAA-MM-DD (opcional).
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - aluno
+      security:
+      - oauth2:
+        - aluno
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistroDeFrequencia'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/perfil/:
     get:
       operationId: perfil_retrieve
