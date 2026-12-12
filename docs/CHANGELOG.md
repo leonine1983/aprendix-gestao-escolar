@@ -7,6 +7,9 @@
 - API `/api/v1/aluno/` (escopo OAuth `aluno`): matrículas, boletim, frequência, calendário; somente leitura; sem pareceres (decisão conservadora, mesmo se a rede liberar ao responsável); leituras auditadas com perfil `aluno`.
 - Testes: `tests/test_aluno.py` (20) com 12 mutações mortas.
 
+## Fase 11 — `.env` em desenvolvimento
+- `config.env.carregar_dotenv`: `config.settings.dev` lê o `.env` da raiz (sem sobrescrever o ambiente real; produção e testes nunca leem). `.env.example` ajustado para uso local (`DB_HOST=127.0.0.1`, variáveis de produção comentadas); `docker-compose.yml` define `DB_HOST=db`; README com passo a passo para Windows.
+
 ## Fase 11 — governança
 - **Segurança**: Django 6.1.3 → 6.1.4 (pip-audit do CI acusou 7 CVEs corrigidas na 6.1.4; CVE-2026-132092, -132809, -115868, -127929, -124827, -119642, -125673).
 - ADR 011 (diretriz executiva aprovada), CODEOWNERS, modelo de PR, Dependabot, SECURITY.md.

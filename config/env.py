@@ -6,6 +6,7 @@ obrigatória estiver ausente, a aplicação falha ao iniciar.
 
 import ipaddress
 import os
+from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -68,3 +69,29 @@ def redes_confiaveis(valores):
         except ValueError:
             raise ImproperlyConfigured(f"PROXIES_CONFIAVEIS: rede inválida {bruto!r}.") from None
     return tuple(redes)
+
+
+def carregar_dotenv(caminho):
+    """Carrega `CHAVE=valor` de um arquivo `.env` (SÓ para desenvolvimento local).
+
+    Nunca sobrescreve variável que já exista no ambiente (o ambiente real vence). Ignora linhas
+    vazias e comentários; aceita aspas simples ou duplas e o prefixo `export `. Não expande
+    variáveis nem executa nada. Arquivo ausente = sem efeito. Produção não chama esta função.
+    """
+    arquivo = Path(caminho)
+    if not arquivo.is_file():
+        return
+    for linha in arquivo.read_text(encoding="utf-8-sig").splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        if linha.startswith("export "):
+            linha = linha[7:].lstrip()
+        nome, _, valor = linha.partition("=")
+        nome, valor = nome.strip(), valor.strip()
+        if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in "\"'":
+            valor = valor[1:-1]
+        elif " #" in valor:
+            valor = valor.split(" #", 1)[0].rstrip()
+        if nome:
+            os.environ.setdefault(nome, valor)

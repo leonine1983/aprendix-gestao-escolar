@@ -1,10 +1,15 @@
 """Desenvolvimento local. Nunca usar em produção."""
 
+from pathlib import Path
+
 from django.core.management.utils import get_random_secret_key
 
-from config.env import env, env_list, postgres_from_env
+from config.env import carregar_dotenv, env, env_list, postgres_from_env
 
-from .base import *  # noqa: F403
+# `.env` na raiz do projeto, só em desenvolvimento (antes de ler qualquer variável).
+carregar_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+from .base import *  # noqa: F403,E402
 
 DEBUG = True
 
