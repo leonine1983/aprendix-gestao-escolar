@@ -105,6 +105,23 @@ def boletim_do_responsavel(usuario, matricula_id, *, request=None):
     return dados
 
 
+def boletim_do_aluno(usuario, matricula_id, *, request=None):
+    """Boletim do próprio aluno: notas, faltas e resultado. Sem pareceres (decisão: o texto
+    descritivo é da equipe e, se a rede quiser, do responsável)."""
+    from apps.estudantes.policies import estudantes_do_aluno
+
+    try:
+        matricula = Matricula.objects.select_related(
+            "turma__escola", "ano_letivo", "estudante"
+        ).get(pk=int(matricula_id), estudante__in=estudantes_do_aluno(usuario))
+    except (Matricula.DoesNotExist, ValueError, TypeError) as exc:
+        raise Http404 from exc
+    dados = _dados_comuns(matricula)
+    dados["pareceres"] = []
+    _auditar_leitura(usuario, matricula, "aluno", request)
+    return dados
+
+
 def _auditar_leitura(usuario, matricula, perfil, request):
     """Trilha de acesso a dado de estudante (LGPD): quem leu, qual matrícula, em qual perfil.
 

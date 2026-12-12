@@ -103,6 +103,31 @@ class Frequencia(ResponsavelView):
         )
 
 
+def dados_do_calendario(matricula, de, ate):
+    """Períodos e exceções do calendário da escola da matrícula (compartilhado com o aluno)."""
+    escola = matricula.turma.escola
+    eventos = (
+        EventoCalendario.objects.filter(rede_id=escola.rede_id, data__range=(de, ate))
+        .filter(Q(escola__isnull=True) | Q(escola=escola))
+        .order_by("data", "tipo", "id")
+    )
+    periodos = PeriodoLetivo.objects.filter(ano_letivo_id=matricula.turma.ano_letivo_id)
+    return {
+        "de": de,
+        "ate": ate,
+        "periodos": periodos.order_by("ordem"),
+        "eventos": [
+            {
+                "data": e.data,
+                "tipo": e.tipo,
+                "descricao": e.descricao,
+                "escopo": "escola" if e.escola_id else "rede",
+            }
+            for e in eventos
+        ],
+    }
+
+
 class Calendario(ResponsavelView):
     @extend_schema(
         parameters=[
@@ -121,25 +146,4 @@ class Calendario(ResponsavelView):
         except (Matricula.DoesNotExist, ValueError, TypeError) as exc:
             raise Http404 from exc
         de, ate = _intervalo(request.query_params, obrigatorio=True)
-        escola = matricula.turma.escola
-        eventos = (
-            EventoCalendario.objects.filter(rede_id=escola.rede_id, data__range=(de, ate))
-            .filter(Q(escola__isnull=True) | Q(escola=escola))
-            .order_by("data", "tipo", "id")
-        )
-        periodos = PeriodoLetivo.objects.filter(ano_letivo_id=matricula.turma.ano_letivo_id)
-        dados = {
-            "de": de,
-            "ate": ate,
-            "periodos": periodos.order_by("ordem"),
-            "eventos": [
-                {
-                    "data": e.data,
-                    "tipo": e.tipo,
-                    "descricao": e.descricao,
-                    "escopo": "escola" if e.escola_id else "rede",
-                }
-                for e in eventos
-            ],
-        }
-        return Response(CalendarioSerializer(dados).data)
+        return Response(CalendarioSerializer(dados_do_calendario(matricula, de, ate)).data)

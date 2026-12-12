@@ -228,6 +228,7 @@ OAUTH2_PROVIDER = {
         "perfil": "Ver seu nome, e-mail e vínculos escolares.",
         "professor": "Atuar como professor(a): turmas, frequência, avaliações e notas.",
         "responsavel": "Acompanhar os estudantes sob sua responsabilidade.",
+        "aluno": "Ver seu próprio boletim, frequência e calendário.",
     },
     "DEFAULT_SCOPES": ["perfil"],
     "PKCE_REQUIRED": True,

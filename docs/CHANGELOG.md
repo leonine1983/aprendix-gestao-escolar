@@ -1,5 +1,12 @@
 # Changelog
 
+## Fase 11 — contas de aluno (1ª fatia: backend e API)
+- `Estudante.conta` (OneToOne, migration `estudantes.0002_estudante_conta`): login individual do estudante; um perfil por conta (não pode ter vínculo escolar, ser responsável, staff ou superusuária) e vice-versa.
+- Serviços `associar_conta_aluno` / `desassociar_conta_aluno` (só gestor da escola de cadastro ou admin da rede; auditados só com ids).
+- Política `estudantes_do_aluno`: o aluno só enxerga a si mesmo; conta inativa não enxerga nada.
+- API `/api/v1/aluno/` (escopo OAuth `aluno`): matrículas, boletim, frequência, calendário; somente leitura; sem pareceres (decisão conservadora, mesmo se a rede liberar ao responsável); leituras auditadas com perfil `aluno`.
+- Testes: `tests/test_aluno.py` (20) com 12 mutações mortas.
+
 ## Fase 11 — governança
 - **Segurança**: Django 6.1.3 → 6.1.4 (pip-audit do CI acusou 7 CVEs corrigidas na 6.1.4; CVE-2026-132092, -132809, -115868, -127929, -124827, -119642, -125673).
 - ADR 011 (diretriz executiva aprovada), CODEOWNERS, modelo de PR, Dependabot, SECURITY.md.

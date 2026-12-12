@@ -127,7 +127,7 @@ def associar_conta(usuario, responsavel_id, conta_id, *, request=None):
         conta = Usuario.objects.get(pk=int(conta_id), is_active=True, is_staff=False)
     except (Usuario.DoesNotExist, ValueError, TypeError) as exc:
         raise ValidationError("Conta inválida.") from exc
-    if conta.is_superuser or conta.vinculos.exists():
+    if conta.is_superuser or conta.vinculos.exists() or hasattr(conta, "estudante"):
         raise ValidationError("A conta não pode ter perfil escolar nem ser superusuária.")
     if responsavel.conta_id is not None:
         raise ValidationError("O responsável já tem conta associada.")

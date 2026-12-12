@@ -3,7 +3,7 @@ from drf_spectacular.views import SpectacularAPIView
 
 from apps.api.permissions import AutenticadoComMfa
 
-from . import professor, responsavel, views
+from . import aluno, professor, responsavel, views
 
 app_name = "v1"
 
@@ -87,6 +87,18 @@ urlpatterns = [
         "responsavel/matriculas/<int:pk>/calendario/",
         responsavel.Calendario.as_view(),
         name="resp_calendario",
+    ),
+    path("aluno/matriculas/", aluno.MinhasMatriculas.as_view(), name="aluno_matriculas"),
+    path("aluno/matriculas/<int:pk>/boletim/", aluno.Boletim.as_view(), name="aluno_boletim"),
+    path(
+        "aluno/matriculas/<int:pk>/frequencia/",
+        aluno.Frequencia.as_view(),
+        name="aluno_frequencia",
+    ),
+    path(
+        "aluno/matriculas/<int:pk>/calendario/",
+        aluno.Calendario.as_view(),
+        name="aluno_calendario",
     ),
     path("perfil/aplicativos/", views.MeusAplicativos.as_view(), name="aplicativos"),
     path("perfil/aplicativos/<int:pk>/", views.MeuAplicativo.as_view(), name="aplicativo"),

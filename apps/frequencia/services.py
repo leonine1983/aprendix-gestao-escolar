@@ -159,3 +159,32 @@ def frequencia_do_responsavel(usuario, matricula_id, *, de=None, ate=None, reque
         request=request,
     )
     return matricula, consulta.order_by("-aula__data", "-aula__numero", "pk")
+
+
+def frequencia_do_aluno(usuario, matricula_id, *, de=None, ate=None, request=None):
+    """Registros de frequência da matrícula do próprio aluno. Outra matrícula = 404."""
+    from apps.estudantes.policies import estudantes_do_aluno  # evita ciclo
+
+    try:
+        matricula = Matricula.objects.select_related("turma__escola", "estudante").get(
+            pk=int(matricula_id), estudante__in=estudantes_do_aluno(usuario)
+        )
+    except (Matricula.DoesNotExist, ValueError, TypeError) as exc:
+        raise Http404 from exc
+    consulta = Frequencia.objects.filter(matricula=matricula).select_related(
+        "aula__turma_disciplina__disciplina"
+    )
+    if de is not None:
+        consulta = consulta.filter(aula__data__gte=de)
+    if ate is not None:
+        consulta = consulta.filter(aula__data__lte=ate)
+    registrar(
+        "frequencia.consultada",
+        "Matricula",
+        matricula.pk,
+        usuario=usuario,
+        escola_id=matricula.turma.escola_id,
+        contexto={"perfil": "aluno", "estudante_id": matricula.estudante_id},
+        request=request,
+    )
+    return matricula, consulta.order_by("-aula__data", "-aula__numero", "pk")

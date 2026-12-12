@@ -64,12 +64,16 @@ OBJETO = {
     "v1:resp_boletim": ("matricula", "responsavel"),
     "v1:resp_frequencia": ("matricula", "responsavel"),
     "v1:resp_calendario": ("matricula", "responsavel"),
+    "v1:aluno_boletim": ("matricula", "aluno"),
+    "v1:aluno_frequencia": ("matricula", "aluno"),
+    "v1:aluno_calendario": ("matricula", "aluno"),
     "v1:aplicativo": ("aplicativo", "perfil"),
 }
 # Rotas sem objeto de terceiros (listam só o que é do próprio usuário) ou públicas por desenho.
 SEM_OBJETO = {
     "portal:painel", "portal:guia", "portal:licao", "v1:saude", "v1:perfil", "v1:esquema",
     "v1:prof_disciplinas", "v1:prof_pendencias", "v1:resp_estudantes", "v1:aplicativos",
+    "v1:aluno_matriculas",
 }  # fmt: skip
 OUTRAS_APPS = {"identidade", "instituicoes", "oauth2_provider"}  # cobertas por testes próprios
 
@@ -137,6 +141,13 @@ def mundo(bo, pa):  # noqa: F811
         expires=timezone.now() + timedelta(minutes=15),
         scope="perfil",
     )
+    from apps.estudantes.services import associar_conta_aluno
+    from apps.identidade.models import Usuario
+
+    bo.conta_joao = Usuario.objects.create_user(email="joao.rotas@exemplo.invalid")
+    bo.conta_maria = Usuario.objects.create_user(email="maria.rotas@exemplo.invalid")
+    associar_conta_aluno(bo.u.gestor_a1, bo.joao.pk, bo.conta_joao.pk)
+    associar_conta_aluno(bo.u.gestor_a1, bo.maria.pk, bo.conta_maria.pk)
     bo.ids = {
         "escola": bo.a1.pk,
         "rede": bo.rede_a.pk,
@@ -184,6 +195,8 @@ def test_quem_esta_fora_do_escopo_nunca_chega_ao_objeto(rota, mundo):
     }
     if chave in ("grade", "avaliacao", "matricula", "turma") and escopo != "responsavel":
         intrusos["professor_nao_atribuido"] = mundo.prof2
+    if escopo == "aluno":
+        intrusos["outro_aluno"] = mundo.conta_maria
     metodos = METODOS_API if escopo else METODOS_PORTAL
     for rotulo, usuario in intrusos.items():
         cliente = _cliente_api(usuario, escopo) if escopo else _cliente_portal(verificar(usuario))
@@ -212,7 +225,9 @@ def test_controle_positivo_o_id_usado_e_valido(rota, mundo):
     """Quem tem direito enxerga o objeto: prova que os 404 acima vêm da autorização."""
     chave, escopo = OBJETO[rota]
     url = reverse(rota, args=[mundo.ids[chave]])
-    if escopo == "responsavel":
+    if escopo == "aluno":
+        cliente = _cliente_api(mundo.conta_joao, "aluno")
+    elif escopo == "responsavel":
         cliente = _cliente_api(mundo.mae, "responsavel")
     elif rota == "portal:boletim_responsavel":
         cliente = _cliente_portal(mundo.mae)

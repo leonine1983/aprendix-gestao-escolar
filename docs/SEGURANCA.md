@@ -163,3 +163,10 @@ Prioridade máxima do projeto. Esta página separa o que **existe e foi verifica
 ## Verificação web em lote (CSRF, XSS, CSP, sessão)
 Confirmado por `tests/test_seguranca_web.py` (executado, 127 casos). Não verificado: XSS em navegador real (só inspeção do HTML), CSP em navegadores, troca de senha encerrando outras sessões (não há troca de senha pela interface ainda), cabeçalhos atrás do proxy real (Fase 10).
 
+
+
+## Contas de aluno (Fase 11)
+- Dados de menores: a conta só enxerga a própria matrícula (404 para qualquer outra); sem pareceres; sem listas de colegas; sem exportação.
+- Escopo OAuth `aluno` separado do `responsavel` e do `perfil`; token de um escopo não abre o outro (testado).
+- Associação de conta só por gestor/admin, auditada (ids). Um perfil por conta.
+- **Pendente**: ativação de conta/definição de senha pelo próprio aluno (depende de e-mail; hoje a conta precisa já existir), tela web do aluno, histórico de aprendizagem.
