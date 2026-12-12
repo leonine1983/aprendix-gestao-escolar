@@ -21,7 +21,7 @@ rpds-py==2026.9.1
 attrs==26.1.0
 oauthlib==4.0.1
 jwcrypto==1.6.2
-cryptography==51.0.0
+cryptography==51.0.1
 cffi==2.1.1
 pycparser==3.12
 requests==2.34.2
