@@ -6,7 +6,7 @@ django-otp==1.7.5
 segno==1.6.6
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
-django-oauth-toolkit==3.4.1
+django-oauth-toolkit==3.4.2
 redis==8.2.0
 # Dependências transitivas fixadas
 asgiref==3.13.0
