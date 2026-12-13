@@ -69,6 +69,12 @@ def test_api_sem_credencial_devolve_401(mundo):
         assert r.status_code == 401, f"{rota}: {r.status_code}"
 
 
+def _dono_da_pagina(mundo, rota):
+    if rota == "portal:boletim_aluno":
+        return mundo.conta_joao
+    return mundo.mae if rota == "portal:boletim_responsavel" else mundo.u.admin_a
+
+
 @pytest.mark.parametrize("rota", PORTAL_COM_OBJETO)
 def test_nomes_com_html_saem_escapados_em_todas_as_paginas(rota, mundo):
     from apps.estrutura_academica.models import Disciplina, Turma
@@ -83,7 +89,7 @@ def test_nomes_com_html_saem_escapados_em_todas_as_paginas(rota, mundo):
         Disciplina.objects.filter(pk=d.pk).update(nome=f"D{n}" + PAYLOAD)
     for n, e in enumerate(Estudante.objects.all()):
         Estudante.objects.filter(pk=e.pk).update(nome_completo=f"N{n}" + PAYLOAD)
-    usuario = mundo.mae if rota == "portal:boletim_responsavel" else mundo.u.admin_a
+    usuario = _dono_da_pagina(mundo, rota)
     r = logar(Client(), usuario).get(_url(mundo, rota))
     assert r.status_code == 200, f"{rota}: {r.status_code}"
     html = r.content.decode()
@@ -102,7 +108,7 @@ def test_painel_escapa_nomes_e_mostra_a_versao_escapada(mundo):
 
 @pytest.mark.parametrize("rota", PORTAL_COM_OBJETO)
 def test_paginas_sem_script_nem_manipulador_inline_e_com_csp(rota, mundo):
-    usuario = mundo.mae if rota == "portal:boletim_responsavel" else mundo.u.admin_a
+    usuario = _dono_da_pagina(mundo, rota)
     r = logar(Client(), usuario).get(_url(mundo, rota))
     assert r.status_code == 200
     html = r.content.decode()
@@ -116,7 +122,7 @@ def test_paginas_sem_script_nem_manipulador_inline_e_com_csp(rota, mundo):
 
 @pytest.mark.parametrize("rota", PORTAL_COM_OBJETO)
 def test_paginas_autenticadas_nao_sao_guardadas_em_cache_compartilhado(rota, mundo):
-    usuario = mundo.mae if rota == "portal:boletim_responsavel" else mundo.u.admin_a
+    usuario = _dono_da_pagina(mundo, rota)
     r = logar(Client(), usuario).get(_url(mundo, rota))
     cc = r.headers.get("Cache-Control", "")
     assert "public" not in cc, f"{rota}: {cc}"
