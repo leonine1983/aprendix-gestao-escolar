@@ -8,6 +8,8 @@ Estado: **aprovado** pelo responsável do projeto (diretriz executiva de 10/12/2
 4. **Etapas**: Educação Infantil, Ensino Fundamental — Anos Iniciais, Anos Finais e Ensino Médio, com faixas etárias de referência **configuráveis** por rede.
 5. **Métricas de aprendizagem**: domínio, evolução, retenção, autonomia e engajamento. XP/gamificação ficam em estruturas separadas e nunca entram como evidência de aprendizagem.
 
+> **Emenda 13/12/2026**: o responsável decidiu usar o **Gemini** (plano gratuito) como provedor inicial no lugar da OpenAI. O restante do item 1 vale igual. Riscos do plano gratuito (uso dos dados pelo provedor, menores de idade) em `docs/IA.md`.
+
 ## Ordem de execução
 Governança/segurança/infra → contas de alunos → IA → planejamento e comunicados → indicadores e relatórios → homologação.
 

@@ -258,3 +258,9 @@ OAUTH2_PROVIDER = {
 # Aprendix IA: desligada por padrão. Só existe o provedor "simulado" (nenhum real contratado).
 IA_HABILITADA = env_bool("IA_HABILITADA", False)
 IA_PROVEDOR = env("IA_PROVEDOR", "simulado")
+# Gemini (ADR 011): chave só por ambiente; modelo explícito (sem padrão, para não ficar defasado);
+# o plano precisa ser declarado: "gratuito" ou "pago" (ver docs/IA.md sobre dados e menores).
+GEMINI_API_KEY = env("GEMINI_API_KEY", "")
+GEMINI_MODELO = env("GEMINI_MODELO", "")
+GEMINI_PLANO = env("GEMINI_PLANO", "")
+GEMINI_ACEITA_GRATUITO_EM_PRODUCAO = env_bool("GEMINI_ACEITA_GRATUITO_EM_PRODUCAO", False)
