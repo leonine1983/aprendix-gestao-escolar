@@ -5,7 +5,10 @@
 - Provedor real implementado: **Gemini** (API REST, só pelo backend). O contrato é independente de fornecedor (`apps/ia/provedores.py`); trocar de provedor é adicionar uma classe e uma linha em `PROVEDORES`.
 - A diretriz de 10/12 apontava a OpenAI; em 13/12 o responsável decidiu usar o Gemini pelo plano gratuito. Um `ProvedorOpenAI` pode ser adicionado depois sem mudar o resto.
 
-## Configuração (somente variáveis de ambiente; nunca no repositório)
+## Painel da plataforma (recomendado)
+O superusuário (com MFA) configura tudo em **Painel → Plataforma → Aprendix IA** (`/plataforma/ia/`): ligar, provedor, modelo, plano, aceite do plano gratuito, chave e **testar conexão**. A configuração do painel vale sobre as variáveis abaixo. Para guardar a chave pelo painel, o servidor precisa de `SEGREDOS_CHAVES` (chave Fernet; gere com `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`). **Guarde essa chave mestra fora do banco e dos backups** — sem ela, a chave da API guardada vira ilegível e a IA para de funcionar (é só cadastrar a chave de novo). Depois de ligar aqui, o administrador de cada rede ainda habilita a IA na sua rede.
+
+## Configuração por variáveis de ambiente (alternativa; nunca no repositório)
 | Variável | Uso |
 |---|---|
 | `IA_HABILITADA` | chave global (padrão `false`) |

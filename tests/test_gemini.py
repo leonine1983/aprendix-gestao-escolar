@@ -99,6 +99,7 @@ def test_sem_chave_ou_modelo_nao_instancia():
             ProvedorGemini(chave, modelo)
 
 
+@pytest.mark.django_db
 def test_provedor_configurado_le_so_do_settings(settings):
     settings.IA_PROVEDOR, settings.GEMINI_API_KEY, settings.GEMINI_MODELO = "gemini", CHAVE, "m"
     p = provedores.provedor_configurado()

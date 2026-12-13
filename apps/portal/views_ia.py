@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
+from apps.ia import plataforma
 from apps.ia.models import Tipo
 from apps.ia.services import (
     IAIndisponivel,
@@ -100,4 +101,41 @@ def ia_rede(request, pk):
             "erro": erro,
             "salvo": request.GET.get("salvo") == "1",
         },
+    )
+
+
+@_logado
+@require_http_methods(["GET", "POST"])
+def plataforma_ia(request):
+    """Painel da plataforma (superusuário + MFA): provedor, modelo, plano, chave e teste."""
+    ctx = plataforma.situacao(request.user)  # 404 para quem não é superusuário
+    erro = aviso = None
+    if request.method == "POST":
+        acao = request.POST.get("acao", "salvar")
+        try:
+            if acao == "testar":
+                ok, aviso = plataforma.testar(request.user, request=request)
+                if not ok:
+                    erro, aviso = aviso, None
+            else:
+                p = request.POST
+                plataforma.salvar(
+                    request.user,
+                    habilitada="habilitada" in p,
+                    provedor=p.get("provedor", ""),
+                    modelo=p.get("modelo", ""),
+                    plano=p.get("plano", ""),
+                    aceita_gratuito="aceita_gratuito" in p,
+                    nova_chave=p.get("chave", ""),
+                    remover_chave="remover_chave" in p,
+                    request=request,
+                )
+                return redirect(f"{request.path}?salvo=1")
+        except ValidationError as exc:
+            erro = " ".join(exc.messages)
+        ctx = plataforma.situacao(request.user)
+    return render(
+        request,
+        "portal/plataforma_ia.html",
+        {**ctx, "erro": erro, "aviso": aviso, "salvo": request.GET.get("salvo") == "1"},
     )

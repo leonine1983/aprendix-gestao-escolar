@@ -260,6 +260,10 @@ IA_HABILITADA = env_bool("IA_HABILITADA", False)
 IA_PROVEDOR = env("IA_PROVEDOR", "simulado")
 # Gemini (ADR 011): chave só por ambiente; modelo explícito (sem padrão, para não ficar defasado);
 # o plano precisa ser declarado: "gratuito" ou "pago" (ver docs/IA.md sobre dados e menores).
+# Chave mestra (Fernet) que cifra segredos guardados no banco (chave de IA do painel). Gere com:
+#   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# Várias, separadas por vírgula (a primeira cifra; todas decifram) permitem rotação.
+SEGREDOS_CHAVES = env_list("SEGREDOS_CHAVES", [])
 GEMINI_API_KEY = env("GEMINI_API_KEY", "")
 GEMINI_MODELO = env("GEMINI_MODELO", "")
 GEMINI_PLANO = env("GEMINI_PLANO", "")
