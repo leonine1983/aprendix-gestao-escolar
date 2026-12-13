@@ -17,6 +17,20 @@
 </section>
 {% endif %}
 
+{% if minhas_matriculas %}
+<section aria-labelledby="h-meu">
+  <h2 id="h-meu">Meu boletim</h2>
+  <ul class="cartoes">
+    {% for m in minhas_matriculas %}
+    <li class="cartao">
+      <a href="{% url 'portal:boletim_aluno' m.pk %}"><strong>{{ m.turma.nome }}</strong></a>
+      <span class="suave">{{ m.turma.escola.nome }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if filhos %}
 <section aria-labelledby="h-filhos">
   <h2 id="h-filhos">Meus estudantes</h2>
@@ -65,7 +79,7 @@
 </section>
 {% endif %}
 
-{% if not turmas and not filhos and not redes and not escolas_indicadores and not escolas_ia %}
+{% if not turmas and not filhos and not minhas_matriculas and not redes and not escolas_indicadores and not escolas_ia %}
 <p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
 {% endif %}
 {% endblock %}

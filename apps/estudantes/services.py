@@ -118,3 +118,33 @@ def desassociar_conta_aluno(usuario, estudante_id, *, request=None):
         request=request,
     )
     return estudante
+
+
+def gerar_ativacao_aluno(usuario, estudante_id, *, request=None, via=None):
+    """Caminho do link de ativação da conta do aluno (só gestão). O token não é auditado."""
+    from apps.identidade.ativacao import caminho_de_ativacao
+
+    estudante = pol_estudantes.obter_estudante(usuario, estudante_id)
+    escola = estudante.escola_cadastro
+    if not policies.papeis_na_escola(usuario, escola) & policies.PAPEIS_GESTAO:
+        raise PermissionDenied
+    if estudante.conta_id is None:
+        raise ValidationError("O estudante não tem conta associada.")
+    registrar(
+        "estudante.ativacao_gerada",
+        "Estudante",
+        estudante.pk,
+        usuario=usuario,
+        escola_id=escola.pk,
+        contexto={
+            **(
+                {"acesso_privilegiado": True}
+                if policies.acesso_privilegiado(usuario, escola)
+                else {}
+            ),
+            **({"via": via} if via else {}),
+        }
+        or None,
+        request=request,
+    )
+    return caminho_de_ativacao(estudante.conta)

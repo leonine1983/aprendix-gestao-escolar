@@ -1,5 +1,12 @@
 # Changelog
 
+## Fase 11 — contas de aluno (2ª fatia: ativação e tela web)
+- Ativação de conta por link de uso único (`/conta/ativar/<uid>/<token>/`): token do Django com sal próprio, validade 72 h (`PASSWORD_RESET_TIMEOUT`), invalida ao definir a senha/entrar; validadores de senha; resposta única para link inválido/vencido/usado; CSRF; auditoria `conta.senha_definida` (sem token).
+- `gerar_ativacao_aluno` (só gestão) e comando `gerar_ativacao_aluno --estudante --gestor` (registra `via: comando`). Não há envio de e-mail (nenhum provedor configurado): o link é entregue em mãos pela escola.
+- Portal do aluno: seção "Meu boletim" no painel e `/aluno/boletim/<pk>/` (404 fora da própria matrícula; sem pareceres).
+- Restaurado `.env.example` (apagado por commit direto na `main`, o que quebrava `tests/test_dotenv.py`).
+- Testes: `tests/test_ativacao.py` (13), rotas do aluno no IDOR; 9 mutações mortas.
+
 ## Fase 11 — contas de aluno (1ª fatia: backend e API)
 - `Estudante.conta` (OneToOne, migration `estudantes.0002_estudante_conta`): login individual do estudante; um perfil por conta (não pode ter vínculo escolar, ser responsável, staff ou superusuária) e vice-versa.
 - Serviços `associar_conta_aluno` / `desassociar_conta_aluno` (só gestor da escola de cadastro ou admin da rede; auditados só com ids).
