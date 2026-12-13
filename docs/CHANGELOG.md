@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 11 — painel da plataforma para a IA
+- Tela `/plataforma/ia/` (só superusuário com MFA; os demais veem 404): ligar/desligar a IA na plataforma, provedor, modelo, plano, aceite dos riscos do plano gratuito, chave da API **somente de escrita** e botão "testar conexão" (texto fixo, sem dados de ninguém, intervalo mínimo de 10 s).
+- `ConfiguracaoPlataformaIA` (linha única; migration `ia.0002`): se existir, vale sobre as variáveis de ambiente. Chave cifrada com Fernet usando `SEGREDOS_CHAVES` (várias = rotação); nunca volta para a tela, nem para a auditoria (só "segredo_alterado"); sem `SEGREDOS_CHAVES` a chave não é gravada.
+- Validações no salvamento: Gemini exige modelo e plano; plano gratuito ligado exige aceite; provedor simulado só ligado em desenvolvimento; ligar sem chave é recusado.
+- Testes: `tests/test_painel_ia.py` (33), 12 mutações mortas.
+
 ## Fase 11 — IA com Gemini (etapa 3)
 - `ProvedorGemini` (REST, chave só em `GEMINI_API_KEY`, modelo em `GEMINI_MODELO`, timeouts, teto de saída e de resposta, sem retry, erros genéricos sem chave/corpo).
 - Produção recusa Gemini sem chave/modelo/plano declarado e **recusa plano gratuito sem aceite explícito** (`GEMINI_ACEITA_GRATUITO_EM_PRODUCAO`).

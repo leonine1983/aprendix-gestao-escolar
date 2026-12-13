@@ -10,6 +10,7 @@ urlpatterns = [
     path("guia/<int:numero>/", views.guia_licao, name="licao"),
     path("escolas/<int:pk>/indicadores/", views.indicadores, name="indicadores"),
     path("escolas/<int:pk>/ia/", views_ia.ia, name="ia"),
+    path("plataforma/ia/", views_ia.plataforma_ia, name="plataforma_ia"),
     path("redes/<int:pk>/ia/", views_ia.ia_rede, name="ia_rede"),
     path("turmas/<int:pk>/", views.turma, name="turma"),
     path("disciplinas/<int:pk>/frequencia/", views.frequencia, name="frequencia"),

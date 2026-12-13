@@ -14,7 +14,6 @@ Regras que este módulo impõe, todas testadas:
 import hashlib
 import re
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -27,6 +26,7 @@ from apps.indicadores.services import PAPEIS_QUE_VEEM, indicadores_da_escola
 from apps.instituicoes import policies
 from apps.instituicoes.models import Papel
 
+from . import plataforma
 from .models import ConfiguracaoIA, Estado, Sugestao, Tipo
 from .provedores import provedor_configurado
 
@@ -99,7 +99,7 @@ def situacao_da_ia(usuario, escola_id):
     if not papeis & PAPEIS_DE_PLANEJAMENTO:
         raise PermissionDenied
     habilitada = (
-        getattr(settings, "IA_HABILITADA", False)
+        plataforma.habilitada_globalmente()
         and ConfiguracaoIA.objects.filter(rede_id=escola.rede_id, habilitada=True).exists()
     )
     tipos = [(t.value, t.label) for t in Tipo if papeis & _papeis_do_tipo(t)]
@@ -149,7 +149,7 @@ def configurar_ia(usuario, rede_id, *, habilitada, limite_diario=None, request=N
 
 
 def solicitar(usuario, escola_id, tipo, pedido="", *, request=None):
-    if not getattr(settings, "IA_HABILITADA", False):
+    if not plataforma.habilitada_globalmente():
         raise PermissionDenied
     if tipo not in Tipo.values:
         raise ValidationError("Tipo de sugestão desconhecido.")

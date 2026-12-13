@@ -17,6 +17,13 @@
 </section>
 {% endif %}
 
+{% if user.is_superuser %}
+<section aria-labelledby="h-plat">
+  <h2 id="h-plat">Plataforma</h2>
+  <ul class="cartoes"><li class="cartao"><a href="{% url 'portal:plataforma_ia' %}"><strong>Aprendix IA — configuração global</strong></a></li></ul>
+</section>
+{% endif %}
+
 {% if minhas_matriculas %}
 <section aria-labelledby="h-meu">
   <h2 id="h-meu">Meu boletim</h2>

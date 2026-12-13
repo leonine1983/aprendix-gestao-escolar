@@ -10,7 +10,6 @@ import json
 from dataclasses import dataclass
 
 import requests
-from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 
@@ -102,11 +101,12 @@ PROVEDORES = {"simulado": ProvedorSimulado, "gemini": ProvedorGemini}
 
 
 def provedor_configurado():
-    nome = getattr(settings, "IA_PROVEDOR", "simulado")
-    if nome not in PROVEDORES:
-        raise ImproperlyConfigured(f"Provedor de IA desconhecido: {nome!r}.")
-    if nome == "gemini":
-        return ProvedorGemini(
-            getattr(settings, "GEMINI_API_KEY", ""), getattr(settings, "GEMINI_MODELO", "")
-        )
-    return PROVEDORES[nome]()
+    """Provedor efetivo: o do painel da plataforma, se houver, senão o do ambiente."""
+    from . import plataforma
+
+    e = plataforma.efetiva()
+    if e.provedor not in PROVEDORES:
+        raise ImproperlyConfigured(f"Provedor de IA desconhecido: {e.provedor!r}.")
+    if e.provedor == "gemini":
+        return ProvedorGemini(e.chave, e.modelo)
+    return PROVEDORES[e.provedor]()
