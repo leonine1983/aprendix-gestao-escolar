@@ -48,6 +48,7 @@ OBJETO = {
     "portal:parecer": ("matricula", None),
     "portal:boletim": ("matricula", None),
     "portal:boletim_responsavel": ("matricula", None),
+    "portal:boletim_aluno": ("matricula", None),
     # API v1
     "v1:prof_estudantes": ("grade", "professor"),
     "v1:prof_frequencia": ("grade", "professor"),
@@ -195,7 +196,7 @@ def test_quem_esta_fora_do_escopo_nunca_chega_ao_objeto(rota, mundo):
     }
     if chave in ("grade", "avaliacao", "matricula", "turma") and escopo != "responsavel":
         intrusos["professor_nao_atribuido"] = mundo.prof2
-    if escopo == "aluno":
+    if escopo == "aluno" or rota == "portal:boletim_aluno":
         intrusos["outro_aluno"] = mundo.conta_maria
     metodos = METODOS_API if escopo else METODOS_PORTAL
     for rotulo, usuario in intrusos.items():
@@ -229,6 +230,8 @@ def test_controle_positivo_o_id_usado_e_valido(rota, mundo):
         cliente = _cliente_api(mundo.conta_joao, "aluno")
     elif escopo == "responsavel":
         cliente = _cliente_api(mundo.mae, "responsavel")
+    elif rota == "portal:boletim_aluno":
+        cliente = _cliente_portal(mundo.conta_joao)
     elif rota == "portal:boletim_responsavel":
         cliente = _cliente_portal(mundo.mae)
     elif escopo == "perfil":

@@ -169,4 +169,5 @@ Confirmado por `tests/test_seguranca_web.py` (executado, 127 casos). Não verifi
 - Dados de menores: a conta só enxerga a própria matrícula (404 para qualquer outra); sem pareceres; sem listas de colegas; sem exportação.
 - Escopo OAuth `aluno` separado do `responsavel` e do `perfil`; token de um escopo não abre o outro (testado).
 - Associação de conta só por gestor/admin, auditada (ids). Um perfil por conta.
-- **Pendente**: ativação de conta/definição de senha pelo próprio aluno (depende de e-mail; hoje a conta precisa já existir), tela web do aluno, histórico de aprendizagem.
+- Ativação: link de uso único, 72 h, entregue em mãos (sem e-mail). O link é segredo: quem o tem define a senha. Não vai para auditoria nem para logs de query (está no caminho; o log de acesso não registra caminho completo — **não verificado** no proxy real).
+- **Pendente**: envio por e-mail (sem provedor), recuperação de senha autoatendida (hoje a gestão gera novo link), histórico de aprendizagem.

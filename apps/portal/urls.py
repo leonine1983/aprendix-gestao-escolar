@@ -28,5 +28,6 @@ urlpatterns = [
     path("disciplinas/<int:pk>/conceitos/", views.conceitos, name="conceitos"),
     path("matriculas/<int:pk>/parecer/", views.parecer, name="parecer"),
     path("boletim/<int:pk>/", views.boletim, name="boletim"),
+    path("aluno/boletim/<int:pk>/", views.boletim_aluno, name="boletim_aluno"),
     path("responsavel/boletim/<int:pk>/", views.boletim_responsavel, name="boletim_responsavel"),
 ]

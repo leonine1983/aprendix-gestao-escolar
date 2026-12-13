@@ -13,7 +13,11 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.avaliacao.boletim import boletim_da_matricula, boletim_do_responsavel
+from apps.avaliacao.boletim import (
+    boletim_da_matricula,
+    boletim_do_aluno,
+    boletim_do_responsavel,
+)
 from apps.avaliacao.configuracao import (
     _autorizar_escopo as _autorizar_escopo_modelo,
 )
@@ -147,6 +151,7 @@ def painel(request):
         {
             "turmas": acesso.turmas_da_equipe(request.user),
             "filhos": acesso.matriculas_do_responsavel(request.user),
+            "minhas_matriculas": acesso.matriculas_do_aluno(request.user),
             "redes": acesso.redes_administradas(request.user),
             "escolas_indicadores": acesso.escolas_com_indicadores(request.user),
             "escolas_ia": acesso.escolas_com_ia(request.user),
@@ -1003,6 +1008,16 @@ def boletim_responsavel(request, pk):
         request,
         "portal/boletim.html",
         {"b": _linhas(boletim_do_responsavel(request.user, pk, request=request)), "externo": True},
+    )
+
+
+@_logado
+@require_GET
+def boletim_aluno(request, pk):
+    return render(
+        request,
+        "portal/boletim.html",
+        {"b": _linhas(boletim_do_aluno(request.user, pk, request=request)), "externo": True},
     )
 
 

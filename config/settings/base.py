@@ -49,6 +49,8 @@ OTP_TOTP_ISSUER = "Aprendix"
 MFA_CODIGOS_DE_RECUPERACAO = 10
 
 # Login
+# Link de ativação/redefinição vale 72 h e só uma vez.
+PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT", 72 * 3600)
 LOGIN_URL = "identidade:entrar"
 LOGIN_REDIRECT_URL = "/painel/"
 LOGOUT_REDIRECT_URL = "identidade:entrar"

@@ -2,6 +2,7 @@
 
 from apps.avaliacao.configuracao import configuracao_da_rede
 from apps.estrutura_academica.models import Turma, TurmaDisciplina
+from apps.estudantes.policies import estudantes_do_aluno
 from apps.instituicoes import policies
 from apps.instituicoes.models import Papel
 from apps.matriculas.models import Matricula, Situacao
@@ -91,6 +92,16 @@ def escolas_com_ia(usuario):
     ]
     papeis = policies.papeis_por_escola(usuario, escolas)
     return [e for e in escolas if papeis[e.pk] & PAPEIS_DE_PLANEJAMENTO]
+
+
+def matriculas_do_aluno(usuario):
+    return list(
+        Matricula.objects.filter(
+            estudante__in=estudantes_do_aluno(usuario), situacao=Situacao.ATIVA
+        )
+        .select_related("estudante", "turma__escola")
+        .order_by("-ano_letivo__ano", "pk")
+    )
 
 
 def matriculas_do_responsavel(usuario):

@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Criar senha — Aprendix</title>
+  <link rel="stylesheet" href="{% static 'identidade/entrar.css' %}">
+</head>
+<body>
+  <main>
+    <h1>Criar senha</h1>
+    <p>Escolha uma senha para acessar o Aprendix. Este link só funciona uma vez.</p>
+    {% if form.errors %}
+      <div class="erro" role="alert">
+        <p>Não foi possível salvar a senha:</p>
+        <ul>{% for campo in form %}{% for e in campo.errors %}<li>{{ e }}</li>{% endfor %}{% endfor %}
+        {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <label for="id_new_password1">Nova senha</label>
+      <input type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required autofocus>
+      <label for="id_new_password2">Repita a senha</label>
+      <input type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required>
+      <button type="submit">Salvar senha</button>
+    </form>
+  </main>
+</body>
+</html>
