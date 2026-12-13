@@ -53,5 +53,17 @@ STORAGES = {
 SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 # Em produção a IA só liga com provedor real; o simulado devolve texto de mentira.
+if IA_HABILITADA and IA_PROVEDOR == "gemini":  # noqa: F405
+    if not (GEMINI_API_KEY and GEMINI_MODELO):  # noqa: F405
+        raise ImproperlyConfigured("IA com Gemini exige GEMINI_API_KEY e GEMINI_MODELO.")
+    if GEMINI_PLANO not in ("gratuito", "pago"):  # noqa: F405
+        raise ImproperlyConfigured("Declare GEMINI_PLANO como 'gratuito' ou 'pago'.")
+    if GEMINI_PLANO == "gratuito" and not GEMINI_ACEITA_GRATUITO_EM_PRODUCAO:  # noqa: F405
+        # Termos do plano gratuito: o Google usa o conteúdo para melhorar produtos, revisores
+        # humanos podem lê-lo e o cliente da API não pode ser acessível a menores de 18 anos.
+        raise ImproperlyConfigured(
+            "Gemini gratuito em produção exige GEMINI_ACEITA_GRATUITO_EM_PRODUCAO=true "
+            "depois de ler docs/IA.md (dados enviados e menores de idade)."
+        )
 if IA_HABILITADA and IA_PROVEDOR == "simulado":  # noqa: F405
     raise ImproperlyConfigured("IA_HABILITADA em produção exige um provedor real (ADR 009).")

@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 11 — IA com Gemini (etapa 3)
+- `ProvedorGemini` (REST, chave só em `GEMINI_API_KEY`, modelo em `GEMINI_MODELO`, timeouts, teto de saída e de resposta, sem retry, erros genéricos sem chave/corpo).
+- Produção recusa Gemini sem chave/modelo/plano declarado e **recusa plano gratuito sem aceite explícito** (`GEMINI_ACEITA_GRATUITO_EM_PRODUCAO`).
+- `docs/IA.md`: dados enviados, termos do plano gratuito (menores, uso de dados), riscos abertos.
+- Testes: `tests/test_gemini.py` (23), 10 mutações mortas. Nenhuma chamada real feita.
+
 ## Fase 11 — contas de aluno (2ª fatia: ativação e tela web)
 - Ativação de conta por link de uso único (`/conta/ativar/<uid>/<token>/`): token do Django com sal próprio, validade 72 h (`PASSWORD_RESET_TIMEOUT`), invalida ao definir a senha/entrar; validadores de senha; resposta única para link inválido/vencido/usado; CSRF; auditoria `conta.senha_definida` (sem token).
 - `gerar_ativacao_aluno` (só gestão) e comando `gerar_ativacao_aluno --estudante --gestor` (registra `via: comando`). Não há envio de e-mail (nenhum provedor configurado): o link é entregue em mãos pela escola.
