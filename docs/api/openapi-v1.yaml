@@ -5,6 +5,96 @@ info:
   description: Interface para aplicativos de professores e responsáveis. Contrato
     em evolução (ADR 010).
 paths:
+  /api/v1/aluno/comunicados/:
+    get:
+      operationId: aluno_comunicados_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Meus comunicados (escola e turma, matrículas ativas)
+      tags:
+      - aluno
+      security:
+      - oauth2:
+        - aluno
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comunicado'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/aluno/comunicados/{id}/leitura/:
+    post:
+      operationId: aluno_comunicados_leitura_create
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Confirmar leitura de um comunicado (idempotente)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - aluno
+      security:
+      - oauth2:
+        - aluno
+      - sessao: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/aluno/matriculas/:
     get:
       operationId: aluno_matriculas_list
@@ -1241,6 +1331,112 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
           description: ''
+  /api/v1/professor/disciplinas/{id}/planos/:
+    get:
+      operationId: professor_disciplinas_planos_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: 'Planos de aula da disciplina (titular: os seus, com rascunhos; coordenação/gestão:
+        só publicados)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plano'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+    post:
+      operationId: professor_disciplinas_planos_create
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Criar plano de aula (só o professor titular da disciplina)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanoNovoRequest'
+        required: true
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plano'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
   /api/v1/professor/disciplinas/{id}/recuperacao/:
     get:
       operationId: professor_disciplinas_recuperacao_retrieve
@@ -1474,6 +1670,248 @@ paths:
                 items:
                   $ref: '#/components/schemas/Pendencia'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/professor/planos/{id}/:
+    get:
+      operationId: professor_planos_retrieve
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Ler um plano (rascunho só o autor)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plano'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+    put:
+      operationId: professor_planos_update
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Editar plano (cria nova versão se algo mudou; só o autor titular)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanoEntradaRequest'
+        required: true
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plano'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/professor/planos/{id}/publicar/:
+    post:
+      operationId: professor_planos_publicar_create
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Publicar plano (idempotente; só o autor titular)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - professor
+      security:
+      - oauth2:
+        - professor
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plano'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/responsavel/comunicados/:
+    get:
+      operationId: responsavel_comunicados_list
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Comunicados dos estudantes sob minha responsabilidade
+      tags:
+      - responsavel
+      security:
+      - oauth2:
+        - responsavel
+      - sessao: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comunicado'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+          description: ''
+  /api/v1/responsavel/comunicados/{id}/leitura/:
+    post:
+      operationId: responsavel_comunicados_leitura_create
+      description: 'Base de toda view autenticada: exige MFA e nunca permite cache
+        de dados pessoais.'
+      summary: Confirmar leitura de um comunicado (idempotente)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - responsavel
+      security:
+      - oauth2:
+        - responsavel
+      - sessao: []
+      responses:
+        '204':
+          description: No response body
         '400':
           content:
             application/json:
@@ -1868,6 +2306,45 @@ components:
         * `tracos_sons_cores_formas` - tracos_sons_cores_formas
         * `escuta_fala_pensamento_imaginacao` - escuta_fala_pensamento_imaginacao
         * `espacos_tempos_quantidades` - espacos_tempos_quantidades
+    Comunicado:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        corpo:
+          type: string
+        escola:
+          type: string
+        turma:
+          type: string
+          nullable: true
+        versao:
+          type: integer
+        atualizado_em:
+          type: string
+          format: date-time
+        estado:
+          $ref: '#/components/schemas/ComunicadoEstadoEnum'
+      required:
+      - atualizado_em
+      - corpo
+      - escola
+      - estado
+      - id
+      - titulo
+      - versao
+    ComunicadoEstadoEnum:
+      enum:
+      - nova
+      - atualizada
+      - lida
+      type: string
+      description: |-
+        * `nova` - nova
+        * `atualizada` - atualizada
+        * `lida` - lida
     ConceitoDoEstudante:
       type: object
       properties:
@@ -2501,6 +2978,91 @@ components:
       - id
       - nome
       - ordem
+    Plano:
+      type: object
+      properties:
+        id:
+          type: integer
+        disciplina:
+          type: integer
+          description: Id da disciplina da turma.
+        data:
+          type: string
+          format: date
+        tema:
+          type: string
+        objetivos:
+          type: string
+        atividades:
+          type: string
+        estado:
+          $ref: '#/components/schemas/PlanoEstadoEnum'
+        versao:
+          type: integer
+        atualizado_em:
+          type: string
+          format: date-time
+      required:
+      - atividades
+      - atualizado_em
+      - data
+      - disciplina
+      - estado
+      - id
+      - objetivos
+      - tema
+      - versao
+    PlanoEntradaRequest:
+      type: object
+      properties:
+        data:
+          type: string
+          format: date
+        tema:
+          type: string
+          minLength: 1
+        objetivos:
+          type: string
+          minLength: 1
+        atividades:
+          type: string
+          minLength: 1
+      required:
+      - atividades
+      - data
+      - objetivos
+      - tema
+    PlanoEstadoEnum:
+      enum:
+      - rascunho
+      - publicado
+      type: string
+      description: |-
+        * `rascunho` - rascunho
+        * `publicado` - publicado
+    PlanoNovoRequest:
+      type: object
+      properties:
+        data:
+          type: string
+          format: date
+        tema:
+          type: string
+          minLength: 1
+        objetivos:
+          type: string
+          minLength: 1
+        atividades:
+          type: string
+          minLength: 1
+        publicar:
+          type: boolean
+          default: false
+      required:
+      - atividades
+      - data
+      - objetivos
+      - tema
     Recuperacao:
       type: object
       properties:

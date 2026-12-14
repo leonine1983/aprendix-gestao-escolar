@@ -114,6 +114,19 @@ def _auditar(acao, plano, usuario, request, **contexto):
     )
 
 
+def exigir_titular(usuario, grade_id):
+    """404 fora do escopo, 403 se não for o professor atribuído (a API chama antes de validar)."""
+    if not _e_titular(usuario, _grade_do_escopo(usuario, grade_id)):
+        raise PermissionDenied
+
+
+def exigir_autor(usuario, plano_id):
+    """404 se não puder ver o plano, 403 se não for o autor ainda titular."""
+    plano = _obter(usuario, plano_id)
+    if plano.autor_id != usuario.pk or not _e_titular(usuario, plano.grade):
+        raise PermissionDenied
+
+
 @transaction.atomic
 def criar(usuario, grade_id, data, tema, objetivos, atividades, *, publicar=False, request=None):
     grade = _grade_do_escopo(usuario, grade_id)

@@ -3,7 +3,7 @@ from drf_spectacular.views import SpectacularAPIView
 
 from apps.api.permissions import AutenticadoComMfa
 
-from . import aluno, professor, responsavel, views
+from . import aluno, comunicacao, professor, responsavel, views
 
 app_name = "v1"
 
@@ -106,5 +106,32 @@ urlpatterns = [
         "esquema/",
         SpectacularAPIView.as_view(permission_classes=[AutenticadoComMfa]),
         name="esquema",
+    ),
+    path("aluno/comunicados/", comunicacao.ComunicadosDoAluno.as_view(), name="aluno_comunicados"),
+    path(
+        "aluno/comunicados/<int:pk>/leitura/",
+        comunicacao.LeituraDoAluno.as_view(),
+        name="aluno_comunicado_leitura",
+    ),
+    path(
+        "responsavel/comunicados/",
+        comunicacao.ComunicadosDoResponsavel.as_view(),
+        name="resp_comunicados",
+    ),
+    path(
+        "responsavel/comunicados/<int:pk>/leitura/",
+        comunicacao.LeituraDoResponsavel.as_view(),
+        name="resp_comunicado_leitura",
+    ),
+    path(
+        "professor/disciplinas/<int:pk>/planos/",
+        comunicacao.PlanosDaDisciplina.as_view(),
+        name="prof_planos",
+    ),
+    path("professor/planos/<int:pk>/", comunicacao.PlanoDetalhe.as_view(), name="prof_plano"),
+    path(
+        "professor/planos/<int:pk>/publicar/",
+        comunicacao.PlanoPublicar.as_view(),
+        name="prof_plano_publicar",
     ),
 ]
