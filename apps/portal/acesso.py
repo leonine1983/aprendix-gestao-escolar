@@ -112,3 +112,10 @@ def matriculas_do_responsavel(usuario):
         .select_related("estudante", "turma__escola")
         .order_by("estudante__nome_completo")
     )
+
+
+def recebe_comunicados(usuario):
+    """Conta de aluno ou de responsável com estudante vinculado (vê a caixa de comunicados)."""
+    from apps.comunicados.services import estudantes_da_conta
+
+    return bool(estudantes_da_conta(usuario))

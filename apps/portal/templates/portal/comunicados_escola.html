@@ -1,0 +1,25 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Comunicados{% endblock %}
+{% block conteudo %}
+<h1>Comunicados — {{ escola.nome }}</h1>
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+<h2>Novo comunicado</h2>
+<form method="post">
+  {% csrf_token %}
+  <label for="id_titulo">Título (até 120 caracteres)</label>
+  <input id="id_titulo" name="titulo" maxlength="120" required value="{{ valores.titulo }}">
+  <label for="id_turma">Destino</label>
+  <select id="id_turma" name="turma">
+    <option value="">Escola toda</option>
+    {% for t in turmas %}<option value="{{ t.pk }}"{% if valores.turma == t.pk|stringformat:"s" %} selected{% endif %}>{{ t.nome }}</option>{% endfor %}
+  </select>
+  <label for="id_corpo">Mensagem (até 5000 caracteres, texto simples)</label>
+  <textarea id="id_corpo" name="corpo" rows="6" maxlength="5000" required>{{ valores.corpo }}</textarea>
+  <p><button type="submit" class="primario">Publicar</button></p>
+</form>
+<h2>Publicados</h2>
+{% for c in comunicados %}
+<p><a href="{% url 'portal:comunicado' c.pk %}">{{ c.titulo }}</a>
+  <span class="suave">— {% if c.turma %}{{ c.turma.nome }}{% else %}escola toda{% endif %}, versão {{ c.versao }}, {{ c.criado_em|date:"d/m/Y H:i" }}</span></p>
+{% empty %}<p class="vazio">Nenhum comunicado.</p>{% endfor %}
+{% endblock %}

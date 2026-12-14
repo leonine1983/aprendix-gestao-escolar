@@ -155,6 +155,8 @@ def painel(request):
             "redes": acesso.redes_administradas(request.user),
             "escolas_indicadores": acesso.escolas_com_indicadores(request.user),
             "escolas_ia": acesso.escolas_com_ia(request.user),
+            "escolas_comunicados": policies.escolas_acessiveis(request.user).order_by("nome")[:50],
+            "recebe_comunicados": acesso.recebe_comunicados(request.user),
         },
     )
 

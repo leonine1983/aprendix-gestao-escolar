@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 11 — comunicados (etapa 4a)
+- App `comunicados`: `Comunicado` (escola toda ou uma turma), versões imutáveis (`ComunicadoVersao`), confirmação de leitura por conta (`LeituraComunicado`, vale pela versão lida: edição volta a "atualizada"). Migration `comunicados.0001`.
+- Quem publica: gestão/secretaria/coordenação (escola ou turma); professor só para turmas em que leciona. Editar/arquivar/acompanhar: autor (enquanto ainda puder publicar) ou equipe gestora da escola. Fora do escopo: 404; papel insuficiente: 403; MFA pendente barra a equipe.
+- Quem recebe: alunos e responsáveis com matrícula ATIVA (escola ou turma); arquivado some. Texto é sempre simples e escapado; auditoria só com ids e tamanhos.
+- Telas: `/escolas/<id>/comunicados/`, `/comunicados/<id>/` (editar, arquivar, histórico, quem confirmou — até 500 linhas), `/caixa/comunicados/` e confirmação POST; atalhos no painel.
+- Testes: `tests/test_comunicados.py` (40), rotas no IDOR/CSRF em lote; 10 mutações mortas. API v1 de comunicados: pendente.
+
+
 ## Fase 11 — painel da plataforma para a IA
 - Tela `/plataforma/ia/` (só superusuário com MFA; os demais veem 404): ligar/desligar a IA na plataforma, provedor, modelo, plano, aceite dos riscos do plano gratuito, chave da API **somente de escrita** e botão "testar conexão" (texto fixo, sem dados de ninguém, intervalo mínimo de 10 s).
 - `ConfiguracaoPlataformaIA` (linha única; migration `ia.0002`): se existir, vale sobre as variáveis de ambiente. Chave cifrada com Fernet usando `SEGREDOS_CHAVES` (várias = rotação); nunca volta para a tela, nem para a auditoria (só "segredo_alterado"); sem `SEGREDOS_CHAVES` a chave não é gravada.

@@ -38,6 +38,24 @@
 </section>
 {% endif %}
 
+{% if recebe_comunicados %}
+<section aria-labelledby="h-com">
+  <h2 id="h-com">Comunicados</h2>
+  <ul class="cartoes"><li class="cartao"><a href="{% url 'portal:caixa_comunicados' %}"><strong>Ver comunicados</strong></a></li></ul>
+</section>
+{% endif %}
+
+{% if escolas_comunicados %}
+<section aria-labelledby="h-comesc">
+  <h2 id="h-comesc">Comunicados da escola</h2>
+  <ul class="cartoes">
+    {% for e in escolas_comunicados %}
+    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:comunicados_escola' e.pk %}">Comunicados</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if filhos %}
 <section aria-labelledby="h-filhos">
   <h2 id="h-filhos">Meus estudantes</h2>
