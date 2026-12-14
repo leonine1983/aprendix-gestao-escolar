@@ -25,7 +25,9 @@ from tests.test_seguranca_rotas import OBJETO, mundo  # noqa: F401
 pytestmark = pytest.mark.django_db
 
 PAYLOAD = "<script>alert(1)</script>"
-PORTAL_COM_OBJETO = sorted(r for r in OBJETO if r.startswith("portal:"))
+SO_POST = {"portal:confirmar_comunicado"}  # GET devolve 405; coberto em test_comunicados
+PORTAL_COM_OBJETO = sorted(r for r in OBJETO if r.startswith("portal:") and r not in SO_POST)
+PORTAL_POST = sorted(r for r in OBJETO if r.startswith("portal:"))
 API_COM_OBJETO = sorted(r for r in OBJETO if r.startswith("v1:"))
 
 
@@ -34,7 +36,7 @@ def _url(mundo, rota):
     return reverse(rota, args=[mundo.ids[chave]])
 
 
-@pytest.mark.parametrize("rota", PORTAL_COM_OBJETO)
+@pytest.mark.parametrize("rota", PORTAL_POST)
 def test_post_sem_token_csrf_e_recusado_e_nada_muda(rota, mundo):
     cliente = logar(Client(enforce_csrf_checks=True), mundo.u.admin_a)
     antes = RegistroAuditoria.objects.count()
@@ -43,7 +45,7 @@ def test_post_sem_token_csrf_e_recusado_e_nada_muda(rota, mundo):
     assert RegistroAuditoria.objects.count() == antes, f"{rota}: gravou auditoria sem CSRF"
 
 
-@pytest.mark.parametrize("rota", PORTAL_COM_OBJETO)
+@pytest.mark.parametrize("rota", PORTAL_POST)
 def test_post_com_token_csrf_errado_e_recusado(rota, mundo):
     cliente = logar(Client(enforce_csrf_checks=True), mundo.u.admin_a)
     cliente.get(reverse("portal:painel"))

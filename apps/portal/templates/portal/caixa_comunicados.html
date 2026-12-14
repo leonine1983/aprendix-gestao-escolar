@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Comunicados{% endblock %}
+{% block conteudo %}
+<h1>Comunicados</h1>
+{% for c, estado in itens %}
+<article>
+  <h2>{{ c.titulo }}</h2>
+  <p class="suave">{{ c.escola.nome }}{% if c.turma %} · {{ c.turma.nome }}{% endif %} · {{ c.atualizado_em|date:"d/m/Y H:i" }}
+    {% if estado == "nova" %}· <strong>Nova</strong>{% elif estado == "atualizada" %}· <strong>Atualizada</strong>{% else %}· Lida{% endif %}</p>
+  <div class="texto">{{ c.corpo }}</div>
+  {% if estado != "lida" %}
+  <form method="post" action="{% url 'portal:confirmar_comunicado' c.pk %}">{% csrf_token %}<button type="submit" class="primario">Confirmar leitura</button></form>
+  {% endif %}
+</article>
+{% empty %}<p class="vazio">Nenhum comunicado.</p>{% endfor %}
+{% endblock %}

@@ -171,3 +171,8 @@ Confirmado por `tests/test_seguranca_web.py` (executado, 127 casos). Não verifi
 - Associação de conta só por gestor/admin, auditada (ids). Um perfil por conta.
 - Ativação: link de uso único, 72 h, entregue em mãos (sem e-mail). O link é segredo: quem o tem define a senha. Não vai para auditoria nem para logs de query (está no caminho; o log de acesso não registra caminho completo — **não verificado** no proxy real).
 - **Pendente**: envio por e-mail (sem provedor), recuperação de senha autoatendida (hoje a gestão gera novo link), histórico de aprendizagem.
+
+## Comunicados (Fase 11, etapa 4a)
+- Autorização no serviço, por escola/turma/papel; destinatário só enxerga o que recebe (matrícula ativa); IDs de outra escola/rede dão 404.
+- Versões imutáveis (save/delete bloqueados) = histórico confiável; confirmação de leitura única por conta (constraint) e idempotente.
+- Corpo em texto simples, escapado na tela; auditoria sem o conteúdo. Pendente: API v1 para apps, notificações push/e-mail (sem provedor), anexos (não suportados de propósito).

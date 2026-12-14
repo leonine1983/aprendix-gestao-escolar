@@ -72,3 +72,5 @@ nav a { margin-right: 1rem; }
 input[type=checkbox] { width: 24px; height: 24px; flex-shrink: 0; }
 form > p > label { display: block; margin-bottom: .25rem; }
 .rascunho { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+.texto { white-space: pre-wrap; overflow-wrap: anywhere; }

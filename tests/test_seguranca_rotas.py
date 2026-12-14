@@ -30,6 +30,9 @@ OBJETO = {
     "portal:indicadores": ("escola", None),
     "portal:ia": ("escola", None),
     "portal:ia_rede": ("rede", None),
+    "portal:comunicados_escola": ("escola", None),
+    "portal:comunicado": ("comunicado", None),
+    "portal:confirmar_comunicado": ("comunicado", None),  # só POST
     "portal:turma": ("turma", None),
     "portal:frequencia": ("grade", None),
     "portal:notas": ("grade", None),
@@ -72,7 +75,7 @@ OBJETO = {
 }
 # Rotas sem objeto de terceiros (listam só o que é do próprio usuário) ou públicas por desenho.
 SEM_OBJETO = {
-    "portal:painel", "portal:plataforma_ia", "portal:guia", "portal:licao", "v1:saude", "v1:perfil", "v1:esquema",
+    "portal:painel", "portal:plataforma_ia", "portal:caixa_comunicados", "portal:guia", "portal:licao", "v1:saude", "v1:perfil", "v1:esquema",
     "v1:prof_disciplinas", "v1:prof_pendencias", "v1:resp_estudantes", "v1:aplicativos",
     "v1:aluno_matriculas",
 }  # fmt: skip
@@ -149,7 +152,11 @@ def mundo(bo, pa):  # noqa: F811
     bo.conta_maria = Usuario.objects.create_user(email="maria.rotas@exemplo.invalid")
     associar_conta_aluno(bo.u.gestor_a1, bo.joao.pk, bo.conta_joao.pk)
     associar_conta_aluno(bo.u.gestor_a1, bo.maria.pk, bo.conta_maria.pk)
+    from apps.comunicados.services import publicar
+
+    comunicado = publicar(bo.u.gestor_a1, bo.a1.pk, "Aviso", "Texto do aviso.")
     bo.ids = {
+        "comunicado": comunicado.pk,
         "escola": bo.a1.pk,
         "rede": bo.rede_a.pk,
         "turma": bo.t_a1.pk,
