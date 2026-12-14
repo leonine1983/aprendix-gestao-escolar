@@ -104,6 +104,7 @@ from apps.indicadores.services import indicadores_da_escola
 from apps.instituicoes import policies
 from apps.instituicoes.models import Escola, Rede
 from apps.matriculas.models import Matricula
+from apps.planejamento.services import PAPEIS_LEITORES
 
 from . import acesso, guia
 
@@ -211,6 +212,7 @@ def turma(request, pk):
             g.pode_frequencia = True
         except PermissionDenied:
             g.pode_frequencia = False
+        g.pode_planos = g.professor_id == request.user.pk or bool(papeis & PAPEIS_LEITORES)
         grades.append(g)
     return render(
         request,

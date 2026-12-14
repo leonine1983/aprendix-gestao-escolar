@@ -32,6 +32,9 @@ OBJETO = {
     "portal:ia_rede": ("rede", None),
     "portal:comunicados_escola": ("escola", None),
     "portal:comunicado": ("comunicado", None),
+    "portal:planos_disciplina": ("grade", None),
+    "portal:plano": ("plano", None),
+    "portal:planejamento_escola": ("escola", None),
     "portal:confirmar_comunicado": ("comunicado", None),  # só POST
     "portal:turma": ("turma", None),
     "portal:frequencia": ("grade", None),
@@ -155,8 +158,22 @@ def mundo(bo, pa):  # noqa: F811
     from apps.comunicados.services import publicar
 
     comunicado = publicar(bo.u.gestor_a1, bo.a1.pk, "Aviso", "Texto do aviso.")
+    from datetime import date
+
+    from apps.planejamento.services import criar as criar_plano
+
+    plano = criar_plano(
+        bo.u.prof_a1,
+        bo.g_mat.pk,
+        date(2026, 5, 4),
+        "Tema",
+        "Objetivos",
+        "Atividades",
+        publicar=True,
+    )
     bo.ids = {
         "comunicado": comunicado.pk,
+        "plano": plano.pk,
         "escola": bo.a1.pk,
         "rede": bo.rede_a.pk,
         "turma": bo.t_a1.pk,

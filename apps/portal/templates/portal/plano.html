@@ -1,0 +1,32 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Plano de aula{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:planos_disciplina' p.grade_id %}">← Planos de {{ p.grade.disciplina.nome }}</a></p>
+<h1>{{ p.tema }}</h1>
+<p class="suave">{{ p.grade.turma.nome }} · {{ p.data|date:"d/m/Y" }} · {{ p.get_estado_display }} · versão {{ p.versao }}</p>
+<h2>Objetivos</h2>
+<div class="texto">{{ p.objetivos }}</div>
+<h2>Atividades</h2>
+<div class="texto">{{ p.atividades }}</div>
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+{% if autor %}
+<h2>Editar</h2>
+<form method="post">
+  {% csrf_token %}
+  <label for="id_data">Data da aula</label>
+  <input id="id_data" name="data" type="date" required value="{{ p.data|date:'Y-m-d' }}">
+  <label for="id_tema">Tema</label>
+  <input id="id_tema" name="tema" maxlength="120" required value="{{ p.tema }}">
+  <label for="id_objetivos">Objetivos</label>
+  <textarea id="id_objetivos" name="objetivos" rows="4" maxlength="2000" required>{{ p.objetivos }}</textarea>
+  <label for="id_atividades">Atividades</label>
+  <textarea id="id_atividades" name="atividades" rows="6" maxlength="3000" required>{{ p.atividades }}</textarea>
+  <p><button type="submit" class="primario">Salvar nova versão</button></p>
+</form>
+{% if p.estado == "rascunho" %}
+<form method="post">{% csrf_token %}<input type="hidden" name="acao" value="publicar"><button type="submit">Publicar</button></form>
+{% endif %}
+{% endif %}
+<h2>Histórico de versões</h2>
+{% for v in versoes %}<details><summary>Versão {{ v.numero }} — {{ v.criado_em|date:"d/m/Y H:i" }}</summary><p><strong>{{ v.tema }}</strong> ({{ v.data|date:"d/m/Y" }})</p><div class="texto">{{ v.objetivos }}</div><div class="texto">{{ v.atividades }}</div></details>{% endfor %}
+{% endblock %}

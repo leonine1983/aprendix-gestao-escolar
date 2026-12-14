@@ -176,3 +176,7 @@ Confirmado por `tests/test_seguranca_web.py` (executado, 127 casos). Não verifi
 - Autorização no serviço, por escola/turma/papel; destinatário só enxerga o que recebe (matrícula ativa); IDs de outra escola/rede dão 404.
 - Versões imutáveis (save/delete bloqueados) = histórico confiável; confirmação de leitura única por conta (constraint) e idempotente.
 - Corpo em texto simples, escapado na tela; auditoria sem o conteúdo. Pendente: API v1 para apps, notificações push/e-mail (sem provedor), anexos (não suportados de propósito).
+
+## Planejamento pedagógico (Fase 11, etapa 4b)
+- Autoria exclusiva do professor titular; gestão lê, não assina. Rascunho privado ao autor (404 para os demais, sem revelar existência). Versões imutáveis (save/delete bloqueados) formam o histórico; texto simples escapado; auditoria sem conteúdo.
+- Pendente: API v1 para apps; definir se alunos/responsáveis verão planos publicados (hoje não).

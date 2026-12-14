@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_comunicados, views_ia
+from . import views, views_comunicados, views_ia, views_planejamento
 
 app_name = "portal"
 
@@ -21,6 +21,17 @@ urlpatterns = [
         "caixa/comunicados/<int:pk>/confirmar/",
         views_comunicados.confirmar_comunicado,
         name="confirmar_comunicado",
+    ),
+    path(
+        "disciplinas/<int:pk>/planos/",
+        views_planejamento.planos_disciplina,
+        name="planos_disciplina",
+    ),
+    path("planos/<int:pk>/", views_planejamento.plano, name="plano"),
+    path(
+        "escolas/<int:pk>/planejamento/",
+        views_planejamento.planejamento_escola,
+        name="planejamento_escola",
     ),
     path("plataforma/ia/", views_ia.plataforma_ia, name="plataforma_ia"),
     path("redes/<int:pk>/ia/", views_ia.ia_rede, name="ia_rede"),

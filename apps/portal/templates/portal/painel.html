@@ -50,7 +50,7 @@
   <h2 id="h-comesc">Comunicados da escola</h2>
   <ul class="cartoes">
     {% for e in escolas_comunicados %}
-    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:comunicados_escola' e.pk %}">Comunicados</a></li>
+    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:comunicados_escola' e.pk %}">Comunicados</a> <a href="{% url 'portal:planejamento_escola' e.pk %}">Planejamento</a></li>
     {% endfor %}
   </ul>
 </section>

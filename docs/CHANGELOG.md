@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 11 — planejamento pedagógico (etapa 4b)
+- App `planejamento` (migration `0001`): `PlanoDeAula` (disciplina da turma, data dentro do ano letivo, tema, objetivos, atividades, rascunho/publicado) e `PlanoVersao` (imutável; cada edição real cria versão).
+- Escreve (criar/editar/publicar) só o professor atribuído à disciplina, e só o autor enquanto ainda for o titular. Rascunho: só o autor vê. Publicado: autor, coordenador, gestor e administrador da escola; secretaria, outros professores, alunos e responsáveis não veem (404). Outra escola/rede: 404; MFA pendente: 403.
+- Telas: `/disciplinas/<id>/planos/`, `/planos/<id>/`, `/escolas/<id>/planejamento/` (publicados, filtro de datas, 200 linhas); link "Planos de aula" na turma e atalho no painel.
+- Auditoria só com ids/estado/versão. Testes: `tests/test_planejamento.py` (33) + rotas no IDOR/CSRF/XSS em lote; 11 mutações mortas. Pendente: API v1, vínculo com calendário/avaliações, compartilhamento com aluno.
+
 ## Fase 11 — comunicados (etapa 4a)
 - App `comunicados`: `Comunicado` (escola toda ou uma turma), versões imutáveis (`ComunicadoVersao`), confirmação de leitura por conta (`LeituraComunicado`, vale pela versão lida: edição volta a "atualizada"). Migration `comunicados.0001`.
 - Quem publica: gestão/secretaria/coordenação (escola ou turma); professor só para turmas em que leciona. Editar/arquivar/acompanhar: autor (enquanto ainda puder publicar) ou equipe gestora da escola. Fora do escopo: 404; papel insuficiente: 403; MFA pendente barra a equipe.
