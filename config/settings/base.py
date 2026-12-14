@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.indicadores",  # indicadores de gestão (só leitura, sem modelos)
     "apps.ia",  # Aprendix IA: rascunhos com revisão humana (ADR 009)
     "apps.comunicados",  # avisos por escola/turma com histórico e confirmação de leitura
+    "apps.planejamento",  # planos de aula por disciplina, com versões e rascunho privado
     "apps.portal",
     "apps.integracoes",  # RH e Merenda por API; sem modelos
     "apps.api",  # interface para aplicativos; depende de todos os anteriores

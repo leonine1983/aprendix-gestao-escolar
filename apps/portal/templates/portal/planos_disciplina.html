@@ -1,0 +1,29 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Planos de aula{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'portal:turma' grade.turma_id %}">← {{ grade.turma.nome }}</a></p>
+<h1>Planos de aula — {{ grade.disciplina.nome }}</h1>
+{% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+{% if pode_criar %}
+<h2>Novo plano</h2>
+<form method="post">
+  {% csrf_token %}
+  <label for="id_data">Data da aula</label>
+  <input id="id_data" name="data" type="date" required value="{{ valores.data }}">
+  <label for="id_tema">Tema (até 120 caracteres)</label>
+  <input id="id_tema" name="tema" maxlength="120" required value="{{ valores.tema }}">
+  <label for="id_objetivos">Objetivos (até 2000 caracteres)</label>
+  <textarea id="id_objetivos" name="objetivos" rows="4" maxlength="2000" required>{{ valores.objetivos }}</textarea>
+  <label for="id_atividades">Atividades (até 3000 caracteres)</label>
+  <textarea id="id_atividades" name="atividades" rows="6" maxlength="3000" required>{{ valores.atividades }}</textarea>
+  <p class="suave">Rascunho só você vê; publicado fica visível à coordenação e à gestão.</p>
+  <p><button type="submit" name="acao" value="rascunho">Salvar rascunho</button>
+     <button type="submit" name="acao" value="publicar" class="primario">Publicar</button></p>
+</form>
+{% endif %}
+<h2>Planos</h2>
+{% for p in planos %}
+<p><a href="{% url 'portal:plano' p.pk %}">{{ p.data|date:"d/m/Y" }} — {{ p.tema }}</a>
+  <span class="suave">({{ p.get_estado_display }}, versão {{ p.versao }})</span></p>
+{% empty %}<p class="vazio">Nenhum plano.</p>{% endfor %}
+{% endblock %}
