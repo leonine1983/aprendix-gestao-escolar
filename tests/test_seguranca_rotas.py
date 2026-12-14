@@ -75,12 +75,17 @@ OBJETO = {
     "v1:aluno_frequencia": ("matricula", "aluno"),
     "v1:aluno_calendario": ("matricula", "aluno"),
     "v1:aplicativo": ("aplicativo", "perfil"),
+    "v1:aluno_comunicado_leitura": ("comunicado", "aluno"),
+    "v1:resp_comunicado_leitura": ("comunicado", "responsavel"),
+    "v1:prof_planos": ("grade", "professor"),
+    "v1:prof_plano": ("plano", "professor"),
+    "v1:prof_plano_publicar": ("plano", "professor"),
 }
 # Rotas sem objeto de terceiros (listam só o que é do próprio usuário) ou públicas por desenho.
 SEM_OBJETO = {
     "portal:painel", "portal:plataforma_ia", "portal:caixa_comunicados", "portal:guia", "portal:licao", "v1:saude", "v1:perfil", "v1:esquema",
     "v1:prof_disciplinas", "v1:prof_pendencias", "v1:resp_estudantes", "v1:aplicativos",
-    "v1:aluno_matriculas",
+    "v1:aluno_matriculas", "v1:aluno_comunicados", "v1:resp_comunicados",
 }  # fmt: skip
 OUTRAS_APPS = {"identidade", "instituicoes", "oauth2_provider"}  # cobertas por testes próprios
 
@@ -218,9 +223,9 @@ def test_quem_esta_fora_do_escopo_nunca_chega_ao_objeto(rota, mundo):
         "gestor_de_outra_escola": mundo.gestor_a2,
         "sem_vinculo": verificar(mundo.u.sem_vinculo),
     }
-    if chave in ("grade", "avaliacao", "matricula", "turma") and escopo != "responsavel":
+    if chave in ("grade", "avaliacao", "matricula", "turma", "plano") and escopo != "responsavel":
         intrusos["professor_nao_atribuido"] = mundo.prof2
-    if escopo == "aluno" or rota == "portal:boletim_aluno":
+    if (escopo == "aluno" and chave != "comunicado") or rota == "portal:boletim_aluno":
         intrusos["outro_aluno"] = mundo.conta_maria
     metodos = METODOS_API if escopo else METODOS_PORTAL
     for rotulo, usuario in intrusos.items():

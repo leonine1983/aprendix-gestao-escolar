@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 11 — API v1 de comunicados e planejamento
+- Aluno: `GET /api/v1/aluno/comunicados/`, `POST /api/v1/aluno/comunicados/<id>/leitura/` (204, idempotente). Responsável: equivalentes em `/api/v1/responsavel/comunicados/`. Estado por conta: nova/atualizada/lida; só matrículas ativas; quem não recebe vê lista vazia e 404 ao confirmar.
+- Professor: `GET|POST /api/v1/professor/disciplinas/<id>/planos/`, `GET|PUT /api/v1/professor/planos/<id>/`, `POST /api/v1/professor/planos/<id>/publicar/`. Autoriza (404/403) ANTES de validar o corpo (`exigir_titular`/`exigir_autor`).
+- OpenAPI regenerado; testes `tests/test_api_comunicacao.py` (15), rotas no IDOR/CSRF em lote; 8 mutações mortas. Suíte PG: 2030 passed, 4 skipped.
+
 ## Fase 11 — planejamento pedagógico (etapa 4b)
 - App `planejamento` (migration `0001`): `PlanoDeAula` (disciplina da turma, data dentro do ano letivo, tema, objetivos, atividades, rascunho/publicado) e `PlanoVersao` (imutável; cada edição real cria versão).
 - Escreve (criar/editar/publicar) só o professor atribuído à disciplina, e só o autor enquanto ainda for o titular. Rascunho: só o autor vê. Publicado: autor, coordenador, gestor e administrador da escola; secretaria, outros professores, alunos e responsáveis não veem (404). Outra escola/rede: 404; MFA pendente: 403.
