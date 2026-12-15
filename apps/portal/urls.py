@@ -5,6 +5,7 @@ from . import views, views_comunicados, views_ia, views_planejamento
 app_name = "portal"
 
 urlpatterns = [
+    path("", views.inicio, name="inicio"),
     path("painel/", views.painel, name="painel"),
     path("guia/", views.guia_indice, name="guia"),
     path("guia/<int:numero>/", views.guia_licao, name="licao"),

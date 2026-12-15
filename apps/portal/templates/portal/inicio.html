@@ -1,0 +1,133 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Aprendix: matrículas, frequência, notas, planos de aula e comunicados da escola em um só lugar, com acesso separado para gestão, professores, estudantes e responsáveis.">
+  <title>Aprendix — gestão escolar</title>
+  <link rel="stylesheet" href="{% static 'portal/inicio.css' %}">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <a class="marca" href="{% url 'portal:inicio' %}">Aprendix</a>
+    <nav aria-label="Principal">
+      <a href="#perfis">Quem usa</a>
+      <a href="#recursos">O que faz</a>
+      <a href="#cuidado">Dados dos estudantes</a>
+      <a class="botao pequeno" href="{% url 'identidade:entrar' %}">Entrar</a>
+    </nav>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <section class="capa" aria-labelledby="titulo">
+      <div class="capa-texto">
+        <h1 id="titulo">A rotina da escola, num só caderno digital.</h1>
+        <p class="lead">Matrícula, frequência, notas, planos de aula e comunicados. Cada pessoa vê só o que é dela.</p>
+        <p class="acoes">
+          <a class="botao" href="{% url 'identidade:entrar' %}">Entrar</a>
+          <a class="link" href="#perfis">Ver quem usa e para quê</a>
+        </p>
+        <p class="nota">Ainda não tem acesso? A secretaria da sua escola cria a sua conta.</p>
+      </div>
+
+      <figure class="diario">
+        <div class="rolagem">
+        <table>
+          <caption>Diário de classe — 5º ano A, matemática</caption>
+          <thead>
+            <tr>
+              <th scope="col">Estudante</th>
+              <th scope="col"><abbr title="Segunda-feira">Seg</abbr></th>
+              <th scope="col"><abbr title="Terça-feira">Ter</abbr></th>
+              <th scope="col"><abbr title="Quarta-feira">Qua</abbr></th>
+              <th scope="col"><abbr title="Quinta-feira">Qui</abbr></th>
+              <th scope="col"><abbr title="Sexta-feira">Sex</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Ana Exemplo</th>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Bruno Exemplo</th>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-f">F<span class="sr"> falta</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Carla Exemplo</th>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+              <td><span class="marca-f">F<span class="sr"> falta</span></span></td>
+              <td><span class="marca-f">F<span class="sr"> falta</span></span></td>
+              <td><span class="marca-p">P<span class="sr"> presente</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <figcaption>Exemplo com nomes fictícios. P presente, F falta.</figcaption>
+      </figure>
+    </section>
+
+    <section id="perfis" class="bloco" aria-labelledby="t-perfis">
+      <h2 id="t-perfis">Cada pessoa abre o Aprendix numa página diferente</h2>
+      <dl class="perfis">
+        <div>
+          <dt>Gestão</dt>
+          <dd>Acompanha matrículas, presença e resultados da escola ou da rede, com indicadores que explicam como foram calculados.</dd>
+        </div>
+        <div>
+          <dt>Professor</dt>
+          <dd>Lança frequência e notas, planeja aulas e avisa as turmas, sem repetir a mesma informação em vários lugares.</dd>
+        </div>
+        <div>
+          <dt>Estudante</dt>
+          <dd>Vê o boletim e os comunicados da própria matrícula, e só dela.</dd>
+        </div>
+        <div>
+          <dt>Responsável</dt>
+          <dd>Acompanha os estudantes sob sua responsabilidade e confirma a leitura dos comunicados.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="recursos" class="bloco" aria-labelledby="t-recursos">
+      <h2 id="t-recursos">O que o Aprendix faz hoje</h2>
+      <ul class="lista">
+        <li><strong>Matrículas e turmas.</strong> Cada estudante em uma turma ativa por ano letivo.</li>
+        <li><strong>Frequência aula a aula.</strong> Com histórico de quem alterou e quando.</li>
+        <li><strong>Notas, avaliações e recuperação.</strong> Por critério, com boletim e fechamento do período.</li>
+        <li><strong>Planos de aula.</strong> Rascunho só seu; ao publicar, a coordenação lê. Toda edição guarda a versão anterior.</li>
+        <li><strong>Comunicados.</strong> Para a escola toda ou para uma turma, com confirmação de leitura.</li>
+        <li><strong>Indicadores de gestão.</strong> Ocupação, presença, aprovação, reprovação e abandono, cada um com fórmula e origem dos dados.</li>
+        <li><strong>Assistente de IA, se a rede quiser.</strong> Vem desligado, sempre pede revisão de uma pessoa e não recebe dados de estudantes.</li>
+      </ul>
+    </section>
+
+    <section id="cuidado" class="bloco" aria-labelledby="t-cuidado">
+      <h2 id="t-cuidado">Dados de crianças e adolescentes pedem cuidado</h2>
+      <ul class="lista">
+        <li>Cada pessoa só abre os dados da própria escola, turma ou matrícula.</li>
+        <li>A equipe da escola entra com verificação em duas etapas.</li>
+        <li>Notas, frequência e matrículas deixam registro de quem mudou o quê.</li>
+        <li>A IA nunca decide aprovação, reprovação nem classifica estudantes.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p><strong>Aprendix</strong> — gestão escolar</p>
+    <p><a class="botao" href="{% url 'identidade:entrar' %}">Entrar</a></p>
+  </footer>
+</body>
+</html>
