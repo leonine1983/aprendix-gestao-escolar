@@ -2,7 +2,7 @@
 
 Plataforma de gestão escolar (monólito modular Django + PostgreSQL). Este repositório é **independente** do projeto antigo `aprendix`, parte de uma base de dados limpa e contém exclusivamente gestão escolar. RH e Merenda Escolar são sistemas separados e se integram por API.
 
-**Estado:** Fase 3 (estrutura do repositório). Ainda não há módulos de domínio. Veja `docs/STATUS_GERAL.md`.
+**Estado:** Fase 11 em andamento (Fases 1 a 9 essencialmente concluídas; Fase 10, de produção, em andamento). Núcleo acadêmico, avaliação configurável, telas por perfil, API v1 com OAuth, indicadores, Aprendix IA, comunicados e planejamento já existem. Situação detalhada em `docs/STATUS_GERAL.md` e `docs/AVALIACAO_MATURIDADE.md`.
 
 ## Desenvolvimento local
 
