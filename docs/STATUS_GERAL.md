@@ -1,3 +1,9 @@
+> **Atualização 15/12/2026**: Fase 11 em andamento. Fases 1 a 9 essencialmente concluídas e Fase 10 (produção) em andamento; infraestrutura real ainda pendente (ver [AVALIACAO_MATURIDADE.md](AVALIACAO_MATURIDADE.md)). Última contagem registrada no CHANGELOG: 2.030 testes em PostgreSQL (PR #94); o PR #95 acrescentou 23 em `tests/test_inicio.py`.
+>
+> **Entregue na Fase 11** (detalhes no [CHANGELOG](CHANGELOG.md)): contas de aluno com ativação por link de uso único e tela "Meu boletim"; API `/api/v1/aluno/`; provedor Gemini para o Aprendix IA com travas de produção e painel da plataforma; comunicados com versões e confirmação de leitura; planos de aula com versões e rascunho privado; API v1 de comunicados e planos; página inicial pública.
+>
+> **Pendências conhecidas**: proteção de branch da `main` (exige administrador, ver [PROTECAO_MAIN.md](PROTECAO_MAIN.md)); infraestrutura de produção (PostgreSQL e Redis reais, chave `age` fora do servidor, RTO medido, monitoramento); acessibilidade com leitor de tela real; planejamento sem vínculo com calendário e avaliações; indicadores de distorção idade-série e evolução de aprendizagem (dependem de decisão).
+
 # Status geral
 
 > **Atualização 10/12/2026**: Fases 1–9 essencialmente concluídas e Fase 10 em andamento (CI/CD, imagem Docker, logs, Redis, backup cifrado). 1.760 testes em PostgreSQL, CI verde. Situação atual e notas: [AVALIACAO_MATURIDADE.md](AVALIACAO_MATURIDADE.md). O texto abaixo é histórico (23/11/2026).
