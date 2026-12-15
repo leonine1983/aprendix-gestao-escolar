@@ -83,7 +83,7 @@ OBJETO = {
 }
 # Rotas sem objeto de terceiros (listam só o que é do próprio usuário) ou públicas por desenho.
 SEM_OBJETO = {
-    "portal:painel", "portal:plataforma_ia", "portal:caixa_comunicados", "portal:guia", "portal:licao", "v1:saude", "v1:perfil", "v1:esquema",
+    "portal:inicio", "portal:painel", "portal:plataforma_ia", "portal:caixa_comunicados", "portal:guia", "portal:licao", "v1:saude", "v1:perfil", "v1:esquema",
     "v1:prof_disciplinas", "v1:prof_pendencias", "v1:resp_estudantes", "v1:aplicativos",
     "v1:aluno_matriculas", "v1:aluno_comunicados", "v1:resp_comunicados",
 }  # fmt: skip

@@ -143,6 +143,14 @@ def _linhas(b):
     return b
 
 
+@require_GET
+def inicio(request):
+    """Página inicial pública. Quem já entrou vai direto ao painel."""
+    if request.user.is_authenticated:
+        return redirect("portal:painel")
+    return render(request, "portal/inicio.html")
+
+
 @_logado
 @require_GET
 def painel(request):

@@ -1,0 +1,113 @@
+/* Página inicial pública. Ideia: a página de um caderno — pauta, margem vermelha e o diário de classe.
+   Sem JavaScript, sem fontes externas (CSP). */
+:root {
+  --papel: #f7f9fd; --pauta: #d5def0; --margem: #d6455d; --tinta: #1b2f86; --grafite: #232837;
+  --suave: #4f5873; --botao: #1b2f86; --botao-texto: #ffffff; --superficie: #ffffff; --borda: #c3cee6;
+  --presente: #1d6b43; --falta: #a8283f; --foco: #b36b00;
+  --p: 1.75rem; /* distância entre linhas da pauta */
+  --titulo: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #121729; --pauta: #232c48; --margem: #ff7a90; --tinta: #9db4ff; --grafite: #eef1fa;
+    --suave: #aeb7d1; --botao: #9db4ff; --botao-texto: #0c1430; --superficie: #1a2038; --borda: #2f3a5c;
+    --presente: #6fd39a; --falta: #ff8fa3; --foco: #ffc24d;
+  }
+}
+@media (min-width: 48rem) { :root { --p: 2rem; } }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--papel); color: var(--grafite);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--tinta); }
+a:focus-visible, .botao:focus-visible, main:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.pular { position: absolute; left: -999px; }
+.pular:focus { left: 1rem; top: 1rem; background: var(--superficie); padding: .5rem 1rem; z-index: 10; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem;
+  max-width: 72rem; margin: 0 auto; padding: 1rem 1.25rem; }
+.marca { font: 700 1.5rem/1 var(--titulo); text-decoration: none; color: var(--tinta); }
+.topo nav a:not(.botao) { display: none; }
+@media (min-width: 40rem) { .topo nav a:not(.botao) { display: inline-flex; } }
+.topo nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+.topo nav a:not(.botao) { color: var(--grafite); text-underline-offset: 4px; min-height: 44px; align-items: center; }
+
+.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.75rem;
+  background: var(--botao); color: var(--botao-texto); font-weight: 600; text-decoration: none; border-radius: 8px; }
+.botao.pequeno { min-height: 44px; padding: 0 1.25rem; }
+.botao:hover { filter: brightness(1.1); }
+.link { min-height: 44px; display: inline-flex; align-items: center; }
+
+main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Capa: pauta de caderno com margem vermelha à esquerda */
+.capa { display: grid; gap: 2.5rem; align-items: start; padding: calc(var(--p) * 2) 0 calc(var(--p) * 5); position: relative; }
+/* linhas ainda em branco do caderno, só abaixo do texto (nunca atravessam o que se lê) */
+.capa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--p) * 3); pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--p) - 1px), var(--pauta) calc(var(--p) - 1px), var(--pauta) var(--p)); }
+.capa::before { content: ""; position: absolute; top: 0; bottom: 0; left: -0.75rem; width: 2px; background: var(--margem); opacity: .7; }
+@media (min-width: 64rem) {
+  .capa { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; }
+  .capa::before { left: -1.25rem; }
+}
+.capa-texto { max-width: 36rem; }
+h1 { margin: 0 0 var(--p); font: 700 clamp(2.25rem, 6vw, 3.25rem)/calc(var(--p) * 2) var(--titulo); letter-spacing: -.01em;
+  text-wrap: balance; }
+.lead { margin: 0 0 var(--p); font-size: 1.125rem; line-height: var(--p); max-width: 32rem; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin: 0 0 var(--p); }
+.nota { margin: 0; color: var(--suave); line-height: var(--p); }
+
+/* Diário de classe */
+.diario { margin: 0; background: var(--superficie); border: 1px solid var(--borda); border-radius: 6px;
+  padding: 1rem 1rem .75rem; box-shadow: 0 1px 0 var(--borda); }
+.diario table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.diario caption { text-align: left; font: 700 1rem/1.4 var(--titulo); padding-bottom: .75rem; }
+.diario th, .diario td { padding: .6rem .35rem; text-align: center; border-top: 1px solid var(--borda); }
+.diario thead th { border-top: 0; color: var(--suave); font-weight: 600; font-size: .875rem; }
+.diario tbody th { text-align: left; font-weight: 500; }
+.diario abbr { text-decoration: none; }
+.diario figcaption { margin-top: .75rem; color: var(--suave); font-size: .875rem; }
+.marca-p, .marca-f { display: inline-block; min-width: 1.75rem; font-weight: 700; }
+.marca-p { color: var(--presente); }
+.marca-f { color: var(--falta); border-bottom: 2px solid var(--falta); }
+
+/* Um único momento animado: as marcações do diário aparecem na ordem em que seriam feitas */
+@media (prefers-reduced-motion: no-preference) {
+  .diario td span { animation: marcar .35s ease-out both; }
+  .diario tbody tr:nth-child(1) td:nth-child(2) span { animation-delay: .25s; }
+  .diario tbody tr:nth-child(1) td:nth-child(3) span { animation-delay: .35s; }
+  .diario tbody tr:nth-child(1) td:nth-child(4) span { animation-delay: .45s; }
+  .diario tbody tr:nth-child(1) td:nth-child(5) span { animation-delay: .55s; }
+  .diario tbody tr:nth-child(1) td:nth-child(6) span { animation-delay: .65s; }
+  .diario tbody tr:nth-child(2) td:nth-child(2) span { animation-delay: .8s; }
+  .diario tbody tr:nth-child(2) td:nth-child(3) span { animation-delay: .9s; }
+  .diario tbody tr:nth-child(2) td:nth-child(4) span { animation-delay: 1s; }
+  .diario tbody tr:nth-child(2) td:nth-child(5) span { animation-delay: 1.1s; }
+  .diario tbody tr:nth-child(2) td:nth-child(6) span { animation-delay: 1.2s; }
+  .diario tbody tr:nth-child(3) td:nth-child(2) span { animation-delay: 1.35s; }
+  .diario tbody tr:nth-child(3) td:nth-child(3) span { animation-delay: 1.45s; }
+  .diario tbody tr:nth-child(3) td:nth-child(4) span { animation-delay: 1.55s; }
+  .diario tbody tr:nth-child(3) td:nth-child(5) span { animation-delay: 1.65s; }
+  .diario tbody tr:nth-child(3) td:nth-child(6) span { animation-delay: 1.75s; }
+}
+@keyframes marcar { from { opacity: 0; transform: translateY(3px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* Blocos de texto */
+.bloco { padding: calc(var(--p) * 2) 0; border-top: 1px solid var(--pauta); display: grid; gap: var(--p); }
+@media (min-width: 64rem) { .bloco { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 4rem; } }
+h2 { margin: 0; font: 700 clamp(1.5rem, 3.5vw, 2rem)/1.2 var(--titulo); max-width: 24ch; text-wrap: balance; }
+.perfis { margin: 0; display: grid; gap: 1.25rem; max-width: 40rem; }
+.perfis div { padding-left: 1rem; border-left: 3px solid var(--pauta); }
+.perfis dt { font: 700 1.125rem/1.4 var(--titulo); }
+.perfis dd { margin: .15rem 0 0; color: var(--suave); }
+.lista { margin: 0; padding: 0; list-style: none; display: grid; gap: .9rem; max-width: 40rem; }
+.lista li { padding-left: 1.25rem; position: relative; }
+.lista li::before { content: ""; position: absolute; left: 0; top: .7em; width: .5rem; height: 2px; background: var(--margem); }
+.lista strong { font-weight: 650; }
+
+.rodape { max-width: 72rem; margin: 0 auto; padding: calc(var(--p) * 2) 1.25rem calc(var(--p) * 3);
+  border-top: 1px solid var(--pauta); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.rodape p { margin: 0; }
+.rolagem { overflow-x: auto; }

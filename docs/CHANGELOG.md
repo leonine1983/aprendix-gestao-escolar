@@ -1,5 +1,9 @@
 # Changelog
 
+## Fase 11 — página inicial pública
+- `/` (`portal:inicio`): página pública estática (sem JS, sem fonte/recurso externo, CSP intacta) com o conceito de caderno digital e um diário de classe de exemplo (nomes fictícios). Quem já entrou é redirecionado ao painel. Copy só afirma o que existe hoje (sem selos, depoimentos ou números). Claro/escuro, responsiva, animação única desligada com `prefers-reduced-motion`.
+- Testes: `tests/test_inicio.py` (23: conteúdo, sem script/estilo inline, cabeçalhos, só GET, redirect, contraste AA nos dois temas, movimento reduzido). Verificado por captura de tela em desktop, celular e tema escuro (sem rolagem horizontal). Acessibilidade com leitor de tela real: não verificada.
+
 ## Fase 11 — API v1 de comunicados e planejamento
 - Aluno: `GET /api/v1/aluno/comunicados/`, `POST /api/v1/aluno/comunicados/<id>/leitura/` (204, idempotente). Responsável: equivalentes em `/api/v1/responsavel/comunicados/`. Estado por conta: nova/atualizada/lida; só matrículas ativas; quem não recebe vê lista vazia e 404 ao confirmar.
 - Professor: `GET|POST /api/v1/professor/disciplinas/<id>/planos/`, `GET|PUT /api/v1/professor/planos/<id>/`, `POST /api/v1/professor/planos/<id>/publicar/`. Autoriza (404/403) ANTES de validar o corpo (`exigir_titular`/`exigir_autor`).
