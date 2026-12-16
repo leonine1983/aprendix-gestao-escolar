@@ -1,15 +1,27 @@
 {% extends "portal/base.html" %}
 {% block titulo %}Painel{% endblock %}
 {% block conteudo %}
-<h1>Painel</h1>
+<header class="saudacao">
+  <h1>Painel</h1>
+  <p>Olá, {{ user.nome|default:user.email }}. Aqui está o que é seu hoje.</p>
+</header>
+<p class="perfis-do-usuario" aria-label="Seus acessos">
+  {% if turmas %}<span class="perfil-selo">Equipe da escola</span>{% endif %}
+  {% if escolas_indicadores %}<span class="perfil-selo">Gestão</span>{% endif %}
+  {% if redes %}<span class="perfil-selo">Administração da rede</span>{% endif %}
+  {% if minhas_matriculas %}<span class="perfil-selo">Estudante</span>{% endif %}
+  {% if filhos %}<span class="perfil-selo">Responsável</span>{% endif %}
+  {% if user.is_superuser %}<span class="perfil-selo">Plataforma</span>{% endif %}
+</p>
 
 {% if turmas %}
-<section aria-labelledby="h-turmas">
+<section class="grupo" aria-labelledby="h-turmas">
   <h2 id="h-turmas">Minhas turmas</h2>
+  <p class="ajuda">Frequência, notas, recuperação e planos de aula de cada turma.</p>
   <ul class="cartoes">
     {% for t in turmas %}
     <li class="cartao">
-      <a href="{% url 'portal:turma' t.pk %}"><strong>{{ t.nome }}</strong></a>
+      <a href="{% url 'portal:turma' t.pk %}"><strong class="titulo-cartao">{{ t.nome }}</strong></a>
       <span class="suave">{{ t.escola.nome }} · {{ t.ano_letivo.ano }}</span>
     </li>
     {% endfor %}
@@ -17,20 +29,13 @@
 </section>
 {% endif %}
 
-{% if user.is_superuser %}
-<section aria-labelledby="h-plat">
-  <h2 id="h-plat">Plataforma</h2>
-  <ul class="cartoes"><li class="cartao"><a href="{% url 'portal:plataforma_ia' %}"><strong>Aprendix IA — configuração global</strong></a></li></ul>
-</section>
-{% endif %}
-
 {% if minhas_matriculas %}
-<section aria-labelledby="h-meu">
+<section class="grupo" aria-labelledby="h-meu">
   <h2 id="h-meu">Meu boletim</h2>
   <ul class="cartoes">
     {% for m in minhas_matriculas %}
     <li class="cartao">
-      <a href="{% url 'portal:boletim_aluno' m.pk %}"><strong>{{ m.turma.nome }}</strong></a>
+      <a href="{% url 'portal:boletim_aluno' m.pk %}"><strong class="titulo-cartao">{{ m.turma.nome }}</strong></a>
       <span class="suave">{{ m.turma.escola.nome }}</span>
     </li>
     {% endfor %}
@@ -38,31 +43,14 @@
 </section>
 {% endif %}
 
-{% if recebe_comunicados %}
-<section aria-labelledby="h-com">
-  <h2 id="h-com">Comunicados</h2>
-  <ul class="cartoes"><li class="cartao"><a href="{% url 'portal:caixa_comunicados' %}"><strong>Ver comunicados</strong></a></li></ul>
-</section>
-{% endif %}
-
-{% if escolas_comunicados %}
-<section aria-labelledby="h-comesc">
-  <h2 id="h-comesc">Comunicados da escola</h2>
-  <ul class="cartoes">
-    {% for e in escolas_comunicados %}
-    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:comunicados_escola' e.pk %}">Comunicados</a> <a href="{% url 'portal:planejamento_escola' e.pk %}">Planejamento</a></li>
-    {% endfor %}
-  </ul>
-</section>
-{% endif %}
-
 {% if filhos %}
-<section aria-labelledby="h-filhos">
+<section class="grupo" aria-labelledby="h-filhos">
   <h2 id="h-filhos">Meus estudantes</h2>
+  <p class="ajuda">Boletim dos estudantes sob a sua responsabilidade.</p>
   <ul class="cartoes">
     {% for m in filhos %}
     <li class="cartao">
-      <a href="{% url 'portal:boletim_responsavel' m.pk %}"><strong>{{ m.estudante.nome_completo }}</strong></a>
+      <a href="{% url 'portal:boletim_responsavel' m.pk %}"><strong class="titulo-cartao">{{ m.estudante.nome_completo }}</strong></a>
       <span class="suave">{{ m.turma.nome }} · {{ m.turma.escola.nome }}</span>
     </li>
     {% endfor %}
@@ -70,41 +58,79 @@
 </section>
 {% endif %}
 
-{% if redes %}
-<section aria-labelledby="h-redes">
-  <h2 id="h-redes">Administração da rede</h2>
+{% if recebe_comunicados %}
+<section class="grupo" aria-labelledby="h-com">
+  <h2 id="h-com">Comunicados</h2>
+  <ul class="cartoes"><li class="cartao"><a href="{% url 'portal:caixa_comunicados' %}"><strong class="titulo-cartao">Ver comunicados</strong></a><span class="suave">Avisos da escola e da turma, com confirmação de leitura.</span></li></ul>
+</section>
+{% endif %}
+
+{% if escolas_comunicados %}
+<section class="grupo" aria-labelledby="h-escola">
+  <h2 id="h-escola">Comunicados da escola</h2>
+  <p class="ajuda">Avisos para a escola e para as turmas, e o planejamento pedagógico.</p>
   <ul class="cartoes">
-    {% for r in redes %}
-    <li class="cartao"><strong>{{ r.nome }}</strong><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configurar avaliação</a> <a href="{% url 'portal:ia_rede' r.pk %}">Aprendix IA</a></li>
+    {% for e in escolas_comunicados %}
+    <li class="cartao"><strong class="titulo-cartao">{{ e.nome }}</strong>
+      <span class="acoes-cartao">
+        <a href="{% url 'portal:comunicados_escola' e.pk %}">Comunicados</a>
+        <a href="{% url 'portal:planejamento_escola' e.pk %}">Planejamento</a>
+      </span>
+    </li>
     {% endfor %}
   </ul>
-  <p><a href="{% url 'portal:guia' %}">Guia de configuração da avaliação</a></p>
 </section>
 {% endif %}
 
 {% if escolas_indicadores %}
-<section aria-labelledby="h-ind">
+<section class="grupo" aria-labelledby="h-ind">
   <h2 id="h-ind">Indicadores de gestão</h2>
+  <p class="ajuda">Cada indicador mostra a fórmula e a origem dos dados.</p>
   <ul class="cartoes">
     {% for e in escolas_indicadores %}
-    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:indicadores' e.pk %}">Ver indicadores</a></li>
+    <li class="cartao"><strong class="titulo-cartao">{{ e.nome }}</strong><a href="{% url 'portal:indicadores' e.pk %}">Ver indicadores</a></li>
     {% endfor %}
   </ul>
 </section>
 {% endif %}
 
 {% if escolas_ia %}
-<section aria-labelledby="h-ia">
+<section class="grupo" aria-labelledby="h-ia">
   <h2 id="h-ia">Aprendix IA</h2>
+  <p class="ajuda">Rascunhos que sempre passam por revisão de uma pessoa.</p>
   <ul class="cartoes">
     {% for e in escolas_ia %}
-    <li class="cartao"><strong>{{ e.nome }}</strong><a href="{% url 'portal:ia' e.pk %}">Pedir um rascunho</a></li>
+    <li class="cartao"><strong class="titulo-cartao">{{ e.nome }}</strong><a href="{% url 'portal:ia' e.pk %}">Pedir um rascunho</a></li>
     {% endfor %}
   </ul>
 </section>
 {% endif %}
 
+{% if redes %}
+<section class="grupo" aria-labelledby="h-redes">
+  <h2 id="h-redes">Administração da rede</h2>
+  <ul class="cartoes">
+    {% for r in redes %}
+    <li class="cartao"><strong class="titulo-cartao">{{ r.nome }}</strong>
+      <span class="acoes-cartao"><a href="{% url 'portal:configuracao_avaliacao' r.pk %}">Configurar avaliação</a> <a href="{% url 'portal:ia_rede' r.pk %}">Aprendix IA</a></span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a href="{% url 'portal:guia' %}">Guia de configuração da avaliação</a></p>
+</section>
+{% endif %}
+
+{% if user.is_superuser %}
+<section class="grupo" aria-labelledby="h-plat">
+  <h2 id="h-plat">Plataforma</h2>
+  <ul class="cartoes"><li class="cartao"><a href="{% url 'portal:plataforma_ia' %}"><strong class="titulo-cartao">Aprendix IA — configuração global</strong></a></li></ul>
+</section>
+{% endif %}
+
 {% if not turmas and not filhos and not minhas_matriculas and not redes and not escolas_indicadores and not escolas_ia %}
-<p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
+<section class="estado-vazio">
+  <h2>Nada por aqui ainda</h2>
+  <p class="vazio">Você ainda não tem turmas nem estudantes vinculados. Procure a secretaria da escola.</p>
+</section>
 {% endif %}
 {% endblock %}

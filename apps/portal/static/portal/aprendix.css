@@ -1,35 +1,41 @@
 /* Design system Aprendix (v0): tokens, tema claro/escuro, foco visível, movimento reduzido. */
+/* Design system Aprendix (v1, identidade "caderno digital"): tokens, tema claro/escuro, foco visível, movimento reduzido.
+   Mesma paleta da página inicial (inicio.css) e do login (entrar.css). Os testes de contraste leem este bloco. */
 :root {
-  --fundo: #f6f7fb; --superficie: #ffffff; --texto: #1b2236; --suave: #5a6379;
-  --primaria: #2447b8; --primaria-texto: #ffffff; --borda: #d9deea; --borda-campo: #6b7488; --ok: #1d7a46; --alerta: #9a5b00;
-  --raio: 12px; --espaco: 1rem; --foco: #ffb000;
+  --fundo: #f7f9fd; --superficie: #ffffff; --texto: #232837; --suave: #4f5873;
+  --primaria: #1b2f86; --primaria-texto: #ffffff; --borda: #c3cee6; --borda-campo: #6b7488; --ok: #1d6b43; --alerta: #9a5b00;
+  --margem: #d6455d; --pauta: #d5def0;
+  --raio: 12px; --espaco: 1rem; --foco: #b36b00;
+  --titulo: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #12151f; --superficie: #1b2030; --texto: #eef1f8; --suave: #a7b0c6;
-    --primaria: #8fa8ff; --primaria-texto: #0d1330; --borda: #2f3750; --borda-campo: #7f8aa8; --ok: #6fd39a; --alerta: #f0b45a;
+    --fundo: #121729; --superficie: #1a2038; --texto: #eef1fa; --suave: #aeb7d1;
+    --primaria: #9db4ff; --primaria-texto: #0c1430; --borda: #2f3a5c; --borda-campo: #8591b0; --ok: #6fd39a; --alerta: #f0b45a;
+    --margem: #ff7a90; --pauta: #232c48; --foco: #ffc24d;
   }
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
 main { max-width: 64rem; margin: 0 auto; padding: var(--espaco); }
-h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
-h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+h1 { font: 700 1.75rem/1.25 var(--titulo); margin: 0 0 .5rem; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font: 700 1.25rem/1.3 var(--titulo); margin: 2rem 0 .75rem; }
 a { color: var(--primaria); }
 a:focus-visible, button:focus-visible, main:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .pular { position: absolute; left: -999px; }
 .pular:focus { left: var(--espaco); top: var(--espaco); background: var(--superficie); padding: .5rem; z-index: 10; }
 .topo { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  padding: .75rem var(--espaco); background: var(--superficie); border-bottom: 1px solid var(--borda); }
+  padding: .75rem max(var(--espaco), calc((100% - 64rem) / 2 + var(--espaco))); background: var(--superficie); border-bottom: 1px solid var(--borda); }
 .topo nav { display: flex; align-items: center; gap: 1rem; }
-.marca { font-weight: 700; text-decoration: none; }
+.marca { font: 700 1.4rem/1 var(--titulo); text-decoration: none; color: var(--primaria); display: inline-flex; align-items: center; min-height: 44px; }
+.marca::before { content: ""; width: 3px; height: 1.4rem; background: var(--margem); margin-right: .6rem; border-radius: 2px; }
 .sair { margin: 0; }
 button.link { background: none; border: 0; color: var(--primaria); font: inherit; cursor: pointer;
   min-height: 44px; padding: 0 .5rem; text-decoration: underline; }
 .suave { color: var(--suave); }
 .cartoes { list-style: none; padding: 0; display: grid; gap: var(--espaco);
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
-.cartao { overflow-wrap: anywhere; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+.cartao { overflow-wrap: anywhere; background: var(--superficie); border: 1px solid var(--borda); border-left: 4px solid var(--margem); border-radius: var(--raio);
   padding: var(--espaco); display: flex; flex-direction: column; gap: .25rem; }
 .cartao a { min-height: 44px; display: inline-flex; align-items: center; }
 .rolagem { overflow-x: auto; position: relative; }
@@ -48,7 +54,10 @@ thead th { font-size: .85rem; color: var(--suave); }
 @media (prefers-reduced-motion: no-preference) {
   .cartao { transition: box-shadow .15s ease, transform .15s ease; }
   .cartao:hover { box-shadow: 0 4px 14px rgb(0 0 0 / .12); transform: translateY(-1px); }
+  main { animation: entrada .28s ease-out both; }
+  @view-transition { navigation: auto; }
 }
+@keyframes entrada { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .aviso { padding: .75rem 1rem; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--superficie); }
 .aviso.ok { border-color: var(--ok); color: var(--ok); }
 .aviso.erro { border-color: var(--alerta); color: var(--alerta); }
@@ -74,3 +83,18 @@ form > p > label { display: block; margin-bottom: .25rem; }
 .rascunho { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 
 .texto { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Painel por perfil */
+.saudacao { margin: 1rem 0 .25rem; }
+.saudacao p { margin: 0; color: var(--suave); }
+.perfil-selo { display: inline-flex; align-items: center; min-height: 28px; padding: 0 .75rem; border-radius: 999px;
+  border: 1px solid var(--borda); background: var(--superficie); color: var(--suave); font-size: .875rem; margin: 0 .5rem .5rem 0; }
+.grupo { border-top: 1px solid var(--pauta); margin-top: 1.5rem; padding-top: .25rem; }
+.grupo > h2 { margin-top: 1rem; }
+.grupo .ajuda { margin: 0 0 .75rem; color: var(--suave); max-width: 40rem; }
+.cartao .acoes-cartao { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.cartao .titulo-cartao { font-weight: 650; }
+.estado-vazio { background: var(--superficie); border: 1px dashed var(--borda-campo); border-radius: var(--raio);
+  padding: 1.5rem; max-width: 40rem; }
+.estado-vazio h2 { margin-top: 0; }
+@media (max-width: 40rem) { main { padding: .75rem; } .topo { padding-inline: .75rem; } }

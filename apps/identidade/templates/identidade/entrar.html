@@ -8,7 +8,9 @@
 </head>
 <body>
   <main>
+    <a class="marca" href="{% url 'portal:inicio' %}">Aprendix</a>
     <h1>Entrar</h1>
+    <p class="apoio">Use o e-mail e a senha da sua conta. Sem conta? A secretaria da escola cria.</p>
 
     {% if bloqueado %}
       <p class="erro" role="alert">Muitas tentativas. Aguarde alguns minutos e tente novamente.</p>

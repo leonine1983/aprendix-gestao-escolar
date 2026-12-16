@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 11 — design system v1, login e painel por perfil
+- `aprendix.css` adota a identidade "caderno digital" da página inicial (tokens `--margem`, `--pauta`, `--titulo` serifada; foco âmbar; claro/escuro). Componentes novos: `.saudacao`, `.perfil-selo`, `.grupo`, `.estado-vazio`; cartões com margem vermelha; entrada de página só sem `prefers-reduced-motion` (inclui `@view-transition`, progressivo).
+- Painel (`portal/painel.html`): saudação, selos dos acessos (Equipe da escola, Gestão, Administração da rede, Estudante, Responsável, Plataforma) e seções agrupadas por perfil. Nenhuma regra de acesso mudou: mesmos dados de contexto e mesmos links (indicadores e IA continuam seções próprias).
+- Login e telas de identidade (`entrar.css`, usado também por MFA e ativação): mesmos tokens do portal, cartão centralizado, marca que leva à página inicial.
+- Testes: `tests/test_identidade_visual.py` (tokens iguais aos do portal, contraste AA nos dois temas, movimento reduzido, sem estilo/script inline); `test_portal_contraste.py` cobre também foco e margem; `test_portal.py` cobre os selos. Verificado por captura de tela (login e painel, desktop e celular, claro e escuro). Leitor de tela real: não verificado.
+
 ## Fase 11 — página inicial pública
 - `/` (`portal:inicio`): página pública estática (sem JS, sem fonte/recurso externo, CSP intacta) com o conceito de caderno digital e um diário de classe de exemplo (nomes fictícios). Quem já entrou é redirecionado ao painel. Copy só afirma o que existe hoje (sem selos, depoimentos ou números). Claro/escuro, responsiva, animação única desligada com `prefers-reduced-motion`.
 - Testes: `tests/test_inicio.py` (23: conteúdo, sem script/estilo inline, cabeçalhos, só GET, redirect, contraste AA nos dois temas, movimento reduzido). Verificado por captura de tela em desktop, celular e tema escuro (sem rolagem horizontal). Acessibilidade com leitor de tela real: não verificada.

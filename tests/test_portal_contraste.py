@@ -42,7 +42,13 @@ TEXTOS = [
     ("ok", "superficie"),
     ("alerta", "superficie"),
 ]
-COMPONENTES = [("borda-campo", "superficie"), ("borda-campo", "fundo")]
+COMPONENTES = [
+    ("borda-campo", "superficie"),
+    ("borda-campo", "fundo"),
+    ("foco", "superficie"),
+    ("foco", "fundo"),
+    ("margem", "superficie"),
+]
 
 
 @pytest.mark.parametrize("tema", ["claro", "escuro"])
