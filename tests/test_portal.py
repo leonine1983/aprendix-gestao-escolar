@@ -143,3 +143,12 @@ def test_login_leva_ao_painel(client, po):
         {"username": po.u.prof_a1.email, "password": "senha-forte-de-teste-123"},
     )
     assert r.status_code == 302 and r.url == "/painel/"
+
+
+def test_painel_mostra_os_acessos_de_cada_perfil(client, po):
+    logar(client, po.mae)
+    html = ver(client, "portal:painel").content.decode()
+    assert "Responsável" in html and "Equipe da escola" not in html
+    logar(client, po.u.prof_a1)
+    html = ver(client, "portal:painel").content.decode()
+    assert "Equipe da escola" in html and "Responsável" not in html
