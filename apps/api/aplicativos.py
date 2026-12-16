@@ -45,6 +45,9 @@ def revogar_aplicativo(usuario, aplicativo_id, *, request=None):
         )
         total = renovacoes.update(revoked=timezone.now()) + acessos.count()
         acessos.delete()
+        # Uma renovação em andamento pode ter gravado outro enquanto a primeira passagem
+        # esperava a trava; um comando novo o enxerga.
+        total += renovacoes.update(revoked=timezone.now())
         registrar(
             "aplicativo.revogado",
             "Aplicativo",
