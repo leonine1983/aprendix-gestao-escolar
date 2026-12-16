@@ -51,4 +51,6 @@ Sem tela web para a pessoa revogar aplicativos (a API `GET/DELETE /api/v1/perfil
 `GET /api/v1/perfil/aplicativos/` lista os apps com acesso ativo; `DELETE /api/v1/perfil/aplicativos/<id>/` revoga o acesso (apaga tokens de acesso e revoga renovações do app para a conta). Escopo `perfil`; app de outra conta é 404.
 
 ## Renovação simultânea
-Se dois pedidos renovam o mesmo `refresh_token` ao mesmo tempo, só um vence (rotação). O outro recebe `400 {"error": "invalid_grant"}`. O aplicativo deve tratar `invalid_grant` na renovação como "refazer o login".
+Se dois pedidos renovam o mesmo `refresh_token` ao mesmo tempo, o servidor trata como reuso: no máximo um recebe 200, os outros `400 {"error": "invalid_grant"}`, e a cadeia inteira pode ser revogada (inclusive os tokens do pedido que recebeu 200). **O aplicativo deve fazer uma renovação por vez** (fila ou trava local) e, diante de `invalid_grant`, refazer o login.
+
+O token é relido sob trava na mesma transação que grava os novos (`apps/api/oauth.py`). Sem isso, a biblioteca emitia sessão nova para um token revogado entre a validação e a gravação (outra renovação, detecção de reuso ou revogação do aplicativo).

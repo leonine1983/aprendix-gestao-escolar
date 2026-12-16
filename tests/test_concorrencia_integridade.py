@@ -206,3 +206,45 @@ def test_revogar_aplicativo_e_usar_o_token_ao_mesmo_tempo(fc, app):  # noqa: F81
         .exists()
     )
     assert usar() == 401
+
+
+def test_revogar_aplicativo_e_renovar_ao_mesmo_tempo_nao_deixa_sessao(fc, app, monkeypatch):  # noqa: F811
+    """Depois de revogar, nada do que a renovação concorrente tenha devolvido pode funcionar, e o
+    aplicativo não pode continuar listado. A gravação é alargada para as duas se cruzarem."""
+    import time
+
+    from oauth2_provider.models import get_access_token_model
+
+    from apps.api.aplicativos import aplicativos_do_usuario, revogar_aplicativo
+    from apps.api.oauth import Validador
+
+    original = Validador._save_bearer_token
+
+    def lenta(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        time.sleep(0.15)  # tokens novos gravados, transação ainda aberta
+
+    monkeypatch.setattr(Validador, "_save_bearer_token", lenta)
+    cliente = logar(Client(), fc.u.prof_a1)
+
+    def renovar(token):
+        return Client().post(
+            reverse("oauth2_provider:token"),
+            {"grant_type": "refresh_token", "refresh_token": token, "client_id": app.client_id},
+        )
+
+    for rodada in range(8):
+        t = trocar(app, codigo_de(autorizar(cliente, app))).json()
+
+        def revogar(atraso=0.02 * (rodada % 4)):
+            time.sleep(atraso)
+            revogar_aplicativo(fc.u.prof_a1, app.pk)
+            return "ok"
+
+        resposta, revogacao = correr([lambda token=t["refresh_token"]: renovar(token), revogar])
+        assert revogacao == "ok", (rodada, revogacao)
+        assert resposta.status_code in (200, 400), (rodada, resposta)
+        assert not get_access_token_model().objects.filter(user=fc.u.prof_a1).exists(), rodada
+        assert not aplicativos_do_usuario(fc.u.prof_a1).exists(), rodada
+        if resposta.status_code == 200:
+            assert renovar(resposta.json()["refresh_token"]).status_code == 400, rodada

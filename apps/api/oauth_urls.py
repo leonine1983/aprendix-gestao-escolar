@@ -11,7 +11,7 @@ from django.urls import path
 from oauth2_provider import views
 
 from .limite import limitado
-from .oauth import AutorizarView
+from .oauth import AutorizarView, RenovacaoJaConsumida
 
 app_name = "oauth2_provider"
 
@@ -22,14 +22,15 @@ def sem_erro_de_corrida(view):
     """Duas renovações simultâneas do MESMO refresh token: a primeira rotaciona e apaga o
     token de acesso antigo; a segunda, dentro do django-oauth-toolkit, tropeça num registro que
     sumiu e vira erro 500. Aqui isso vira a resposta correta do RFC 6749 (400 invalid_grant).
-    Só exceções de "registro sumiu/duplicado" entram; qualquer outra continua sendo erro.
+    Só entram "registro sumiu/duplicado" e a recusa do `Validador` (token revogado antes de
+    gravar); qualquer outra exceção continua sendo erro.
     """
 
     @wraps(view)
     def envolvida(request, *args, **kwargs):
         try:
             return view(request, *args, **kwargs)
-        except (ObjectDoesNotExist, IntegrityError):
+        except (ObjectDoesNotExist, IntegrityError, RenovacaoJaConsumida):
             registro.info("Renovação concorrente do mesmo token recusada.")
             resposta = JsonResponse(
                 {

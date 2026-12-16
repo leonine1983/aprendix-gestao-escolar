@@ -1,5 +1,10 @@
 # Changelog
 
+## Segurança — corrida na renovação do token OAuth
+- **Corrigido:** um refresh token revogado enquanto a renovação estava em andamento ainda gerava tokens novos. Efeitos reproduzidos: duas sessões a partir de um token, cadeia revogada por reuso que "ressuscitava" e **aplicativo revogado pelo usuário que continuava com acesso**. `Validador` agora relê o token sob trava ao gravar e recusa (`400 invalid_grant`, revogando a cadeia).
+- Revogar aplicativo faz uma segunda passagem, para não continuar listando o app por um token órfão criado durante a revogação.
+- Testes: `tests/test_api_oauth_reuso.py` (4) e um novo em `test_concorrencia_integridade.py`; 4 mutações mortas; o teste antes instável passou 60 de 60 vezes.
+
 ## Fase 11 — design system v1, login e painel por perfil
 - `aprendix.css` adota a identidade "caderno digital" da página inicial (tokens `--margem`, `--pauta`, `--titulo` serifada; foco âmbar; claro/escuro). Componentes novos: `.saudacao`, `.perfil-selo`, `.grupo`, `.estado-vazio`; cartões com margem vermelha; entrada de página só sem `prefers-reduced-motion` (inclui `@view-transition`, progressivo).
 - Painel (`portal/painel.html`): saudação, selos dos acessos (Equipe da escola, Gestão, Administração da rede, Estudante, Responsável, Plataforma) e seções agrupadas por perfil. Nenhuma regra de acesso mudou: mesmos dados de contexto e mesmos links (indicadores e IA continuam seções próprias).
