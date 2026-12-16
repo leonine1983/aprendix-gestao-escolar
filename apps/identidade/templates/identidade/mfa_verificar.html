@@ -21,6 +21,9 @@
              autocomplete="one-time-code" autofocus required maxlength="32">
       <button type="submit">Verificar</button>
     </form>
+    {% if email_ativo %}
+      <p><a href="{% url 'identidade:mfa_email' %}?next={{ next|urlencode }}">Não tenho o aplicativo nem os códigos de recuperação</a></p>
+    {% endif %}
   </main>
 </body>
 </html>

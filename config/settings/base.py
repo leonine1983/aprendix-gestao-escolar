@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
+    "django_otp.plugins.otp_email",
     "rest_framework",
     "drf_spectacular",
     "oauth2_provider",
@@ -54,6 +55,34 @@ MFA_CODIGOS_DE_RECUPERACAO = 10
 # Link de ativação/redefinição vale 72 h e só uma vez.
 PASSWORD_RESET_TIMEOUT = env_int("PASSWORD_RESET_TIMEOUT", 72 * 3600)
 LOGIN_URL = "identidade:entrar"
+
+# E-mail (recuperação do MFA). Sem EMAIL_SERVIDOR a opção por e-mail não aparece.
+EMAIL_SERVIDOR = env("EMAIL_SERVIDOR")
+MFA_EMAIL_ATIVO = bool(EMAIL_SERVIDOR)
+if EMAIL_SERVIDOR:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": EMAIL_SERVIDOR,
+                "port": env_int("EMAIL_PORTA", 587),
+                "username": env("EMAIL_USUARIO") or "",
+                "password": env("EMAIL_SENHA") or "",
+                "use_tls": env_bool("EMAIL_TLS", True),
+                "timeout": 10,
+            },
+        }
+    }
+DEFAULT_FROM_EMAIL = env("EMAIL_REMETENTE") or "nao-responda@localhost"
+OTP_EMAIL_SENDER = DEFAULT_FROM_EMAIL
+OTP_EMAIL_SUBJECT = "Aprendix: código para recuperar o acesso"
+OTP_EMAIL_BODY_TEMPLATE = (
+    "Seu código de recuperação é {{ token }}. Ele vale por 10 minutos e só pode ser "
+    "usado uma vez. Se não foi você que pediu, troque sua senha e avise o suporte."
+)
+OTP_EMAIL_TOKEN_VALIDITY = 600
+OTP_EMAIL_COOLDOWN_DURATION = 60
+MFA_EMAIL_MAX_POR_HORA = 5
 LOGIN_REDIRECT_URL = "/painel/"
 LOGOUT_REDIRECT_URL = "identidade:entrar"
 

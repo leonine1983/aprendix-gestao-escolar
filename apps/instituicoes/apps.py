@@ -19,3 +19,9 @@ class InstituicoesConfig(AppConfig):
             return vinculos.filter(papel__in=administrativos).exists()
 
         mfa.registrar_regra(papel_administrativo)
+
+        def administrador_da_rede(usuario):
+            vinculos = Vinculo.objects.vigentes().filter(usuario=usuario)
+            return vinculos.filter(papel=Papel.ADMIN_REDE).exists()
+
+        mfa.registrar_regra_sem_email(administrador_da_rede)

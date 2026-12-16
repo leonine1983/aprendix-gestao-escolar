@@ -24,3 +24,4 @@ OAUTH_LIMITE_TOKEN = "1000/min"  # noqa: S105  # a suíte faz muitas trocas; o l
 # Testes sempre com cache em memória, mesmo com REDIS_URL no ambiente (CI): isolamento entre
 # testes. Os testes de Redis (tests/test_cache.py) trocam o cache de propósito.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+MFA_EMAIL_ATIVO = True

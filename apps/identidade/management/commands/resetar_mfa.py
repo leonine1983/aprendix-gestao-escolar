@@ -5,16 +5,12 @@ As sessões abertas e os tokens de aplicativos (OAuth) do usuário são encerrad
 no próximo login ele cadastra um novo autenticador.
 """
 
-from django.contrib.auth import SESSION_KEY
-from django.contrib.sessions.models import Session
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.utils import timezone
-from django_otp.plugins.otp_static.models import StaticDevice
-from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.auditoria.services import registrar
 from apps.identidade.models import Usuario
+from apps.identidade.recuperacao import remover_segundo_fator
 
 
 class Command(BaseCommand):
@@ -33,10 +29,7 @@ class Command(BaseCommand):
         except Usuario.DoesNotExist as exc:
             raise CommandError("Usuário não encontrado.") from exc
         with transaction.atomic():
-            removidos = TOTPDevice.objects.filter(user=usuario).delete()[0]
-            removidos += StaticDevice.objects.filter(user=usuario).delete()[0]
-            sessoes = self._encerrar_sessoes(usuario)
-            credenciais = self._revogar_tokens(usuario)
+            removidos, sessoes, credenciais = remover_segundo_fator(usuario)
             registrar(
                 "mfa.resetado",
                 "Usuario",
@@ -49,28 +42,3 @@ class Command(BaseCommand):
                 },
             )
         self.stdout.write(f"MFA de {usuario.email} removido. Novo cadastro no próximo login.")
-
-    @staticmethod
-    def _encerrar_sessoes(usuario):
-        """Apaga as sessões do usuário (só sessões do mesmo backend de banco de dados)."""
-        alvo = str(usuario.pk)
-        ids = [
-            s.pk
-            for s in Session.objects.all().iterator()
-            if s.get_decoded().get(SESSION_KEY) == alvo
-        ]
-        Session.objects.filter(pk__in=ids).delete()
-        return len(ids)
-
-    @staticmethod
-    def _revogar_tokens(usuario):
-        """Revoga tokens de acesso e de renovação dos aplicativos (celular perdido)."""
-        from oauth2_provider.models import get_access_token_model, get_refresh_token_model
-
-        agora = timezone.now()
-        acessos = get_access_token_model().objects.filter(user=usuario)
-        renovacoes = get_refresh_token_model().objects.filter(user=usuario, revoked__isnull=True)
-        total = renovacoes.update(revoked=agora)
-        total += acessos.count()
-        acessos.delete()
-        return total

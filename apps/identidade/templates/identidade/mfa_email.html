@@ -1,0 +1,37 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recuperar acesso — Aprendix</title>
+  <link rel="stylesheet" href="{% static 'identidade/entrar.css' %}">
+</head>
+<body>
+  <main>
+    <h1>Recuperar acesso</h1>
+    <p>Enviaremos um código para o e-mail da sua conta. Depois de confirmar, o autenticador
+       antigo e os códigos de recuperação deixam de valer e você cadastra um novo.</p>
+    {% if erro %}<p class="erro" role="alert">Código inválido ou expirado. Aguarde alguns segundos e tente novamente.</p>{% endif %}
+    {% if aguarde %}<p class="erro" role="alert">Aguarde antes de pedir outro código.</p>{% endif %}
+    {% if falha_envio %}<p class="erro" role="alert">Não foi possível enviar o e-mail. Fale com o suporte.</p>{% endif %}
+    {% if enviado %}
+      <p role="status">Confira sua caixa de entrada e o spam. O código vale por 10 minutos.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="id_codigo">Código recebido por e-mail</label>
+        <input type="text" name="codigo" id="id_codigo" inputmode="numeric"
+               autocomplete="one-time-code" autofocus required maxlength="32">
+        <button type="submit">Confirmar</button>
+      </form>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <input type="hidden" name="acao" value="enviar">
+      <button type="submit">{% if enviado %}Reenviar código{% else %}Enviar código por e-mail{% endif %}</button>
+    </form>
+    <p><a href="{% url 'identidade:mfa_verificar' %}?next={{ next|urlencode }}">Voltar</a></p>
+  </main>
+</body>
+</html>

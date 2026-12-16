@@ -20,3 +20,8 @@ SECRET_KEY = env("SECRET_KEY") or get_random_secret_key()
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 DATABASES = {"default": postgres_from_env()}
+
+# Sem servidor de e-mail em desenvolvimento, a mensagem (com o código) sai no terminal.
+if not EMAIL_SERVIDOR:  # noqa: F405
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+    MFA_EMAIL_ATIVO = True

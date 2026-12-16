@@ -11,4 +11,5 @@ urlpatterns = [
     path("mfa/", views_mfa.roteador, name="mfa"),
     path("mfa/configurar/", views_mfa.ConfigurarView.as_view(), name="mfa_configurar"),
     path("mfa/verificar/", views_mfa.VerificarView.as_view(), name="mfa_verificar"),
+    path("mfa/email/", views_mfa.EmailView.as_view(), name="mfa_email"),
 ]
