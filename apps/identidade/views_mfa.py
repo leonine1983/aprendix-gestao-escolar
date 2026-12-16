@@ -1,12 +1,16 @@
 """Configuração e verificação do segundo fator (TOTP + códigos de recuperação)."""
 
 import base64
+import logging
+from datetime import timedelta
 
 import segno
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.safestring import mark_safe
@@ -14,15 +18,19 @@ from django.views import View
 from django.views.decorators.cache import never_cache
 from django_otp import login as otp_login
 from django_otp import match_token
+from django_otp.plugins.otp_email.models import EmailDevice
 from django_otp.plugins.otp_static.models import StaticDevice, StaticToken
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from apps.auditoria.models import RegistroAuditoria
 from apps.auditoria.services import registrar
 
-from . import mfa
+from . import mfa, recuperacao
 
 NOME_DISPOSITIVO = "Aplicativo autenticador"
 NOME_RECUPERACAO = "Códigos de recuperação"
+NOME_EMAIL = "Recuperação por e-mail"
+logger = logging.getLogger(__name__)
 
 
 def _destino(request):
@@ -70,7 +78,8 @@ class VerificarView(View):
     def get(self, request):
         if mfa.verificado(request.user) or not mfa.tem_dispositivo(request.user):
             return redirect(_com_next("identidade:mfa", _destino(request)))
-        return render(request, self.template, {"next": _destino(request)})
+        contexto = {"next": _destino(request), "email_ativo": settings.MFA_EMAIL_ATIVO}
+        return render(request, self.template, contexto)
 
     def post(self, request):
         usuario = request.user
@@ -80,7 +89,11 @@ class VerificarView(View):
         dispositivo = match_token(usuario, token) if token else None
         if dispositivo is None:
             registrar("mfa.falhou", "Usuario", usuario.pk, usuario=usuario, request=request)
-            contexto = {"next": _destino(request), "erro": True}
+            contexto = {
+                "next": _destino(request),
+                "erro": True,
+                "email_ativo": settings.MFA_EMAIL_ATIVO,
+            }
             return render(request, self.template, contexto, status=400)
         otp_login(request, dispositivo)
         recuperacao = isinstance(dispositivo, StaticDevice)
@@ -156,3 +169,77 @@ class ConfigurarView(View):
             dispositivo.token_set.create(token=token)
             codigos.append(token)
         return codigos
+
+
+@_protegida
+class EmailView(View):
+    """Perda do autenticador e dos códigos: um código de uso único vai para o e-mail da conta.
+
+    O código não libera o acesso: ele remove o segundo fator antigo e leva ao cadastro de um
+    novo. O dispositivo de e-mail fica `confirmed=False` para nunca valer como segundo fator.
+    """
+
+    template = "identidade/mfa_email.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        usuario = request.user
+        if (
+            not settings.MFA_EMAIL_ATIVO
+            or mfa.verificado(usuario)
+            or not mfa.tem_dispositivo(usuario)
+        ):
+            return redirect(_com_next("identidade:mfa", _destino(request)))
+        return super().dispatch(request, *args, **kwargs)
+
+    def _responder(self, request, status=200, **extra):
+        return render(request, self.template, {"next": _destino(request), **extra}, status=status)
+
+    def get(self, request):
+        return self._responder(request)
+
+    def post(self, request):
+        if request.POST.get("acao") == "enviar":
+            return self._enviar(request)
+        return self._confirmar(request)
+
+    def _enviar(self, request):
+        usuario = request.user
+        recentes = RegistroAuditoria.objects.filter(
+            acao="mfa.email_enviado",
+            entidade_id=str(usuario.pk),
+            criado_em__gte=timezone.now() - timedelta(hours=1),
+        ).count()
+        dispositivo, _ = EmailDevice.objects.get_or_create(
+            user=usuario, name=NOME_EMAIL, defaults={"confirmed": False}
+        )
+        permitido, _ = dispositivo.generate_is_allowed()
+        if recentes >= settings.MFA_EMAIL_MAX_POR_HORA or not permitido:
+            return self._responder(request, 429, enviado=True, aguarde=True)
+        try:
+            dispositivo.generate_challenge()
+        except Exception:
+            logger.exception("Falha ao enviar o código de recuperação do MFA")
+            return self._responder(request, 503, falha_envio=True)
+        registrar("mfa.email_enviado", "Usuario", usuario.pk, usuario=usuario, request=request)
+        return self._responder(request, enviado=True)
+
+    def _confirmar(self, request):
+        usuario = request.user
+        token = (request.POST.get("codigo") or "").strip().replace(" ", "")[:32]
+        dispositivo = EmailDevice.objects.filter(user=usuario, name=NOME_EMAIL).first()
+        if not token or dispositivo is None or not dispositivo.verify_token(token):
+            registrar("mfa.falhou", "Usuario", usuario.pk, usuario=usuario, request=request)
+            return self._responder(request, 400, enviado=True, erro=True)
+        recuperacao.remover_segundo_fator(usuario, manter_sessao=request.session.session_key)
+        registrar(
+            "mfa.recuperado_por_email", "Usuario", usuario.pk, usuario=usuario, request=request
+        )
+        send_mail(
+            "Aprendix: verificação em duas etapas redefinida",
+            "O autenticador da sua conta foi removido por um código enviado a este e-mail. "
+            "Se não foi você, troque sua senha e avise o suporte.",
+            None,
+            [usuario.email],
+            fail_silently=True,
+        )
+        return redirect(_com_next("identidade:mfa_configurar", _destino(request)))
