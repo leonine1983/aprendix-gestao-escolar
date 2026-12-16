@@ -39,4 +39,6 @@ def _revogar_tokens(usuario):
     total = renovacoes.update(revoked=timezone.now())
     total += acessos.count()
     acessos.delete()
+    # Pega o que uma renovação concorrente gravou durante a primeira passagem.
+    total += renovacoes.update(revoked=timezone.now())
     return total

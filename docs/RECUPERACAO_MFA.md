@@ -10,5 +10,8 @@ Configuração: `EMAIL_SERVIDOR`, `EMAIL_PORTA` (587), `EMAIL_USUARIO`, `EMAIL_S
 `EMAIL_REMETENTE`. Sem `EMAIL_SERVIDOR`, a opção por e-mail fica oculta em produção; em
 desenvolvimento, a mensagem aparece no terminal. Rode `python manage.py migrate`.
 
-Risco aceito: quem tiver a senha **e** o e-mail da pessoa consegue trocar o autenticador,
-inclusive em contas de administrador.
+**Não vale** para superusuário, contas `is_staff` e administradores da rede (vínculo vigente):
+para esses, só códigos de recuperação ou suporte.
+
+Risco aceito: nas demais contas, inclusive gestor, secretaria e coordenação, quem tiver a senha
+**e** o e-mail da pessoa consegue trocar o autenticador.

@@ -12,12 +12,19 @@ conta como NÃO verificado.
 from django_otp import user_has_device
 
 _regras = []
+_regras_sem_email = []
 
 
 def registrar_regra(regra):
     """Registra `regra(usuario) -> bool` que indica quem precisa de MFA."""
     if regra not in _regras:
         _regras.append(regra)
+
+
+def registrar_regra_sem_email(regra):
+    """Registra `regra(usuario) -> bool`: quem NÃO pode recuperar o MFA só com o e-mail."""
+    if regra not in _regras_sem_email:
+        _regras_sem_email.append(regra)
 
 
 def _ativo(usuario):
@@ -30,6 +37,13 @@ def exige_mfa(usuario):
     if usuario.is_superuser or usuario.is_staff:
         return True
     return any(regra(usuario) for regra in _regras)
+
+
+def pode_recuperar_por_email(usuario):
+    """Contas de maior poder só pelo suporte: senha + e-mail não bastam para trocar o fator."""
+    if not _ativo(usuario) or usuario.is_superuser or usuario.is_staff:
+        return False
+    return not any(regra(usuario) for regra in _regras_sem_email)
 
 
 def verificado(usuario):

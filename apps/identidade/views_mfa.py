@@ -6,8 +6,10 @@ from datetime import timedelta
 
 import segno
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -47,6 +49,10 @@ def _com_next(nome, destino):
     return f"{reverse(nome)}?{urlencode({'next': destino})}"
 
 
+def _email_disponivel(usuario):
+    return settings.MFA_EMAIL_ATIVO and mfa.pode_recuperar_por_email(usuario)
+
+
 def _protegida(classe):
     for decorador in (login_required, never_cache):
         classe.dispatch = method_decorator(decorador)(classe.dispatch)
@@ -78,7 +84,7 @@ class VerificarView(View):
     def get(self, request):
         if mfa.verificado(request.user) or not mfa.tem_dispositivo(request.user):
             return redirect(_com_next("identidade:mfa", _destino(request)))
-        contexto = {"next": _destino(request), "email_ativo": settings.MFA_EMAIL_ATIVO}
+        contexto = {"next": _destino(request), "email_ativo": _email_disponivel(request.user)}
         return render(request, self.template, contexto)
 
     def post(self, request):
@@ -92,7 +98,7 @@ class VerificarView(View):
             contexto = {
                 "next": _destino(request),
                 "erro": True,
-                "email_ativo": settings.MFA_EMAIL_ATIVO,
+                "email_ativo": _email_disponivel(usuario),
             }
             return render(request, self.template, contexto, status=400)
         otp_login(request, dispositivo)
@@ -184,7 +190,7 @@ class EmailView(View):
     def dispatch(self, request, *args, **kwargs):
         usuario = request.user
         if (
-            not settings.MFA_EMAIL_ATIVO
+            not _email_disponivel(usuario)
             or mfa.verificado(usuario)
             or not mfa.tem_dispositivo(usuario)
         ):
@@ -202,8 +208,11 @@ class EmailView(View):
             return self._enviar(request)
         return self._confirmar(request)
 
+    @transaction.atomic
     def _enviar(self, request):
         usuario = request.user
+        # Trava a conta: pedidos simultâneos contam e enviam um de cada vez.
+        get_user_model()._default_manager.select_for_update().get(pk=usuario.pk)
         recentes = RegistroAuditoria.objects.filter(
             acao="mfa.email_enviado",
             entidade_id=str(usuario.pk),
